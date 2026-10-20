@@ -15,11 +15,11 @@ Aqui registramos ideias, decisões, planos, experimentos, resultados e incidente
 - [Guidelines e skills](guidelines/README.md): instruções compartilhadas pelos agentes.
 - [Plano de ataque 01 — Preparar o ambiente local](attack-plans/01-prepare-environment.md): roteiro inicial do desenvolvimento assistido, com explicações e checks.
 - [Plano de ataque 02 — Primeiro modelo de linguagem](attack-plans/02-first-language-model.md): tokenizador concluído tecnicamente; próxima entrega é definir e implementar a rede de referência.
-- [Plano de ataque 03 — Laboratório desktop](attack-plans/03-desktop-lab.md): cubo aprovado, barra própria e execução dos scripts disponíveis; verificações manuais pendentes registradas.
+- [Plano de ataque 03 — Laboratório desktop](attack-plans/03-desktop-lab.md): interface anterior, substituída pelo plano 05 (decisão 020).
 - [Plano de ataque 04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md): primeiro experimento da arquitetura própria; ambiente v2 e protocolo concluídos; referência com unidades fixas em calibração.
-- [Plano de ataque 05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md): interface só com o cubo em three.js, abrindo sozinha para mostrar o progresso das execuções; planejado, não implementado.
+- [Plano de ataque 05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md): interface só com o cubo em three.js, abrindo sozinha para mostrar o progresso das execuções; concluída: cubo translúcido com painel de progresso ao lado.
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): proposta de arquitetura própria, princípios, hipóteses, precedentes e questões em aberto.
-- [Laboratório desktop local](plans/desktop-lab.md): cubo 3D, balões, abertura, arquitetura Electron/Python, ações disponíveis e limites.
+- [Laboratório desktop: cubo ao vivo](plans/desktop-lab.md): como as execuções publicam progresso e o cubo em three.js as acompanha; verificação e limites.
 - [Ambiente local — PC do trabalho](plans/ambiente-local.md): hardware informado e estado das verificações do ambiente.
 
 ## Organização

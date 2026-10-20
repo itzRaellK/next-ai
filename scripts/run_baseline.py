@@ -10,7 +10,9 @@ from dataclasses import replace
 
 from next_ai.abstraction.baseline import BaselineConfig, TransformerLearner
 from next_ai.abstraction.protocol import ROOT, ProtocolConfig, run_protocol, save_record
+from next_ai.abstraction.protocol import PROTOCOL_STAGES
 from next_ai.abstraction.world import Vocabulary
+from next_ai.live import LiveRun
 
 
 QUICK = ProtocolConfig(train_experiences=300, checkpoint_every=100, eval_tasks_per_family=5, shots=(0, 4, 16))
@@ -29,8 +31,10 @@ def main():
     learner_config = config.to_dict()
     learner_config["parameters"] = TransformerLearner(vocab, config, 0).parameters()
 
-    record = run_protocol(lambda seed: TransformerLearner(vocab, config, seed), TransformerLearner.name,
-                          args.seed, protocol, learner_config)
+    with LiveRun(f"protocolo-{TransformerLearner.name}-s{args.seed}", stages=PROTOCOL_STAGES,
+                 formal=not args.quick) as live:
+        record = run_protocol(lambda seed: TransformerLearner(vocab, config, seed), TransformerLearner.name,
+                              args.seed, protocol, learner_config, live)
     record["quick"] = args.quick
     path = save_record(record, ROOT / "experiments" / record["world_version"] / "runs" / ("quick" if args.quick else ""))
 

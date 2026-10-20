@@ -3,3 +3,4 @@ node_modules
 __pycache__/
 desktop/artifacts/
 desktop/.local/
+experiments/live/

@@ -1,362 +1,275 @@
-/* global window, document */
+// Cubo ao vivo: vidro escuro fosco (~70% opaco), bordas em degradê lilás-rosa e
+// núcleo de luz que acompanha a execução. As informações ficam no painel ao lado.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+
+const LILAC = new THREE.Color('#cbb3ff');
+const PINK = new THREE.Color('#b43c59');
+const SIZE = 2;
+const BUDGET_S = 3600;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = selector => document.querySelector(selector);
-const statusNames = { running: 'Em execução', stopping: 'Interrompendo', succeeded: 'Concluída', failed: 'Falhou', cancelled: 'Interrompida', idle: 'Aguardando' };
-const state = { workspace: null, jobs: new Map(), selected: null, view: 'overview', toastTimer: null, starting: false,
-  speaking: false, speechTimer: null, outcome: null, exampleIndex: 0 };
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let drawerPreviousFocus;
 
-function renderWindowState({ maximized }) {
-  const button = $('#window-maximize');
-  button.classList.toggle('is-maximized', maximized);
-  button.setAttribute('aria-label', maximized ? 'Restaurar' : 'Maximizar');
-  button.title = maximized ? 'Restaurar' : 'Maximizar';
+// ---------------------------------------------------------------------------
+// Cena
+
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas: $('#scene'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Sem ajuste de tons: o fundo renderizado fica igual ao do painel (#0d0c11).
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0d0c11');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+camera.position.set(0, 1.1, 9);
+camera.lookAt(0, 0, 0);
+
+const cube = new THREE.Group();
+cube.rotation.x = 0.12;
+scene.add(cube);
+
+// Vidro escuro translúcido (~70% opaco): o núcleo aparece atenuado através dele.
+// Um pouco menor que as arestas: as da frente ficam nítidas e as de trás, cobertas.
+const glass = new THREE.Mesh(
+  new THREE.BoxGeometry(SIZE * 0.99, SIZE * 0.99, SIZE * 0.99),
+  new THREE.MeshPhysicalMaterial({
+    color: '#0e0b12', roughness: 0.6, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.6,
+    envMapIntensity: 0.08, transparent: true, opacity: 0.7, depthWrite: false,
+  }),
+);
+glass.renderOrder = 1;  // depois das arestas e do núcleo: cobre o que está atrás
+cube.add(glass);
+
+// Bordas: do rosa embaixo ao lilás em cima.
+const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(SIZE, SIZE, SIZE)).attributes.position.array;
+const edgeColors = [];
+for (let i = 0; i < edges.length; i += 3) {
+  const color = PINK.clone().lerp(LILAC, (edges[i + 1] + SIZE / 2) / SIZE).multiplyScalar(0.95);
+  edgeColors.push(color.r, color.g, color.b);
+}
+const lineMaterial = new LineMaterial({ vertexColors: true, linewidth: 2.4 });
+cube.add(new LineSegments2(new LineSegmentsGeometry().setPositions(edges).setColors(edgeColors), lineMaterial));
+
+// Núcleo: esfera e halo. Sem luz real dentro do cubo: ela iluminava o vidro por dentro.
+const coreMaterial = new THREE.MeshBasicMaterial({ color: '#e7b8f3', toneMapped: false });
+const core = new THREE.Mesh(new THREE.SphereGeometry(0.16, 32, 32), coreMaterial);
+const haloTexture = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const gradient = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gradient.addColorStop(0, '#f2d6ffcc');
+  gradient.addColorStop(0.35, '#c97fd666');
+  gradient.addColorStop(1, '#00000000');
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+})();
+// O halo é desenhado por cima do vidro, como luz que atravessa.
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTexture, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+halo.renderOrder = 2;
+cube.add(core, halo);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+// Limiar acima das bordas: só o núcleo brilha, sem pontos nas arestas finas.
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.8, 0.5, 0.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------------------------------------------------------------------------
+// Painel ao lado
+
+const STATUS_LABEL = {
+  idle: 'AGUARDANDO', running: 'EM EXECUÇÃO', done: 'CONCLUÍDO', failed: 'FALHOU', interrupted: 'INTERROMPIDO',
+};
+const METRIC_LABEL = {
+  acerto_sozinho: 'acerto sozinho', acerto_com_historico: 'acerto com histórico', acerto_validacao: 'acerto na validação',
+  perda_acao: 'perda nas ações', experiencias: 'experiências', falhas: 'falhas', erro_mais_comum: 'erro mais comum',
+};
+const CURVE_COLORS = ['#cbb3ff', '#e0708f', '#8fd3ff'];
+const label = key => METRIC_LABEL[key] || key.replaceAll('_', ' ');
+const fmt = value => (typeof value === 'number' ? (Number.isInteger(value) ? value.toLocaleString('pt-BR') : value.toFixed(2)) : String(value ?? '—'));
+const clock = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+let state = { status: 'idle', checkpoints: [], logs: [], percent: 0, elapsed: 0 };
+let stateReceivedAt = performance.now();
+let pulse = 0;
+
+function elapsedNow() {
+  const extra = state.status === 'running' ? (performance.now() - stateReceivedAt) / 1000 : 0;
+  return (state.elapsed || 0) + extra;
 }
 
-function openLab() {
-  if (!$('#lab-drawer').hidden) return;
-  drawerPreviousFocus = document.activeElement;
-  $('#lab-drawer').hidden = false;
-  $('#lab-backdrop').hidden = false;
-  $('.app-header').inert = true;
-  $('#cube-stage').inert = true;
-  $('#close-lab').focus();
+function curveKeys() {
+  const keys = [...new Set(state.checkpoints.flatMap(point => Object.keys(point)))].filter(key => key !== 't');
+  return keys.filter(key => state.checkpoints.some(p => typeof p[key] === 'number')
+    && state.checkpoints.every(p => typeof p[key] !== 'number' || (p[key] >= 0 && p[key] <= 1)));
 }
 
-function closeLab() {
-  $('#lab-drawer').hidden = true;
-  $('#lab-backdrop').hidden = true;
-  $('.app-header').inert = false;
-  $('#cube-stage').inert = false;
-  drawerPreviousFocus?.focus();
-}
-
-function updateCube() {
-  const active = activeJob();
-  let mode = state.speaking ? 'speaking' : state.outcome ?? 'idle';
-  if (active) mode = active.status === 'stopping' ? 'stopping' : active.taskId === 'validate-training' ? 'training' : 'working';
-  $('#cube-stage').dataset.state = mode;
-  const descriptions = {
-    idle: ['Em repouso', 'Por aqui, esperando sua próxima ideia.'],
-    training: ['Aprendendo', 'Teste de um peso na GPU em execução.'],
-    working: ['Trabalhando', active?.title ?? 'Executando uma ação local.'],
-    speaking: ['Falando', 'Mostrando uma mensagem no balão.'],
-    succeeded: ['Concluído', 'A execução terminou com sucesso.'],
-    failed: ['Algo deu errado', 'A saída está disponível no laboratório.'],
-    cancelled: ['Interrompido', 'O processo foi encerrado.'],
-    stopping: ['Interrompendo', 'Aguardando o processo encerrar.'],
-  };
-  $('#cube-status').textContent = descriptions[mode][0];
-  $('#cube-detail').textContent = descriptions[mode][1];
-  $('#scene-cancel').hidden = !active;
-  $('#scene-cancel').disabled = active?.status === 'stopping';
-  const rotation = $('#cube-turn').getAnimations()[0];
-  if (rotation) {
-    const rate = mode === 'training' ? 3 : mode === 'working' ? 2.4 : mode === 'speaking' ? 1.7 : 1;
-    if (rotation.playbackRate !== rate) rotation.playbackRate = rate;
+function drawChart() {
+  const chart = $('#chart');
+  const ctx = chart.getContext('2d');
+  const [w, h, pad] = [chart.width, chart.height, 14];
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#ffffff14';
+  ctx.lineWidth = 1;
+  for (const level of [0, 0.5, 0.9, 1]) {
+    const y = h - pad - level * (h - 2 * pad);
+    ctx.setLineDash(level === 0.9 ? [6, 6] : []);  // tracejada: a meta de 90%
+    ctx.beginPath();
+    ctx.moveTo(pad, y);
+    ctx.lineTo(w - pad, y);
+    ctx.stroke();
   }
-}
-
-function showSpeech({ text, source, caption, question = '', speak = true }) {
-  clearTimeout(state.speechTimer);
-  $('#speech-text').textContent = text;
-  $('#speech-text').scrollTop = 0;
-  $('#speech-source').textContent = source;
-  $('#speech-caption').textContent = caption;
-  $('#speech-question').textContent = question;
-  $('#speech-question').hidden = !question;
-  state.speaking = speak && !activeJob();
-  if (!reducedMotion.matches && !document.hidden) {
-    $('#speech-bubble').animate([{ opacity: .5, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 230 });
-  }
-  updateCube();
-  if (state.speaking) state.speechTimer = setTimeout(() => { state.speaking = false; updateCube(); }, 1800);
-}
-
-function showJobSpeech(job) {
-  state.outcome = job.finishedAt ? job.status : null;
-  const messages = {
-    'validate-training': 'Estou ajustando um único peso na GPU. Você pode acompanhar o cálculo no laboratório.',
-    'prepare-data': 'Estou preparando as perguntas e respostas a partir dos dados do escritório.',
-    'test-data': 'Estou conferindo as relações e a separação dos exemplos. Os resultados aparecem no laboratório.',
-    'inspect-tokens': 'Estou transformando texto em números e conferindo se consigo reconstruí-lo. Essa é a entrada que a futura rede receberá.',
-  };
-  let text = messages[job.taskId];
-  if (job.status === 'stopping') text = 'Interrupção solicitada. Estou aguardando o processo encerrar.';
-  else if (job.status === 'cancelled') text = 'A execução foi interrompida. Podemos tentar de novo quando você quiser.';
-  else if (job.status === 'failed') text = 'Essa execução encontrou um erro. Abra o laboratório para consultar a saída e investigar.';
-  else if (job.status === 'succeeded') text = `Pronto! ${job.title} terminou com sucesso. Os resultados estão no laboratório.`;
-  showSpeech({ text, source: 'EXECUÇÃO LOCAL', caption: job.title, speak: false });
-}
-
-function showExample(record) {
-  state.outcome = null;
-  showSpeech({ text: record.answer, question: record.question, source: 'EXEMPLO DA BASE',
-    caption: 'Resposta cadastrada · exemplo da base' });
-}
-
-function normalizeQuestion(value) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function toast(message, error = false) {
-  $('#toast').textContent = message;
-  $('#toast').className = error ? 'error' : '';
-  $('#toast').hidden = false;
-  clearTimeout(state.toastTimer);
-  state.toastTimer = setTimeout(() => { $('#toast').hidden = true; $('#toast').textContent = ''; }, 5500);
-}
-
-function setView(view) {
-  state.view = view;
-  document.querySelectorAll('.view').forEach(node => { node.hidden = node.id !== `view-${view}`; });
-  document.querySelectorAll('[data-view]').forEach(node => node.classList.toggle('selected', node.dataset.view === view));
-  $('#breadcrumb').textContent = { overview: 'Visão geral', data: 'Dados do escritório', history: 'Execuções' }[view];
-  if (view === 'history') renderHistory();
-}
-
-function duration(job) {
-  const seconds = Math.max(0, Math.floor(((job.finishedAt ?? Date.now()) - job.startedAt) / 1000));
-  return `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
-}
-
-async function refreshWorkspace() {
-  state.workspace = await window.nextAi.workspace();
-  const workspace = state.workspace;
-  const people = workspace.people;
-  const units = new Set(people.map(person => person.unit).filter(Boolean));
-  $('#people-count').textContent = people.length;
-  $('#nav-people').textContent = people.length;
-  $('#people-caption').textContent = `${units.size} unidades · ${workspace.fictional ? 'Dados fictícios' : 'Base local'}`;
-  const counts = workspace.counts;
-  $('#examples-count').textContent = counts ? Object.values(counts).reduce((sum, count) => sum + Number(count), 0) : '—';
-  $('#examples-caption').textContent = counts ? `${counts.train} treino · ${counts.validation} validação · ${counts.test} teste` : 'Prepare os dados para gerar os exemplos';
-  $('#python-status').textContent = workspace.pythonAvailable ? 'Python do projeto encontrado' : 'O ambiente Python não foi encontrado';
-  $('#workspace-warning').textContent = workspace.warnings.join(' ');
-  $('#workspace-warning').hidden = !workspace.warnings.length;
-  $('#people-table-count').textContent = `${people.length} REGISTROS`;
-  const body = $('#people-table tbody');
-  body.replaceChildren();
-  for (const person of people) {
-    const row = element('tr');
-    const name = element('td', '', person.name);
-    name.append(element('span', 'person-id', person.id));
-    row.append(name);
-    for (const field of ['sector', 'unit']) row.append(element('td', person[field] ? '' : 'unknown', person[field] ?? 'Não informado'));
-    const tasks = element('td');
-    const chips = element('div', 'task-chips');
-    if (person.tasks === null) chips.append(element('span', 'unknown', 'Não informadas'));
-    else if (!person.tasks?.length) chips.append(element('span', 'unknown', 'Sem tarefas cadastradas'));
-    else for (const task of person.tasks) chips.append(element('span', 'task-chip', task));
-    tasks.append(chips);
-    row.append(tasks);
-    body.append(row);
-  }
-  const previews = $('#preview-grid');
-  previews.replaceChildren();
-  for (const record of workspace.preview) {
-    const card = element('article', 'preview-card');
-    card.append(element('small', '', record.id), element('h3', '', record.question), element('p', '', record.answer));
-    previews.append(card);
-  }
-  updateActions();
-}
-
-function orderedJobs() { return [...state.jobs.values()].sort((a, b) => b.startedAt - a.startedAt); }
-function activeJob() { return orderedJobs().find(job => ['running', 'stopping'].includes(job.status)); }
-function selectedJob() { return state.jobs.get(state.selected); }
-
-function updateActions() {
-  const active = activeJob();
-  for (const button of document.querySelectorAll('[data-action]')) {
-    button.disabled = Boolean(active || state.starting || !state.workspace?.pythonAvailable);
-    button.classList.toggle('active', Boolean(active && active.taskId === button.dataset.action));
-  }
-  $('#example-question').disabled = Boolean(active || !state.workspace?.preview.length);
-  $('#question-input').disabled = Boolean(active);
-  $('#question-form button').disabled = Boolean(active);
-}
-
-function renderLogs(job) {
-  const box = $('#console');
-  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 65;
-  const lines = $('#log-lines');
-  lines.replaceChildren();
-  for (const entry of job?.logs ?? []) {
-    const line = element('div', `log-entry ${entry.stream}${/Traceback|^ERROR|^FAILED/.test(entry.text) ? ' error' : ''}`);
-    const time = new Date(entry.at).toLocaleTimeString('pt-BR', { hour12: false });
-    line.append(element('span', 'log-time', time), element('span', 'log-text', entry.text));
-    lines.append(line);
-  }
-  const count = job?.logs.length ?? 0;
-  $('#line-count').textContent = `${count} ${count === 1 ? 'linha' : 'linhas'}`;
-  $('#console-empty').hidden = Boolean(job);
-  if (job && !count) lines.append(element('div', 'log-entry', 'Aguardando a saída do Python…'));
-  if (nearBottom) box.scrollTop = box.scrollHeight;
-}
-
-function renderJob() {
-  const job = selectedJob();
-  const status = job?.status ?? 'idle';
-  $('#job-status').textContent = statusNames[status];
-  $('#job-status').className = `status-pill ${status}`;
-  $('#job-title').textContent = job?.title ?? 'Pronto para o primeiro teste';
-  $('#job-description').textContent = !job ? 'Escolha uma ação ao lado para começar.' : ({ running: 'Processamento em andamento. A saída aparece abaixo.', stopping: 'Interrupção solicitada. Aguardando o processo encerrar.', succeeded: 'A execução terminou com sucesso.', failed: 'A execução encontrou um erro. Confira a saída abaixo.', cancelled: 'A execução foi interrompida.' })[status];
-  $('#elapsed').textContent = job ? duration(job) : '00:00';
-  $('#progress').className = `progress-track ${status === 'stopping' ? 'running' : status}`;
-  $('#cancel-job').hidden = !job || !['running', 'stopping'].includes(status);
-  $('#cancel-job').disabled = status === 'stopping';
-  $('#copy-output').disabled = !job?.logs.length;
-  $('#console-footer').textContent = job ? job.finishedAt ? `Processo encerrado · ${statusNames[status].toLowerCase()}` : 'Recebendo mensagens do processo Python' : 'Nenhuma execução iniciada';
-  const metrics = {};
-  for (const entry of job?.logs ?? []) {
-    for (const [prefix, key] of [['Peso atualizado:', 'weight'], ['Erro inicial:', 'before'], ['Erro apos o ajuste:', 'after']]) {
-      if (entry.text.startsWith(prefix)) metrics[key] = entry.text.slice(prefix.length).trim();
-    }
-    if (entry.text.startsWith('GPU:')) $('#gpu-name').textContent = entry.text.slice(4).trim();
-  }
-  $('#results').hidden = !Object.keys(metrics).length;
-  const tokenizer = {};
-  for (const entry of job?.logs ?? []) {
-    for (const [prefix, key] of [['Texto de exemplo:', 'text'], ['IDs do exemplo:', 'ids'], ['Texto reconstruido:', 'decoded']]) {
-      if (entry.text.startsWith(prefix)) tokenizer[key] = entry.text.slice(prefix.length).trim();
-    }
-  }
-  $('#tokenizer-result').hidden = job?.taskId !== 'inspect-tokens' || !tokenizer.decoded;
-  $('#tokenizer-text').textContent = tokenizer.text ?? '';
-  $('#tokenizer-decoded').textContent = tokenizer.decoded ?? '';
-  $('#tokenizer-ids').replaceChildren();
-  if (tokenizer.ids) {
-    try {
-      const ids = JSON.parse(tokenizer.ids);
-      if (Array.isArray(ids)) for (const id of ids) $('#tokenizer-ids').append(element('span', 'token-chip', String(id)));
-    } catch { /* A linha pode estar incompleta enquanto o processo ainda escreve. */ }
-  }
-  for (const [key, id] of [['weight', 'weight'], ['before', 'before'], ['after', 'after']]) $('#result-' + id).textContent = metrics[key] ?? '—';
-  renderLogs(job);
-  updateActions();
-  $('#nav-jobs').textContent = state.jobs.size;
-  updateCube();
-}
-
-function renderHistory() {
-  const list = $('#history-list');
-  list.replaceChildren();
-  const jobs = orderedJobs();
-  $('#history-empty').hidden = Boolean(jobs.length);
-  for (const job of jobs) {
-    const card = element('button', 'history-card');
-    const description = element('div');
-    description.append(element('h3', '', job.title), element('p', '', `${new Date(job.startedAt).toLocaleString('pt-BR')} · ${duration(job)}`));
-    const right = element('div', 'history-card-right');
-    right.append(element('span', `status-pill ${job.status}`, statusNames[job.status]), element('span', '', '→'));
-    card.append(description, right);
-    card.addEventListener('click', () => { state.selected = job.id; setView('overview'); renderJob(); });
-    list.append(card);
-  }
-}
-
-window.nextAi.onEvent(event => {
-  if (event.type === 'log') {
-    const job = state.jobs.get(event.jobId);
-    if (job) { job.logs.push(event.entry); if (job.logs.length > 800) job.logs.shift(); }
-  } else {
-    state.jobs.set(event.job.id, event.job);
-    if (event.type === 'started') {
-      state.selected = event.job.id;
-      if (!$('#lab-drawer').hidden) window.requestAnimationFrame(() => {
-        $('.run-panel').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-      });
-    }
-    showJobSpeech(event.job);
-    if (event.type === 'finished' && event.job.taskId === 'prepare-data') refreshWorkspace().catch(error => toast(error.message, true));
-    const ids = orderedJobs().slice(12).map(job => job.id);
-    for (const id of ids) state.jobs.delete(id);
-  }
-  renderJob();
-  if (state.view === 'history') renderHistory();
-});
-
-document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
-document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => setView(button.dataset.go)));
-document.querySelectorAll('.refresh-workspace').forEach(button => button.addEventListener('click', () => refreshWorkspace().catch(error => toast(error.message, true))));
-document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', async () => {
-  state.starting = true;
-  updateActions();
-  try { await window.nextAi.start(button.dataset.action); }
-  catch (error) { toast(error.message.replace(/^Error invoking remote method '[^']+': Error: /, ''), true); }
-  finally { state.starting = false; updateActions(); }
-}));
-$('#cancel-job').addEventListener('click', async () => {
-  if (selectedJob()) await window.nextAi.cancel(state.selected).catch(error => toast(error.message, true));
-});
-$('#copy-output').addEventListener('click', async () => {
-  try { if (await window.nextAi.copyOutput(state.selected)) toast('Saída copiada.'); }
-  catch (error) { toast(error.message, true); }
-});
-$('#open-lab').addEventListener('click', openLab);
-$('#close-lab').addEventListener('click', closeLab);
-$('#lab-backdrop').addEventListener('click', closeLab);
-document.addEventListener('keydown', event => {
-  if ($('#lab-drawer').hidden) return;
-  if (event.key === 'Escape') { event.preventDefault(); closeLab(); }
-  if (event.key === 'Tab') {
-    const controls = [...document.querySelectorAll('.window-controls button, #lab-drawer button:not(:disabled), #lab-drawer [tabindex="0"]')]
-      .filter(node => node.getClientRects().length);
-    const first = controls[0];
-    const last = controls.at(-1);
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  }
-});
-window.nextAi.onWindowState(renderWindowState);
-for (const [id, action] of [['window-minimize', 'minimize'], ['window-maximize', 'toggle-maximize'], ['window-close', 'close']]) {
-  $(`#${id}`).addEventListener('click', () => {
-    window.nextAi.windowAction(action).then(renderWindowState).catch(error => toast(error.message, true));
+  ctx.setLineDash([]);
+  const keys = curveKeys().slice(0, 3);
+  keys.forEach((key, index) => {
+    const points = state.checkpoints.filter(point => typeof point[key] === 'number');
+    ctx.strokeStyle = CURVE_COLORS[index];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    points.forEach((point, i) => {
+      const x = pad + (points.length === 1 ? 0 : (i / (points.length - 1)) * (w - 2 * pad));
+      const y = h - pad - point[key] * (h - 2 * pad);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
   });
+  $('#legend').replaceChildren(...keys.map((key, index) => {
+    const item = document.createElement('span');
+    const dot = document.createElement('i');
+    dot.style.background = CURVE_COLORS[index];
+    item.append(dot, label(key));
+    return item;
+  }));
+  if (!keys.length) $('#legend').textContent = 'as curvas aparecem no primeiro ponto de verificação';
 }
-$('#scene-cancel').addEventListener('click', async () => {
-  const job = activeJob();
-  if (job) await window.nextAi.cancel(job.id).catch(error => toast(error.message, true));
-});
-$('#example-question').addEventListener('click', () => {
-  const examples = state.workspace?.preview ?? [];
-  if (examples.length && !activeJob()) showExample(examples[state.exampleIndex++ % examples.length]);
-});
-$('#question-form').addEventListener('submit', event => {
-  event.preventDefault();
-  if (activeJob()) return;
-  const question = $('#question-input').value.trim();
-  const normalized = normalizeQuestion(question);
-  if (!normalized) { $('#question-input').focus(); return; }
-  const examples = state.workspace?.preview ?? [];
-  const record = examples.find(item => normalizeQuestion(item.question) === normalized)
-    ?? examples.find(item => normalizeQuestion(item.question).includes(normalized));
-  if (record) showExample(record);
-  else {
-    state.outcome = null;
-    showSpeech({ text: 'Essa pergunta ainda não está entre os exemplos desta prévia. Use “Me mostre uma fala de exemplo” para explorar a base comigo.',
-      question, source: 'PRÉVIA DA INTERFACE', caption: 'O modelo de linguagem ainda será treinado.' });
-  }
-  $('#question-input').value = '';
-});
-document.addEventListener('visibilitychange', () => { document.body.classList.toggle('is-hidden', document.hidden); });
-reducedMotion.addEventListener('change', updateCube);
-$('#today').textContent = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-setInterval(() => { const job = selectedJob(); if (job && !job.finishedAt) $('#elapsed').textContent = duration(job); }, 500);
 
-Promise.all([refreshWorkspace(), window.nextAi.jobs(), window.nextAi.windowState()]).then(([, jobs, windowState]) => {
-  renderWindowState(windowState);
-  for (const job of jobs) state.jobs.set(job.id, job);
-  if (jobs.length) state.selected = jobs[0].id;
-  if (activeJob()) showJobSpeech(activeJob());
-  renderJob();
-  window.__NEXT_AI_READY__ = true;
-}).catch(error => { toast(`Não foi possível iniciar o laboratório: ${error.message}`, true); });
+function drawPanel() {
+  const failed = state.status === 'failed' || state.status === 'interrupted';
+  $('#status').textContent = STATUS_LABEL[state.status] || state.status;
+  $('#status').classList.toggle('failed', failed);
+  $('#run').textContent = state.run ? `${state.run.name}${state.run.formal ? ' · comparação formal' : ''}` : 'nenhuma execução';
+  $('#stage-name').textContent = state.stage ? `Etapa ${state.stage.index + 1} de ${state.stage.count} · ${state.stage.name}` : '—';
+  $('#percent').textContent = state.status === 'idle' ? '—' : `${state.percent}%`;
+  $('#bar').style.width = `${state.status === 'idle' ? 0 : state.percent}%`;
+  const rows = Object.entries(state.checkpoints.at(-1) || {}).filter(([key]) => key !== 't');
+  if (state.progress) rows.unshift(['avanço', `${fmt(state.progress.done)} / ${fmt(state.progress.total)}`]);
+  $('#metrics').replaceChildren(...rows.flatMap(([key, value]) => {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = label(key);
+    dd.textContent = fmt(value);
+    return [dt, dd];
+  }));
+  $('#log').replaceChildren(...state.logs.slice(-14).map(entry => {
+    const li = document.createElement('li');
+    const time = document.createElement('time');
+    time.textContent = clock(entry.t);
+    li.append(time, entry.text);
+    li.title = entry.text;
+    return li;
+  }));
+  drawChart();
+  $('#interrupt').hidden = state.status !== 'running';
+}
+
+function drawClock() {
+  $('#clock').textContent = state.run ? `${clock(elapsedNow())} de ${clock(BUDGET_S)} do orçamento` : '';
+}
+
+function applyState(next) {
+  const previous = state;
+  state = next;
+  stateReceivedAt = performance.now();
+  drawPanel();
+  drawClock();
+  if (state.checkpoints.length > (previous.checkpoints?.length || 0)) pulse = 1;
+  else if (state.stage?.index !== previous.stage?.index || state.status !== previous.status) pulse = 0.6;
+}
+
+// ---------------------------------------------------------------------------
+// Controles
+
+$('#minimize').addEventListener('click', () => window.nextAi.windowAction('minimize'));
+$('#close').addEventListener('click', () => window.nextAi.windowAction('close'));
+$('#interrupt').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  if (!button.classList.contains('armed')) {
+    button.classList.add('armed');
+    button.textContent = 'Confirmar?';
+    setTimeout(() => { button.classList.remove('armed'); button.textContent = 'Interromper'; }, 3000);
+    return;
+  }
+  button.classList.remove('armed');
+  button.textContent = 'Interromper';
+  await window.nextAi.interrupt();
+});
+
+// ---------------------------------------------------------------------------
+// Laço de desenho com limite de quadros
+
+function resize() {
+  const { clientWidth: width, clientHeight: height } = stage;
+  if (!width || !height) return;
+  renderer.setSize(width, height, false);
+  composer.setSize(width, height);
+  bloom.setSize(width, height);
+  lineMaterial.resolution.set(width * renderer.getPixelRatio(), height * renderer.getPixelRatio());
+  camera.aspect = width / height;
+  camera.position.z = width < height ? 9 * (height / width) : 9;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+let lastFrame = 0;
+let lastClock = 0;
+let frames = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const fps = state.run?.formal || reducedMotion ? 10 : 30;
+  if (document.hidden || now - lastFrame < 1000 / fps - 1) return;
+  const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
+  lastFrame = now;
+  frames++;
+
+  cube.rotation.y += (reducedMotion ? 0 : state.status === 'running' ? 0.22 : 0.08) * dt;
+  const lastAccuracy = [...state.checkpoints].reverse()
+    .map(point => point.acerto_sozinho ?? point.acerto_validacao).find(value => typeof value === 'number');
+  const base = state.status === 'idle' ? 0.35 : 0.9 + 1.6 * (lastAccuracy ?? 0.3);
+  pulse = Math.max(0, pulse - dt * 0.8);
+  const breathe = reducedMotion ? 0 : 0.08 * Math.sin(now / 900);
+  const failed = state.status === 'failed' || state.status === 'interrupted';
+  // Acima de 1: só o núcleo e as bordas passam do limiar do brilho.
+  coreMaterial.color.set(failed ? '#d24a6b' : '#e7b8f3').multiplyScalar(1.0 + 0.45 * base + pulse);
+  core.scale.setScalar(0.8 + 0.25 * base + pulse * 0.5 + breathe);
+  halo.scale.setScalar(0.7 + base * 0.25 + pulse * 0.6);
+  halo.material.opacity = Math.min(0.85, 0.3 + base * 0.18 + pulse * 0.35);
+  bloom.strength = 0.55 + pulse * 0.5;
+
+  if (now - lastClock > 1000) {
+    lastClock = now;
+    drawClock();
+  }
+  composer.render();
+}
+
+applyState(await window.nextAi.liveState());
+window.nextAi.onLiveState(applyState);
+requestAnimationFrame(frame);
+
+// Ganchos para o teste de fumaça.
+window.__CUBE__ = {
+  ready: true,
+  snapshot: () => ({ status: state.status, percent: state.percent, frames, checkpoints: state.checkpoints.length,
+    stage: state.stage?.name ?? null, panelText: $('#panel').innerText }),
+};

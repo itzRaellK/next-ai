@@ -2,7 +2,7 @@
 
 Data de criação: 20/10/2026.
 
-Estado: plano criado e direção confirmada pelo usuário (decisão 020). Implementação prevista para depois do experimento DAgger do [plano 04](04-formacao-de-abstracoes.md), para não disputar a máquina com ele nem distorcer os tempos medidos. Nada implementado.
+Estado: concluído em 20/10/2026. O usuário rejeitou os logs nas faces; as informações ficam num painel ao lado do cubo, e o cubo é vidro translúcido de cerca de 70% de opacidade. Referência técnica em [desktop-lab.md](../plans/desktop-lab.md).
 
 Substitui a interface do [plano 03](03-desktop-lab.md) como forma principal de acompanhar o trabalho. A interface anterior fica preservada no histórico do Git.
 
@@ -61,13 +61,32 @@ script Python  ──grava eventos──►  experiments/live/<execução>.jsonl
 
 ## Passos
 
-- [ ] **1. Eventos de progresso** nos scripts (`run_baseline`, `diagnose_baseline`, testes), com formato documentado e testes.
-- [ ] **2. Abertura automática** do app pelos scripts, com instância única e opção sem janela.
-- [ ] **3. Cubo em three.js** com material, cores, núcleo, estados e limite de quadros.
-- [ ] **4. Protótipo A** com os logs nas faces.
-- [ ] **5. Avaliação do usuário** e adoção de A ou B.
-- [ ] **6. Registro e documentação**, atualizando [desktop-lab.md](../plans/desktop-lab.md) e as instruções dos agentes.
+- [x] **1. Eventos de progresso** nos scripts (`run_baseline`, `diagnose_baseline`, testes), com formato documentado e testes.
+- [x] **2. Abertura automática** do app pelos scripts, com instância única e opção sem janela.
+- [x] **3. Cubo em three.js** com material, cores, núcleo, estados e limite de quadros.
+- [x] **4. Protótipo A** com os logs nas faces.
+- [x] **5. Avaliação do usuário:** protótipo A rejeitado; adotado o painel ao lado do cubo, variação da alternativa B.
+- [x] **6. Registro e documentação**, atualizando [desktop-lab.md](../plans/desktop-lab.md) e as instruções dos agentes.
 
 ## Critérios de conclusão
 
 Uma execução de diagnóstico abre o app sozinha e aparece nele com atraso de até 1 minuto; o cubo reflete o estado; o registro da execução anota que o app estava aberto; o usuário escolheu a forma de mostrar as informações.
+
+## Registro de execução
+
+### 20/10/2026 — Implementação
+
+- Python: [next_ai/live.py](../../next_ai/live.py) (`LiveRun` e abertura do app), ligado a `scripts.diagnose_baseline`, `scripts.run_baseline` (via `run_protocol(..., live=...)`) e ao novo `scripts.run_tests`. Registros anotam `ui_open`. `experiments/live/` no `.gitignore`. 3 testes novos em `tests/test_live.py`; 57 na suíte Python.
+- Desktop: `main.cjs`, `preload.cjs`, `index.html`, `styles.css` e `renderer.js` reescritos; `lib/live-state.cjs` e `lib/live-watcher.cjs` novos; `lib/job-runner.cjs`, `lib/workspace.cjs` e seus testes removidos. three.js 0.186.1 instalado (sem vulnerabilidades no `npm install`). 4 testes Node.
+- Ajustes visuais a partir das capturas: retirada a luz interna, que criava um "chão" cinza; vidro desenhado só por fora e com menos reflexo; halo menor; placa escura atrás do texto; bordas menos estouradas e limiar maior do *bloom*, que eliminaram pontos rosados nas laterais; núcleo acima do limiar para continuar brilhando, mais discreto no protótipo A.
+- Teste de fumaça com janela real: passou em 10 de 11 rodadas; a falha isolada não teve causa confirmada.
+- Ponta a ponta: `scripts.run_tests` abriu o cubo sozinho; a segunda execução reaproveitou a mesma instância.
+- Pendente: avaliação do usuário (passo 5) e medir o custo do cubo aberto sobre os tempos.
+
+### 20/10/2026 — Escolha do usuário e versão final
+
+- Logs nas faces rejeitados. Removidos as telas nas faces, o giro até a face e a alternância de modos. As informações passaram para um painel HTML ao lado do cubo (estado, execução, etapa, percentual com barra, tempo do orçamento, números do último ponto de verificação, curvas com a linha tracejada da meta de 90% e log). Em janelas estreitas, o painel desce para baixo do cubo e rola.
+- Cubo como vidro escuro translúcido com opacidade 0,7, um pouco menor que as arestas: as arestas da frente ficam nítidas e as de trás aparecem atenuadas. O halo do núcleo é desenhado por cima do vidro, como luz que atravessa.
+- Uma tentativa com vidro de transmissão (fosco físico) deixou o cubo opaco e escondeu o núcleo; foi trocada pela opacidade simples.
+- Retirado o ajuste de tons (*tone mapping*), que escurecia o fundo da cena em relação ao painel; limiar do *bloom* acima da luminância das arestas, para só o núcleo brilhar sem pontos nas arestas finas.
+- Teste de fumaça atualizado: confere estado, etapa, percentual, números e log no painel, limite de quadros e captura as larguras normal e estreita. Passou nas rodadas após a versão final.

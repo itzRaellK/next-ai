@@ -20,6 +20,7 @@ from next_ai.abstraction.baseline import BaselineConfig, TransformerLearner
 from next_ai.abstraction.protocol import (
     ROOT, attempt_with_corrections, code_version, decode_action, demonstration, peak_ram_bytes, peak_vram_bytes,
 )
+from next_ai.live import LiveRun
 from next_ai.abstraction.world import (
     FAMILIES, RULE_CHANGES, WORLD_VERSION, Rules, Vocabulary, World, counterfactual, sample_tasks, solve,
 )
@@ -97,6 +98,9 @@ def curve_after(experience, learner, tasks_eval, adaptation, vocab, rules, marks
     return curve
 
 
+STAGES = ["Treino", "Padrões e contrafactual", "Mudança de regra"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", required=True)
@@ -108,6 +112,11 @@ def main():
     parser.add_argument("--recent-fraction", type=float, default=0.0)
     parser.add_argument("--dagger", action="store_true", help="aprender também com as correções do professor")
     args = parser.parse_args()
+    with LiveRun(f"diagnostico-{args.label}-s{args.seed}", total=args.experiences, stages=STAGES) as live:
+        diagnose(args, live)
+
+
+def diagnose(args, live):
 
     config = replace(BaselineConfig(), steps_per_experience=args.steps_per_experience, lr=args.lr,
                      recent_fraction=args.recent_fraction, use_corrections=args.dagger)
@@ -130,10 +139,13 @@ def main():
     validation = sample_tasks("train", 4 * len(FAMILIES["train"]), args.seed, "validation")
     validation_demos = [demonstration(task, vocab, rules) for task in validation]
     record = {"label": args.label, "seed": args.seed, "world_version": WORLD_VERSION, "config": config.to_dict(), "code": code_version(),
-              "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checkpoints": {}}
+              "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checkpoints": {},
+              "ui_open": live.ui_open}
 
+    live.stage(0)
     for index, task in enumerate(sample_tasks("train", args.experiences, args.seed, "train"), 1):
         experience(task, rules)
+        live.progress(index, args.experiences)
         if index % args.every == 0:
             point = {"loss": learner.evaluate_loss(validation_demos),
                      "teacher_forced": teacher_forced(learner, validation_demos, vocab),
@@ -144,7 +156,10 @@ def main():
             print(f"{index:5}  perda total={loss['all']:.3f} acao={loss['action']:.3f} obs={loss['observation']:.3f}"
                   f"  acao certa (com historico correto)={point['teacher_forced']:.2f}"
                   f"  episodio sozinho={point['success']:.2f}  {point['elapsed_s']:.0f}s", flush=True)
+            live.checkpoint(experiencias=index, perda_acao=loss["action"], acerto_com_historico=point["teacher_forced"],
+                            acerto_sozinho=point["success"], erro_mais_comum=next(iter(point["errors"]), None))
     trained = learner.snapshot()
+    live.stage(1)
 
     # Explicativo: padrões já vistos em pares novos versus padrões nunca vistos.
     patterns = {}
@@ -160,6 +175,8 @@ def main():
     both = sum(autonomous(learner, [task], vocab, rules)["success"] and autonomous(learner, [twin], vocab, rules)["success"]
                for task, twin in pairs)
     record["counterfactual"] = {"pairs": len(pairs), "both": both / len(pairs)}
+    live.log(f"contrafactual: {record['counterfactual']['both']:.2f} em {len(pairs)} pares")
+    live.stage(2)
 
     # Explicativo: readaptação à mudança de regra e retenção do que não mudou.
     changed = Rules.default().changed("door-push")
@@ -189,6 +206,8 @@ def main():
     path = directory / f"{args.label}-seed{args.seed}.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Duracao: {record['duration_s']:.0f} s  Registro: {path}")
+    live.end("ok", acerto_sozinho=last["success"], contrafactual=record["counterfactual"]["both"],
+             retencao=record["retention"], duracao_s=record["duration_s"])
 
 
 if __name__ == "__main__":

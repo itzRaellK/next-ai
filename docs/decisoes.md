@@ -196,6 +196,7 @@ Data: 20/10/2026. Estado: direção confirmada pelo usuário; forma de exibir as
 - Instalação do three.js autorizada.
 - Logs nas faces do cubo serão prototipados para o usuário ver; ele duvida da ideia, e a alternativa é um cubo limpo com uma linha discreta de texto. A escolha fica para depois do protótipo.
 - O app só observa e não inicia treinos ao abrir. A animação é limitada nas execuções de comparação, e cada registro anota se o app estava aberto.
+- **Escolha após o protótipo (20/10/2026):** o usuário avaliou que os logs nas faces ficaram ruins. As informações ficam **num painel ao lado do cubo**, e o cubo é **vidro translúcido, cerca de 70% opaco**, não transparente.
 - Substitui, como forma principal de acompanhamento, a interface com painel e balões da decisão 011; o código anterior fica no histórico do Git. Plano no [plano 05](attack-plans/05-cubo-ao-vivo.md), implementado depois do experimento DAgger.
 
 ## Propostas aguardando definição

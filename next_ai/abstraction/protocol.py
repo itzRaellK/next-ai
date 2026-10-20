@@ -226,9 +226,15 @@ def _shots_to_mastery(run: _Run, group: str, families: list[str], rules: Rules, 
     return {"success": curve, "e90": None}
 
 
+PROTOCOL_STAGES = ["Treino principal", "Poucos exemplos", "Mudança de regra"]
+
+
 def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, config: ProtocolConfig = ProtocolConfig(),
-                 learner_config: dict | None = None) -> dict:
-    """Executa todas as fases para uma semente e devolve o registro da execução."""
+                 learner_config: dict | None = None, live=None) -> dict:
+    """Executa todas as fases para uma semente e devolve o registro da execução.
+
+    `live` (um `next_ai.live.LiveRun`) recebe o progresso para o cubo ao vivo.
+    """
     random.seed(seed)
     learner = make_learner(seed)
     run = _Run(learner, config)
@@ -238,25 +244,39 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
         "code": code_version(), "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": "ok", "world_version": WORLD_VERSION, "curve": {}, "few_shot": {}, "rule_change": {},
         "external_role": "desenvolvimento" if config.external_seed == DEVELOPMENT_EXTERNAL_SEED else "final",
+        "ui_open": bool(live and live.ui_open),
     }
     validation = sample_tasks("train", 2 * len(FAMILIES["train"]), seed, "validation")
     try:
         training = sample_tasks("train", config.train_experiences, seed, "train")
+        if live:
+            live.stage(0)
         for index, task in enumerate(training, 1):
             run.experience(task, rules)
+            if live:
+                live.progress(index, len(training))
             if index % config.checkpoint_every == 0 or index == len(training):
                 record["curve"][index] = run.success(validation, rules)
+                if live:
+                    live.checkpoint(experiencias=index, acerto_validacao=record["curve"][index])
         record["train_success"] = run.success(
             [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
         record["counterfactual"] = counterfactual_score(
             run, [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
         trained = learner.snapshot()
+        if live:
+            live.log(f"acerto externo no treino: {record['train_success']:.2f}")
+            live.stage(1)
+        families = [(group, family) for group in RESERVED_GROUPS + DIAGNOSTIC_GROUPS for family in FAMILIES[group]]
+        for index, (group, family) in enumerate(families, 1):
+            learner.restore(trained)
+            record["few_shot"][family] = {"group": group, **_shots_to_mastery(run, group, [family], rules, seed)}
+            if live:
+                live.progress(index, len(families))
+                live.log(f"{family}: E90 = {record['few_shot'][family]['e90']}")
 
-        for group in RESERVED_GROUPS + DIAGNOSTIC_GROUPS:
-            for family in FAMILIES[group]:
-                learner.restore(trained)
-                record["few_shot"][family] = {"group": group, **_shots_to_mastery(run, group, [family], rules, seed)}
-
+        if live:
+            live.stage(2)
         learner.restore(trained)
         changed = Rules.default().changed(config.rule_change)
         kinds = set(RULE_CHANGES[config.rule_change])
@@ -271,6 +291,9 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
         "duration_s": round(time.perf_counter() - run.started, 3), "experiences": run.experiences,
         "env_steps": run.env_steps, "peak_ram_bytes": peak_ram_bytes(), "peak_vram_bytes": peak_vram_bytes(),
     })
+    if live:
+        live.end(record["status"], acerto_treino=record.get("train_success"), retencao=record.get("retention"),
+                 duracao_s=record["duration_s"])
     return record
 
 
