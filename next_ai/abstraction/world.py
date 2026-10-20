@@ -1,0 +1,336 @@
+"""Mundo sintético com regras escondidas em níveis (plano 04, passo 1).
+
+É a fonte de experiência para comparar um aprendiz com unidades fixas e um que
+forma as próprias unidades. O aprendiz recebe somente IDs inteiros; os nomes
+legíveis existem para testes, avaliação e depuração e não devem chegar a ele.
+
+Níveis escondidos:
+1. Transições primitivas: cada ação muda ou não o estado de um objeto.
+2. Procedimentos: cada tipo de recipiente abre com uma sequência própria.
+3. Objetivos: pegar um item pode exigir abrir recipientes em cadeia.
+"""
+
+from collections import deque
+from dataclasses import dataclass
+import random
+
+
+ACTIONS = ("take", "unlock", "turn", "pull", "lift", "push")
+TRAIN_KINDS = ("door", "drawer", "box", "safe", "cabinet")
+NEW_KINDS = ("chest",)  # mecanismo reservado: só aparece na avaliação
+CONTAINER_KINDS = TRAIN_KINDS + NEW_KINDS
+ITEM_KINDS = ("key", "gem")
+TRAIN_PATTERNS = tuple(range(12))
+RESERVED_PATTERNS = tuple(range(12, 16))
+MAX_OBJECTS = 8
+MAX_STEPS = 40
+
+# Regra escondida de abertura. Ação fora da ordem falha e reinicia o progresso.
+DEFAULT_OPENING = {
+    "door": ("turn", "pull"),
+    "drawer": ("pull",),
+    "box": ("lift",),
+    "safe": ("unlock", "turn", "pull"),
+    "cabinet": ("unlock", "pull"),
+    "chest": ("unlock", "lift"),  # combina peças de cofre/armário e caixa
+}
+RULE_CHANGES = {
+    "door-push": {"door": ("turn", "push")},
+    "box-turn": {"box": ("turn", "lift")},
+}
+# Cadeias "chave dentro de A abre B" que nunca aparecem no treino.
+RESERVED_PAIRS = (("drawer", "safe"), ("box", "cabinet"), ("safe", "cabinet"))
+
+EVENT_TYPES = (
+    "ev:goal_open", "ev:goal_hold", "ev:see", "ev:ok", "ev:fail",
+    "ev:opened", "ev:held", "ev:success", "ev:timeout",
+)
+
+
+def obj_symbol(slot: int) -> str:
+    return f"obj:{slot}"
+
+
+def pattern_symbol(pattern) -> str:
+    return "pattern:none" if pattern is None else f"pattern:{pattern}"
+
+
+SYMBOLS = (
+    EVENT_TYPES
+    + tuple(f"act:{name}" for name in ACTIONS)
+    + tuple(f"kind:{kind}" for kind in CONTAINER_KINDS + ITEM_KINDS)
+    + ("pattern:none",)
+    + tuple(pattern_symbol(value) for value in TRAIN_PATTERNS + RESERVED_PATTERNS)
+    + tuple(obj_symbol(slot) for slot in range(MAX_OBJECTS))
+)
+
+
+@dataclass(frozen=True)
+class Rules:
+    """Verdade de base das aberturas; pode ser trocada para medir readaptação."""
+
+    opening: tuple
+
+    @classmethod
+    def default(cls) -> "Rules":
+        return cls(tuple(sorted(DEFAULT_OPENING.items())))
+
+    def sequence(self, kind: str) -> tuple:
+        return dict(self.opening)[kind]
+
+    def needs_key(self, kind: str) -> bool:
+        return "unlock" in self.sequence(kind)
+
+    def changed(self, name: str) -> "Rules":
+        return Rules(tuple(sorted({**dict(self.opening), **RULE_CHANGES[name]}.items())))
+
+
+@dataclass(frozen=True)
+class Obj:
+    kind: str
+    pattern: int | None = None  # fechadura do recipiente ou formato da chave
+    inside: int | None = None   # posição do recipiente que guarda o item
+
+
+@dataclass(frozen=True)
+class Task:
+    family: str
+    group: str
+    seed: int
+    objects: tuple
+    goal: tuple       # ("open", posição) ou ("hold", posição)
+    roles: tuple      # papel -> posição, para avaliação; não é observado
+
+    @property
+    def split(self) -> str:
+        return "train" if self.group == "train" else "reserved"
+
+
+def _families() -> dict[str, list[str]]:
+    locked = [kind for kind in TRAIN_KINDS if "unlock" in DEFAULT_OPENING[kind]]
+    train = [f"{goal}:{kind}" for kind in TRAIN_KINDS for goal in ("open", "fetch")]
+    train += [f"chain:{a}>{b}" for a in TRAIN_KINDS for b in locked if a != b and (a, b) not in RESERVED_PAIRS]
+    return {
+        "train": train,
+        "new_combination": [f"chain:{a}>{b}" for a, b in RESERVED_PAIRS],
+        "chain3": [f"chain3:{a}>{b}>{c}" for a in ("door", "drawer", "box") for b in locked for c in locked if b != c],
+        "new_mechanism": ["open:chest", "fetch:chest", "chain:door>chest", "chain:chest>safe"],
+        "new_pattern": list(train),  # mesmas famílias, com padrões nunca vistos
+    }
+
+
+FAMILIES = _families()
+GROUPS = tuple(FAMILIES)
+
+
+def make_task(family: str, seed: int, group: str = "train") -> Task:
+    """Monta uma tarefa determinística: mesmos argumentos, mesmos objetos."""
+    if family not in FAMILIES[group]:
+        raise ValueError(f"A família {family} não pertence ao grupo {group}.")
+    rng = random.Random(f"{family}|{group}|{seed}")
+    pool = list(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
+    rng.shuffle(pool)
+    rules = Rules.default()
+    goal_kind, spec = family.split(":")
+    chain = spec.split(">")
+    specs = {}  # papel -> (tipo, padrão, papel do recipiente que o guarda)
+
+    for index, kind in enumerate(chain):
+        specs[f"c{index}"] = (kind, pool.pop(), None)
+    for index, kind in enumerate(chain):
+        if rules.needs_key(kind):
+            # A chave do primeiro recipiente fica no chão; as outras, dentro do anterior.
+            holder = None if index == 0 else f"c{index - 1}"
+            specs[f"key{index}"] = ("key", specs[f"c{index}"][1], holder)
+        elif index > 0:
+            raise ValueError(f"Na família {family}, o recipiente {kind} precisaria de chave.")
+    last = f"c{len(chain) - 1}"
+    if goal_kind == "open":
+        goal_role = last
+    else:
+        specs["gem"] = ("gem", None, last)
+        goal_role = "gem"
+
+    # Distratores: recipientes extras e uma chave que não abre nada necessário.
+    for index in range(rng.randint(0, 2)):
+        if len(specs) < MAX_OBJECTS and pool:
+            specs[f"extra{index}"] = (rng.choice(TRAIN_KINDS), pool.pop(), None)
+    if rng.random() < 0.5 and len(specs) < MAX_OBJECTS and pool:
+        holders = [None] + [role for role in specs if role.startswith("extra")]
+        specs["decoy"] = ("key", pool.pop(), rng.choice(holders))
+
+    order = list(specs)
+    rng.shuffle(order)  # a posição não revela o papel
+    slot = {role: index for index, role in enumerate(order)}
+    objects = tuple(
+        Obj(kind, pattern, None if holder is None else slot[holder])
+        for kind, pattern, holder in (specs[role] for role in order)
+    )
+    goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
+    return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())))
+
+
+def sample_tasks(group: str, count: int, seed: int = 0) -> list[Task]:
+    """Percorre as famílias do grupo de forma equilibrada e determinística."""
+    families = list(FAMILIES[group])
+    random.Random(f"order|{group}|{seed}").shuffle(families)
+    return [make_task(families[index % len(families)], seed * 100_000 + index, group) for index in range(count)]
+
+
+def action_event(action: tuple) -> tuple:
+    name, target, *extra = action
+    return (f"act:{name}", obj_symbol(target), *(obj_symbol(value) for value in extra))
+
+
+class World:
+    """Executa uma tarefa. O aprendiz intervém com step(ação) e observa eventos."""
+
+    def __init__(self, task: Task, rules: Rules | None = None, max_steps: int = MAX_STEPS):
+        self.task = task
+        self.rules = rules or Rules.default()
+        self.max_steps = max_steps
+        self.reset()
+
+    def reset(self) -> list[tuple]:
+        count = len(self.task.objects)
+        self.progress = [0] * count
+        self.opened = [False] * count
+        self.held = set()
+        self.steps = 0
+        self.done = False
+        self.success = False
+        goal, target = self.task.goal
+        return [(f"ev:goal_{goal}", obj_symbol(target))] + [self._see(slot) for slot in range(count) if self.visible(slot)]
+
+    def visible(self, slot: int) -> bool:
+        holder = self.task.objects[slot].inside
+        return holder is None or self.opened[holder]
+
+    def _see(self, slot: int) -> tuple:
+        obj = self.task.objects[slot]
+        return ("ev:see", obj_symbol(slot), f"kind:{obj.kind}", pattern_symbol(obj.pattern))
+
+    def step(self, action: tuple) -> list[tuple]:
+        if self.done:
+            raise RuntimeError("O episódio terminou; use reset().")
+        name, target, *extra = action
+        if name not in ACTIONS or any(not isinstance(value, int) or not 0 <= value < MAX_OBJECTS for value in (target, *extra)):
+            raise ValueError(f"Ação fora do vocabulário: {action}.")
+        self.steps += 1
+        events = [action_event(action)] + self._apply(name, target, extra)
+        if self._goal_reached():
+            self.done = self.success = True
+            events.append(("ev:success",))
+        elif self.steps >= self.max_steps:
+            self.done = True
+            events.append(("ev:timeout",))
+        return events
+
+    def _apply(self, name: str, target: int, extra: list) -> list[tuple]:
+        objects = self.task.objects
+        fail = [("ev:fail",)]
+        if target >= len(objects) or not self.visible(target):
+            return fail
+        obj = objects[target]
+        if name == "take":
+            if extra or obj.kind not in ITEM_KINDS or target in self.held:
+                return fail
+            self.held.add(target)
+            return [("ev:held", obj_symbol(target))]
+        if obj.kind not in CONTAINER_KINDS or self.opened[target]:
+            return fail
+        sequence = self.rules.sequence(obj.kind)
+        if name == "unlock":
+            # Relação, não par decorado: qualquer chave segurada com o mesmo padrão serve.
+            correct = len(extra) == 1 and extra[0] in self.held and objects[extra[0]].pattern == obj.pattern
+        else:
+            correct = not extra
+        if name != sequence[self.progress[target]] or not correct:
+            self.progress[target] = 0
+            return fail
+        self.progress[target] += 1
+        if self.progress[target] < len(sequence):
+            return [("ev:ok",)]
+        self.opened[target] = True
+        revealed = [self._see(slot) for slot, item in enumerate(objects) if item.inside == target]
+        return [("ev:opened", obj_symbol(target))] + revealed
+
+    def _goal_reached(self) -> bool:
+        goal, target = self.task.goal
+        return self.opened[target] if goal == "open" else target in self.held
+
+    def candidate_actions(self) -> list[tuple]:
+        """Ações bem formadas sobre o que está visível; não diz quais funcionam."""
+        actions = []
+        for slot, obj in enumerate(self.task.objects):
+            if not self.visible(slot):
+                continue
+            if obj.kind in ITEM_KINDS:
+                if slot not in self.held:
+                    actions.append(("take", slot))
+            elif not self.opened[slot]:
+                actions += [(name, slot) for name in ACTIONS[2:]]
+                actions += [("unlock", slot, key) for key in sorted(self.held) if self.task.objects[key].kind == "key"]
+        return actions
+
+    def state_key(self) -> tuple:
+        return tuple(self.progress), tuple(sorted(self.held)), self.steps >= self.max_steps
+
+    def copy(self) -> "World":
+        clone = object.__new__(World)
+        clone.__dict__ = {**self.__dict__, "progress": list(self.progress), "opened": list(self.opened), "held": set(self.held)}
+        return clone
+
+
+def solve(task: Task, rules: Rules | None = None) -> list[tuple] | None:
+    """Plano mais curto por busca em largura, usando as regras verdadeiras.
+
+    Serve para conferir que toda tarefa tem solução e como referência de
+    eficiência. Nenhum aprendiz deve ter acesso a esta função.
+    """
+    start = World(task, rules)
+    queue = deque([(start, ())])
+    seen = {start.state_key()}
+    while queue:
+        world, plan = queue.popleft()
+        for action in world.candidate_actions():
+            following = world.copy()
+            following.step(action)
+            if following.success:
+                return list(plan + (action,))
+            key = following.state_key()
+            if not following.done and key not in seen:
+                seen.add(key)
+                queue.append((following, plan + (action,)))
+    return None
+
+
+def rollout(task: Task, actions: list[tuple], rules: Rules | None = None) -> tuple[list[tuple], bool]:
+    """Executa uma sequência de ações e devolve os eventos e o sucesso."""
+    world = World(task, rules)
+    events = world.reset()
+    for action in actions:
+        if world.done:
+            break
+        events += world.step(action)
+    return events, world.success
+
+
+class Vocabulary:
+    """Troca símbolos legíveis por IDs embaralhados, sem ordem com significado."""
+
+    def __init__(self, seed: int = 0):
+        ids = list(range(len(SYMBOLS)))
+        random.Random(f"vocab|{seed}").shuffle(ids)
+        self.to_id = dict(zip(SYMBOLS, ids))
+        self.to_symbol = {value: symbol for symbol, value in self.to_id.items()}
+
+    @property
+    def size(self) -> int:
+        return len(SYMBOLS)
+
+    def encode(self, events: list[tuple]) -> list[int]:
+        return [self.to_id[symbol] for event in events for symbol in event]
+
+    def decode(self, ids: list[int]) -> list[str]:
+        return [self.to_symbol[value] for value in ids]

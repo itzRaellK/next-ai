@@ -136,6 +136,19 @@ Após discussão sem as restrições do assistente do escritório, o usuário pe
 
 Consequência: o próximo desenvolvimento previsto é o ambiente sintético do plano 04. A relação com o [plano 02](attack-plans/02-first-language-model.md) (assistente do escritório) aguarda definição do usuário. Nenhum código, treino ou medição foi realizado nesta atualização, e nenhum ganho foi demonstrado.
 
+## 016 — Plano 02 pausado, plano 04 prioritário e orçamento experimental
+
+Data: 20/10/2026. Estado: confirmado pelo usuário, com o limite de VRAM ajustado pelo agente à capacidade medida.
+
+- **Plano 02 pausado** como desenvolvimento ativo. Código, dados e documentação do assistente do escritório ficam preservados para servir de aplicação real depois de resultados em ambientes controlados.
+- **Plano 04 é a prioridade.** Primeira meta: demonstrar, de forma reproduzível, se a formação dinâmica de abstrações traz vantagens reais sobre unidades fixas.
+- **Sem reaproveitar o tokenizador** do plano 02 no motor experimental inicial, para não introduzir estrutura previamente definida na comparação.
+- **Orçamento por execução:** até 60 minutos (testes rápidos de 2 a 5 min, exploratórios de 10 a 20 min, completos até 60 min). O usuário aprovou até 5 GB de VRAM condicionado à capacidade real. `nvidia-smi` mostrou 6.144 MiB totais e 1.255 MiB já ocupados em repouso; o limite adotado é **4,5 GB** de pico por execução, para manter margem ao sistema.
+- **Registro obrigatório por execução:** pico de memória, tempo, quantidade de exemplos ou experiências processadas, configuração, semente e resultados.
+- **Falseabilidade:** o experimento precisa ser capaz de mostrar que a hipótese está errada. Desempenho, custo, generalização para tarefas inéditas e eficiência amostral entram juntos na comparação; maior precisão com custo muito maior não é vitória.
+- **Avaliação externa preservada:** várias sementes e um conjunto de avaliações que o currículo adaptativo não pode usar.
+- **Orientação aos agentes:** não expandir a arquitetura antes de comprovar o benefício do mecanismo central.
+
 ## Propostas aguardando definição
 
 - Começar com dados fictícios em um experimento de escopo reduzido.

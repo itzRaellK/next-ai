@@ -16,6 +16,8 @@ O usuário quer compreender como uma LLM é construída do zero: o que é cada c
 
 Antes de iniciar cada parte do desenvolvimento, crie ou atualize seu plano em `docs/attack-plans/`. Inclua objetivo, justificativa, entregas, responsabilidades, critérios de conclusão e checklist. Registre pendências do usuário somente quando uma informação ou decisão dele for realmente necessária. O agente pode marcar checks respaldados por evidências; não marque ações apenas planejadas nem atribua validação manual ao usuário sem relato.
 
+O plano ativo é o [04 — Formação de abstrações](docs/attack-plans/04-formacao-de-abstracoes.md); o plano 02 está pausado (decisão 016). Não expanda a arquitetura antes de comprovar o benefício do mecanismo central, e mantenha cada experimento capaz de refutar a hipótese.
+
 Ao retomar, consulte o plano ativo e o contexto relevante. Informe o resultado, as decisões e as pendências reais. A observação opcional da interface não bloqueia uma etapa tecnicamente verificada. Uma solicitação limitada a documentação ou discussão não autoriza implementação, instalação ou treinamento.
 
 O objetivo de pesquisa é identificar, com apoio de agentes como Codex e Claude, os problemas e custos dos modelos, entender suas causas e investigar soluções até experimentar uma arquitetura própria. Mantenha uma referência reproduzível, distinga hipóteses de gargalos medidos e compare propostas em condições equivalentes. Não prometa ganhos ou novidade sem evidências.

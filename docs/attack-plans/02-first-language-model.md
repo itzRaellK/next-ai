@@ -2,6 +2,8 @@
 
 Data de criação: 20/10/2026.
 
+**Pausado em 20/10/2026 pela decisão 016.** O desenvolvimento ativo passou ao [plano 04](04-formacao-de-abstracoes.md). Código, dados e documentação ficam preservados para servir de aplicação real futura. O estado abaixo é o do momento da pausa.
+
 Estado: representação numérica implementada e verificada. Próxima entrega técnica: definição e implementação da rede de referência. Revisão de conteúdo dos exemplos pendente antes do primeiro treino. Nesta atualização, somente documentação foi alterada.
 
 Próxima parte de desenvolvimento: 4 — Definir, implementar e verificar a rede pequena, em uma futura retomada autorizada. A observação da demonstração do passo 3 deixou de ser pré-requisito. A rede e o treinamento ainda não foram iniciados.

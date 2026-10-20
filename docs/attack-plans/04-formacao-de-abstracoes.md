@@ -2,7 +2,7 @@
 
 Data de criação: 20/10/2026.
 
-Estado: plano criado; nenhuma parte implementada. Próxima entrega: passo 1, o ambiente sintético. A implementação começa quando o usuário autorizar o desenvolvimento.
+Estado: plano ativo e prioritário (decisão 016). Passo 1 concluído e verificado em 20/10/2026. Próxima entrega: passo 2, protocolo de avaliação com a regra de decisão de H1. Nenhum aprendiz foi criado ou treinado.
 
 A fundamentação, os princípios, as hipóteses e os precedentes estão no [protocolo de formação de abstrações](../plans/formacao-de-abstracoes.md). A direção foi registrada na decisão 015 de [decisoes.md](../decisoes.md).
 
@@ -29,14 +29,21 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 | Agente | Projetar, implementar, testar, medir, documentar e explicar |
 | Usuário | Autorizar o início do desenvolvimento; decidir as pendências listadas abaixo; opcionalmente acompanhar pela interface |
 
-### Pendências reais do usuário
+### Decisões do usuário
 
-- [ ] Definir a relação com o [plano 02](02-first-language-model.md) (assistente do escritório): pausar, manter em paralelo ou reaproveitar o tokenizador e os dados como tarefa secundária.
-- [ ] Confirmar ou ajustar o orçamento proposto por execução de treino: até 1 hora e até 5 GB de VRAM na RTX 3050.
+- [x] Relação com o [plano 02](02-first-language-model.md): pausado e preservado para integração futura. O tokenizador dele não será reaproveitado no motor experimental inicial.
+- [x] Orçamento: até 60 minutos por execução (rápidos de 2 a 5 min, exploratórios de 10 a 20 min, completos até 60 min). VRAM aprovada até 5 GB condicionada à capacidade real; medidos 6.144 MiB totais e 1.255 MiB ocupados em repouso, o limite adotado é 4,5 GB de pico.
+
+### Exigências do protocolo
+
+- O experimento precisa poder refutar H1. A regra de decisão é definida no passo 2, antes de qualquer treino, combinando desempenho, custo, generalização e eficiência amostral.
+- Cada execução registra pico de memória, tempo, experiências processadas, configuração, semente e resultados.
+- Várias sementes; um conjunto de avaliação externo que nenhum currículo ou ajuste pode consultar.
+- Nenhum componente novo antes de comprovar o benefício do motor de formação de unidades.
 
 ## Passo 1 — Ambiente sintético com estrutura escondida
 
-- [ ] O ambiente gera episódios reproduzíveis, aceita intervenções e expõe a estrutura de base para avaliação.
+- [x] O ambiente gera episódios reproduzíveis, aceita intervenções e expõe a estrutura de base para avaliação.
 
 **Por quê:** é a fonte de experiência. Precisa ter estrutura em níveis para que existam unidades a descobrir, e permitir ações para que relações causais possam ser testadas, não só observadas.
 
@@ -47,6 +54,21 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 - Mudanças de regra programáveis, para medir readaptação.
 - Observações como fluxo de eventos com identificadores atômicos, sem rótulos semânticos. Fornecer eventos como primitivas é uma limitação registrada.
 - Sementes fixas, gerador determinístico e testes.
+
+**Desenho adotado para a primeira versão** (escolha técnica do agente, reversível):
+
+| Elemento | Primeira versão |
+|---|---|
+| Recipientes | Porta, gaveta, caixa, cofre e armário no treino; **baú** reservado como mecanismo novo |
+| Ações primitivas | Pegar, destrancar (com uma chave segurada), girar, puxar, levantar, empurrar |
+| Regra escondida de abertura | Cada tipo exige uma sequência própria (porta: girar → puxar; cofre: destrancar → girar → puxar; baú: destrancar → levantar). Ação errada falha e reinicia o progresso |
+| Relação | Uma chave destranca o recipiente com o mesmo **padrão**; padrões 0–11 no treino, 12–15 reservados |
+| Observação parcial | O conteúdo de um recipiente só aparece quando ele é aberto |
+| Objetivos | Abrir um recipiente; pegar um item guardado; cadeias em que a chave de um recipiente está dentro de outro |
+| Famílias reservadas | Combinações inéditas de recipientes em cadeia; cadeias de três etapas; baú; padrões novos |
+| Mudanças de regra | Por exemplo, porta passa a exigir girar → empurrar |
+| Verdade de base | Regras, estrutura de cada tarefa e um planejador por busca em largura que encontra a solução mais curta |
+| Codificação | Cada símbolo recebe um ID inteiro embaralhado por semente; o aprendiz vê apenas IDs |
 
 **Concluído quando:** houver gerador com testes de determinismo, separação entre famílias, validade das intervenções e mudanças de regra, além de documentação das regras e das famílias reservadas.
 
@@ -104,3 +126,13 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 ## Critério de conclusão do plano
 
 H1 testada com referência reproduzível e custo comparável. Um resultado negativo também conclui o plano, desde que mostre onde a ideia falhou.
+
+## Registro de execução
+
+### 20/10/2026 — Passo 1: ambiente sintético
+
+- Implementado [next_ai/abstraction/world.py](../../next_ai/abstraction/world.py), sem dependências novas e sem GPU: regras de abertura por tipo, chaves por padrão igual, conteúdo oculto até abrir, distratores, posições embaralhadas, mudanças de regra (`door-push`, `box-turn`), planejador por busca em largura e vocabulário de 48 símbolos com IDs embaralhados por semente.
+- Grupos: `train` (15 famílias), `new_combination` (3), `chain3` (6), `new_mechanism` (4, com o baú) e `new_pattern` (as 15 famílias de treino com padrões 12–15).
+- Verificação: 14 testes em [tests/test_world.py](../../tests/test_world.py) cobrindo separação de famílias e padrões, determinismo, solução de todas as famílias, ordem das ações, relação de padrão, observação parcial, limites, mudança de regra e codificação. A suíte completa passou com 27 testes.
+- [scripts/inspect_world.py](../../scripts/inspect_world.py): 200 tarefas por grupo, todas resolvidas. Plano mínimo médio de 3,9 passos no treino, 6,3 em `new_combination`, 9,3 em `chain3` e 5,2 em `new_mechanism`; o episódio mais longo tem 73 IDs. A execução levou menos de 1 segundo.
+- Limitações: eventos são primitivas fornecidas, com tipo de evento explícito; o mundo é pequeno e determinístico; o planejador usa as regras verdadeiras e serve só de verdade de base, nunca de aprendiz.

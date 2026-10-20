@@ -1,0 +1,146 @@
+"""Verifica o mundo sintético do plano 04 antes de qualquer aprendiz existir."""
+
+import unittest
+
+from next_ai.abstraction.world import (
+    FAMILIES, GROUPS, NEW_KINDS, RESERVED_PAIRS, RESERVED_PATTERNS, SYMBOLS, TRAIN_PATTERNS,
+    Obj, Rules, Task, Vocabulary, World, make_task, rollout, sample_tasks, solve,
+)
+
+
+def manual_task(objects, goal):
+    return Task("manual", "train", 0, tuple(objects), goal, ())
+
+
+def patterns_of(task):
+    return {obj.pattern for obj in task.objects if obj.pattern is not None}
+
+
+class FamilyTests(unittest.TestCase):
+    def test_train_never_contains_reserved_structure(self):
+        for family in FAMILIES["train"]:
+            goal, spec = family.split(":")
+            chain = tuple(spec.split(">"))
+            with self.subTest(family=family):
+                self.assertNotEqual(goal, "chain3")
+                self.assertFalse(set(chain) & set(NEW_KINDS))
+                self.assertNotIn(chain, RESERVED_PAIRS)
+
+    def test_groups_are_nonempty_and_disjoint_except_new_pattern(self):
+        for group in GROUPS:
+            self.assertTrue(FAMILIES[group])
+        structural = [group for group in GROUPS if group not in ("train", "new_pattern")]
+        for group in structural:
+            self.assertFalse(set(FAMILIES[group]) & set(FAMILIES["train"]))
+        self.assertEqual(FAMILIES["new_pattern"], FAMILIES["train"])
+
+    def test_patterns_follow_the_group(self):
+        for group in GROUPS:
+            allowed = set(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
+            for task in sample_tasks(group, 40, seed=3):
+                with self.subTest(group=group, family=task.family):
+                    self.assertLessEqual(patterns_of(task), allowed)
+                    self.assertEqual(task.split, "train" if group == "train" else "reserved")
+
+    def test_family_must_belong_to_group(self):
+        with self.assertRaises(ValueError):
+            make_task("open:chest", 0, "train")
+
+
+class GenerationTests(unittest.TestCase):
+    def test_generation_is_deterministic(self):
+        self.assertEqual(sample_tasks("train", 30, seed=7), sample_tasks("train", 30, seed=7))
+        self.assertNotEqual(sample_tasks("train", 30, seed=7), sample_tasks("train", 30, seed=8))
+
+    def test_every_family_is_solvable_and_plan_succeeds(self):
+        for group in GROUPS:
+            for family in FAMILIES[group]:
+                for seed in range(2):
+                    task = make_task(family, seed, group)
+                    with self.subTest(group=group, family=family, seed=seed):
+                        plan = solve(task)
+                        self.assertIsNotNone(plan)
+                        _, success = rollout(task, plan)
+                        self.assertTrue(success)
+
+    def test_goal_matches_roles_and_slots_are_shuffled(self):
+        firsts = set()
+        for task in sample_tasks("train", 40, seed=1):
+            roles = dict(task.roles)
+            expected = roles["gem"] if task.goal[0] == "hold" else roles[max(r for r in roles if r.startswith("c"))]
+            self.assertEqual(task.goal[1], expected)
+            firsts.add(roles["c0"])
+        self.assertGreater(len(firsts), 1)
+
+
+class MechanicsTests(unittest.TestCase):
+    def test_wrong_order_fails_and_resets_progress(self):
+        world = World(manual_task([Obj("door", 1)], ("open", 0)))
+        self.assertEqual(world.step(("pull", 0))[-1], ("ev:fail",))
+        self.assertEqual(world.step(("turn", 0))[-1], ("ev:ok",))
+        self.assertEqual(world.step(("lift", 0))[-1], ("ev:fail",))
+        self.assertEqual(world.step(("pull", 0))[-1], ("ev:fail",))  # progresso reiniciado
+        world.step(("turn", 0))
+        events = world.step(("pull", 0))
+        self.assertIn(("ev:opened", "obj:0"), events)
+        self.assertTrue(world.success)
+
+    def test_key_works_by_matching_pattern_only(self):
+        task = manual_task([Obj("cabinet", 4), Obj("key", 5), Obj("key", 4)], ("open", 0))
+        world = World(task)
+        world.step(("take", 1))
+        self.assertEqual(world.step(("unlock", 0, 1))[-1], ("ev:fail",))
+        self.assertEqual(world.step(("unlock", 0, 2))[-1], ("ev:fail",))  # chave não segurada
+        world.step(("take", 2))
+        self.assertEqual(world.step(("unlock", 0, 2))[-1], ("ev:ok",))
+        world.step(("pull", 0))
+        self.assertTrue(world.success)
+
+    def test_contents_are_hidden_until_opened(self):
+        task = manual_task([Obj("box", 2), Obj("gem", None, 0)], ("hold", 1))
+        world = World(task)
+        start = world.reset()
+        self.assertNotIn(("ev:see", "obj:1", "kind:gem", "pattern:none"), start)
+        self.assertEqual(world.step(("take", 1))[-1], ("ev:fail",))
+        self.assertIn(("ev:see", "obj:1", "kind:gem", "pattern:none"), world.step(("lift", 0)))
+        self.assertEqual(world.step(("take", 1))[-2:], [("ev:held", "obj:1"), ("ev:success",)])
+
+    def test_unknown_actions_are_rejected_and_steps_are_limited(self):
+        world = World(manual_task([Obj("door", 1)], ("open", 0)), max_steps=2)
+        with self.assertRaises(ValueError):
+            world.step(("kick", 0))
+        with self.assertRaises(ValueError):
+            world.step(("turn", 99))
+        world.step(("pull", 0))
+        self.assertEqual(world.step(("pull", 0))[-1], ("ev:timeout",))
+        with self.assertRaises(RuntimeError):
+            world.step(("turn", 0))
+
+    def test_rule_change_breaks_old_plan_and_new_plan_exists(self):
+        task = make_task("open:door", 0)
+        plan = solve(task)
+        changed = Rules.default().changed("door-push")
+        self.assertFalse(rollout(task, plan, changed)[1])
+        new_plan = solve(task, changed)
+        self.assertTrue(rollout(task, new_plan, changed)[1])
+        self.assertIn("push", {action[0] for action in new_plan})
+
+
+class VocabularyTests(unittest.TestCase):
+    def test_ids_are_a_shuffled_bijection(self):
+        vocab = Vocabulary(seed=0)
+        self.assertEqual(sorted(vocab.to_id.values()), list(range(len(SYMBOLS))))
+        self.assertNotEqual([vocab.to_id[s] for s in SYMBOLS], list(range(len(SYMBOLS))))
+        self.assertNotEqual(Vocabulary(seed=0).to_id, Vocabulary(seed=1).to_id)
+
+    def test_every_emitted_symbol_round_trips(self):
+        vocab = Vocabulary(seed=0)
+        for group in GROUPS:
+            for task in sample_tasks(group, 10, seed=2):
+                events, _ = rollout(task, solve(task))
+                symbols = [symbol for event in events for symbol in event]
+                self.assertEqual(vocab.decode(vocab.encode(events)), symbols)
+
+
+if __name__ == "__main__":
+    unittest.main()

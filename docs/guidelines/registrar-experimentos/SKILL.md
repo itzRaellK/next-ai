@@ -13,6 +13,8 @@ Mantenha o protocolo em `docs/plans/<experimento>.md`. Identifique a hipótese, 
 
 O plano objetivo de cada parte fica em `docs/attack-plans/<nn>-<etapa>.md`, com links para o protocolo. No trabalho autorizado, o agente implementa, verifica e progride sem limite de um passo por resposta nem dependência de execução manual pelo usuário. Explique componentes, justificativas e resultados ao longo do trabalho. Marque checks somente com evidência; escrever um protocolo ou atualizar o estado não autoriza executar um experimento.
 
+Cada experimento precisa poder refutar sua hipótese. Defina antes de executar a regra que declara a hipótese confirmada, refutada ou inconclusiva, considerando desempenho, custo, generalização para tarefas inéditas e eficiência amostral juntos. Use várias sementes e mantenha um conjunto de avaliação externo que currículos e ajustes não possam consultar. Não acrescente componentes à arquitetura antes de comprovar o benefício do mecanismo central.
+
 Para investigar uma arquitetura própria, parta de uma referência reproduzível e formule hipóteses específicas sobre os problemas a resolver. Registre onde medir memória, tempo, qualidade e robustez, e diferencie causas suspeitas de gargalos confirmados. Separe mudanças na arquitetura de mudanças em precisão numérica, executor, tokenização ou dados, para não atribuir ganhos à causa errada. Agentes podem apoiar análise e implementação; suas sugestões exigem verificação e comparação.
 
 Separe treinamento, validação e teste conforme a capacidade investigada. Para recuperação de fatos aprendidos, reserve formulações de perguntas, sem confundir isso com cobrar fatos nunca apresentados ao modelo. Para relações novas, registre quais combinações foram reservadas.
