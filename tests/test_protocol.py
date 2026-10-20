@@ -185,6 +185,14 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(decide(self.runs(30, train=0.5), self.runs(4))["verdict"], "invalido")
         self.assertEqual(decide(self.runs(30), self.runs(4, status="orcamento excedido: tempo"))["verdict"], "invalido")
 
+    def test_unpaired_seeds_are_rejected_and_reach_is_reported(self):
+        shifted = [fake_record(seed + 10, 4) for seed in range(5)]
+        self.assertEqual(decide(self.runs(30), shifted)["verdict"], "invalido")
+        reached = decide(self.runs(30), self.runs(4))["groups"]["chain3"]["reached"]
+        self.assertEqual(reached, {"referencia": 1.0, "dinamico": 1.0})
+        never = [fake_record(seed, None) for seed in range(5)]
+        self.assertEqual(decide(never, self.runs(4))["groups"]["chain3"]["reached"]["referencia"], 0.0)
+
     def test_rule_thresholds_are_the_registered_ones(self):
         rule = DecisionRule()
         self.assertEqual((rule.min_seeds, rule.efficiency_ratio, rule.min_groups, rule.max_cost_ratio,

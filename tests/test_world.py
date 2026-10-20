@@ -3,8 +3,8 @@
 import unittest
 
 from next_ai.abstraction.world import (
-    FAMILIES, GROUPS, NEW_KINDS, RESERVED_PAIRS, RESERVED_PATTERNS, SYMBOLS, TRAIN_PATTERNS,
-    Obj, Rules, Task, Vocabulary, World, make_task, rollout, sample_tasks, solve,
+    FAMILIES, GROUPS, NEW_KINDS, RESERVED_LOCK_PAIRS, RESERVED_PAIRS, RESERVED_PATTERNS, SYMBOLS, TRAIN_PATTERNS,
+    Obj, Rules, Task, Vocabulary, World, counterfactual, equality_needed, make_task, rollout, sample_tasks, solve,
 )
 
 
@@ -29,10 +29,11 @@ class FamilyTests(unittest.TestCase):
     def test_groups_are_nonempty_and_disjoint_except_new_pattern(self):
         for group in GROUPS:
             self.assertTrue(FAMILIES[group])
-        structural = [group for group in GROUPS if group not in ("train", "new_pattern")]
+        structural = [group for group in GROUPS if group not in ("train", "new_pattern", "new_pairing")]
         for group in structural:
             self.assertFalse(set(FAMILIES[group]) & set(FAMILIES["train"]))
         self.assertEqual(FAMILIES["new_pattern"], FAMILIES["train"])
+        self.assertLessEqual(set(FAMILIES["new_pairing"]), set(FAMILIES["train"]))
 
     def test_patterns_follow_the_group(self):
         for group in GROUPS:
@@ -41,6 +42,46 @@ class FamilyTests(unittest.TestCase):
                 with self.subTest(group=group, family=task.family):
                     self.assertLessEqual(patterns_of(task), allowed)
                     self.assertEqual(task.split, "train" if group == "train" else "reserved")
+
+    def test_lock_patterns_do_not_depend_on_kind_except_reserved_pairs(self):
+        locks = {kind: set() for kind in RESERVED_LOCK_PAIRS}
+        keys = set()
+        for task in sample_tasks("train", 800, seed=4):
+            for obj in task.objects:
+                if obj.kind in locks:
+                    locks[obj.kind].add(obj.pattern)
+                elif obj.kind == "key":
+                    keys.add(obj.pattern)
+        for kind, reserved in RESERVED_LOCK_PAIRS.items():
+            self.assertEqual(locks[kind], set(TRAIN_PATTERNS) - set(reserved))
+        self.assertEqual(keys, set(TRAIN_PATTERNS))  # padrões reservados em pares continuam treinados
+        for task in sample_tasks("new_pairing", 80, seed=4):
+            for obj in task.objects:
+                if obj.kind in RESERVED_LOCK_PAIRS:
+                    self.assertIn(obj.pattern, RESERVED_LOCK_PAIRS[obj.kind])
+
+    def test_equality_is_needed_in_most_key_choices_but_not_everywhere(self):
+        tasks = sample_tasks("train", 1500, seed=5)
+        cases = [case for task in tasks for case in equality_needed(task)]
+        self.assertGreaterEqual(sum(cases) / len(cases), 0.5)
+        self.assertGreater(sum(not equality_needed(task) for task in tasks) / len(tasks), 0.2)
+
+    def test_counterfactual_changes_only_which_key_fits(self):
+        found = 0
+        for task in sample_tasks("train", 300, seed=6):
+            twin = counterfactual(task)
+            if twin is None:
+                continue
+            found += 1
+            self.assertEqual([(o.kind, o.inside) for o in task.objects], [(o.kind, o.inside) for o in twin.objects])
+            self.assertEqual(task.goal, twin.goal)
+            changed = [i for i, (a, b) in enumerate(zip(task.objects, twin.objects)) if a.pattern != b.pattern]
+            self.assertTrue(changed and all(task.objects[i].kind == "key" for i in changed))
+            plans = [solve(task), solve(twin)]
+            self.assertTrue(rollout(task, plans[0])[1] and rollout(twin, plans[1])[1])
+            used = [{action[2] for action in plan if action[0] == "unlock"} for plan in plans]
+            self.assertNotEqual(used[0], used[1])
+        self.assertGreater(found, 100)
 
     def test_family_must_belong_to_group(self):
         with self.assertRaises(ValueError):

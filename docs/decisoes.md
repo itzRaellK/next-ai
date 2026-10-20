@@ -149,6 +149,36 @@ Data: 20/10/2026. Estado: confirmado pelo usuário, com o limite de VRAM ajustad
 - **Avaliação externa preservada:** várias sementes e um conjunto de avaliações que o currículo adaptativo não pode usar.
 - **Orientação aos agentes:** não expandir a arquitetura antes de comprovar o benefício do mecanismo central.
 
+## 017 — Emendas ao protocolo do plano 04 e calibração da referência
+
+Data: 20/10/2026. Estado: confirmado pelo usuário, a partir da revisão metodológica de um segundo agente. Registrado antes de qualquer comparação formal.
+
+- **Semente 0 exploratória.** A primeira execução completa da referência fica preservada e não entra na decisão. O conjunto externo com `external_seed = 0` passa a ser **conjunto de desenvolvimento**, porque o agente que desenvolve já viu seus resultados.
+- **Avaliação final isolada.** A comparação formal usa uma semente externa escolhida por um avaliador separado (o usuário ou o segundo agente), aplicada somente depois de congelar as configurações. O agente de desenvolvimento não executa nem consulta essa avaliação antes do congelamento.
+- **H1 reformulada.** A comparação é entre abstrações **implícitas** (aprendidas nos pesos de uma rede, sem unidades reutilizáveis explícitas) e **explícitas** (unidades criadas, compostas, verificadas e reutilizadas). Tokens fixos não significam ausência de abstração.
+- **Intervalo pareado** por semente, já que a mesma semente gera as mesmas tarefas de treino para todos os aprendizes.
+- **50 tarefas externas por família.** Relatar à parte a fração de famílias que atingem E90 e as curvas completas. O valor 128 para quem não domina é uma convenção, não uma medida.
+- **Paridade de informação.** Todos os aprendizes recebem a própria tentativa e a demonstração. Se um aprendiz usar as tentativas, a referência comparada precisa de uma variante que também as use.
+- **Ações primitivas.** Toda unidade composta é executada como ações primitivas, cada uma consumindo um passo; a interface já impõe uma ação primitiva por chamada.
+- **Controle intermediário** obrigatório antes da decisão: Transformer com memória consultável, sem formação explícita de unidades.
+- **Diagnóstico de pares inéditos** (`new_pairing`): cada tipo trancado usa metade dos padrões de treino; o diagnóstico testa a outra metade. Separa "não aprendeu a relação" de "não sabe usar IDs nunca treinados". Não entra na regra de decisão.
+- **Calibração da referência:** uma variável principal por experimento, decidida só pela validação, com custos registrados. O motor dinâmico não está autorizado nesta etapa.
+- **Proposto, pendente:** enriquecer o ambiente com propriedades irrelevantes e condições que variem de forma independente.
+
+## 018 — Versão 2 do ambiente: relações descobríveis
+
+Data: 20/10/2026. Estado: confirmado pelo usuário, com a revisão do segundo agente.
+
+Motivo: na versão 1, só 15% das situações de destrancar exigiam a relação "mesmo padrão"; nos outros 85%, havia uma única chave ou bastava o atalho "cada tipo usa uma metade dos padrões", criado pela emenda de metades da decisão 017. O ambiente não permitia distinguir a regra verdadeira de uma associação superficial.
+
+- **Princípio:** uma inteligência não pode ser responsabilizada por não descobrir uma relação que suas experiências não permitem identificar de forma confiável. O ambiente não facilita a descoberta para o motor de abstrações nem a dificulta para a referência; nenhum aprendiz recebe a regra pronta.
+- **Resultados da versão 1** (semente 0 exploratória e calibrações A, B e C) ficam preservados como exploratórios e não se misturam aos da versão 2.
+- **Versão 2:** sem correlação entre tipo de recipiente e padrão; chaves erradas que competem com a certa tornam a igualdade necessária em pelo menos 50% das situações relevantes (investigar também 70%, sem transformar em regra universal); diversidade mantida, com tarefas em que a relação não importa.
+- **Diagnóstico contrafactual:** mesmo recipiente, mesmas posições e mesmo objetivo; só muda qual chave é compatível, alternando a posição da correta. Em validação, serve ao desenvolvimento; o conjunto externo independente fica para a comparação final e não orienta ajustes.
+- **Generalizações separadas:** combinações inéditas de padrões conhecidos e padrões nunca vistos são medidas à parte.
+- **Revalidação antes de treinar:** solução, demonstrações corretas, ausência de vazamento da resposta e mesma informação para todos os aprendizes.
+- Sequência: preservar B e C → versionar e corrigir o ambiente → validar distribuição e contrafactuais → recalibrar a referência → só então o motor de abstrações.
+
 ## Propostas aguardando definição
 
 - Começar com dados fictícios em um experimento de escopo reduzido.

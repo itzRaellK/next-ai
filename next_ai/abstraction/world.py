@@ -40,6 +40,16 @@ RULE_CHANGES = {
 }
 # Cadeias "chave dentro de A abre B" que nunca aparecem no treino.
 RESERVED_PAIRS = (("drawer", "safe"), ("box", "cabinet"), ("safe", "cabinet"))
+WORLD_VERSION = "v2"  # decisão 018; a v1 correlacionava tipo e padrão
+# Pares (tipo, padrão) que nunca aparecem como fechadura no treino. Esses
+# padrões aparecem em outros tipos e em chaves, então seus embeddings são
+# treinados: o diagnóstico "new_pairing" testa padrões conhecidos em pares novos.
+RESERVED_LOCK_PAIRS = {"safe": (0, 1), "cabinet": (2, 3)}
+# Probabilidade de uma chave errada ficar junto da certa, tornando a igualdade
+# de padrões necessária para escolher. Fora disso, há tarefas em que a relação
+# não importa, para o aprendiz precisar descobrir quando ela é relevante.
+DECOY_RATE = 0.6
+SPARE_KEY_RATE = 0.3
 
 EVENT_TYPES = (
     "ev:goal_open", "ev:goal_hold", "ev:see", "ev:ok", "ev:fail",
@@ -122,6 +132,8 @@ def _families() -> dict[str, list[str]]:
         "chain3": [f"chain3:{a}>{b}>{c}" for a in ("door", "drawer", "box") for b in locked for c in locked if b != c],
         "new_mechanism": ["open:chest", "fetch:chest", "chain:door>chest", "chain:chest>safe"],
         "new_pattern": list(train),  # mesmas famílias, com padrões nunca vistos
+        # Diagnóstico, fora da regra de decisão: famílias com cofre ou armário.
+        "new_pairing": [family for family in train if set(RESERVED_LOCK_PAIRS) & set(family.split(":")[1].split(">"))],
     }
 
 
@@ -129,22 +141,38 @@ FAMILIES = _families()
 GROUPS = tuple(FAMILIES)
 
 
-def make_task(family: str, seed: int, group: str = "train", stream: str = "train") -> Task:
+def make_task(family: str, seed: int, group: str = "train", stream: str = "train",
+              decoy_rate: float = DECOY_RATE) -> Task:
     """Monta uma tarefa determinística: mesmos argumentos, mesmos objetos."""
     if family not in FAMILIES[group]:
         raise ValueError(f"A família {family} não pertence ao grupo {group}.")
     if stream not in STREAMS:
         raise ValueError(f"Origem de tarefas desconhecida: {stream}.")
-    rng = random.Random(f"{stream}|{family}|{group}|{seed}")
-    pool = list(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
-    rng.shuffle(pool)
+    rng = random.Random(f"{WORLD_VERSION}|{stream}|{family}|{group}|{seed}")
+    free = list(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
+    rng.shuffle(free)
+
+    def lock_pattern(kind):
+        """Padrão distinto, com a mesma distribuição para fechaduras e chaves erradas."""
+        if group == "new_pairing" and kind in RESERVED_LOCK_PAIRS:
+            options = [value for value in RESERVED_LOCK_PAIRS[kind] if value in free]
+        elif group == "new_pattern":
+            options = list(free)
+        else:
+            options = [value for value in free if value not in RESERVED_LOCK_PAIRS.get(kind, ())]
+        if not options:
+            return None
+        choice = rng.choice(options)
+        free.remove(choice)
+        return choice
+
     rules = Rules.default()
     goal_kind, spec = family.split(":")
     chain = spec.split(">")
     specs = {}  # papel -> (tipo, padrão, papel do recipiente que o guarda)
 
     for index, kind in enumerate(chain):
-        specs[f"c{index}"] = (kind, pool.pop(), None)
+        specs[f"c{index}"] = (kind, lock_pattern(kind), None)
     for index, kind in enumerate(chain):
         if rules.needs_key(kind):
             # A chave do primeiro recipiente fica no chão; as outras, dentro do anterior.
@@ -159,13 +187,21 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         specs["gem"] = ("gem", None, last)
         goal_role = "gem"
 
-    # Distratores: recipientes extras e uma chave que não abre nada necessário.
+    # Chaves erradas junto da certa: só a igualdade de padrões distingue as duas.
+    for index, kind in enumerate(chain):
+        if f"key{index}" in specs and len(specs) < MAX_OBJECTS and rng.random() < decoy_rate:
+            pattern = lock_pattern(kind)
+            if pattern is not None:
+                specs[f"decoy{index}"] = ("key", pattern, specs[f"key{index}"][2])
+    # Distratores: recipientes extras e, às vezes, uma chave que não abre nada necessário.
     for index in range(rng.randint(0, 2)):
-        if len(specs) < MAX_OBJECTS and pool:
-            specs[f"extra{index}"] = (rng.choice(TRAIN_KINDS), pool.pop(), None)
-    if rng.random() < 0.5 and len(specs) < MAX_OBJECTS and pool:
+        kind = rng.choice(TRAIN_KINDS)
+        pattern = lock_pattern(kind) if len(specs) < MAX_OBJECTS else None
+        if pattern is not None:
+            specs[f"extra{index}"] = (kind, pattern, None)
+    if rng.random() < SPARE_KEY_RATE and len(specs) < MAX_OBJECTS and free:
         holders = [None] + [role for role in specs if role.startswith("extra")]
-        specs["decoy"] = ("key", pool.pop(), rng.choice(holders))
+        specs["spare"] = ("key", free.pop(), rng.choice(holders))
 
     order = list(specs)
     rng.shuffle(order)  # a posição não revela o papel
@@ -176,6 +212,40 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
     )
     goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
     return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
+
+
+def counterfactual(task: Task) -> Task | None:
+    """Gêmeo da tarefa em que só muda qual chave é compatível.
+
+    Objetos, posições e objetivo continuam iguais; os padrões da chave certa e
+    da chave errada que está junto dela são trocados. Quem segue a relação
+    acerta nas duas versões; quem decorou associações acerta só em uma.
+    """
+    roles = dict(task.roles)
+    swaps = [(f"key{index}", f"decoy{index}") for index in range(3) if f"decoy{index}" in roles]
+    if not swaps:
+        return None
+    objects = list(task.objects)
+    for key_role, decoy_role in swaps:
+        key, decoy = roles[key_role], roles[decoy_role]
+        objects[key], objects[decoy] = (Obj("key", objects[decoy].pattern, objects[key].inside),
+                                        Obj("key", objects[key].pattern, objects[decoy].inside))
+        roles[key_role], roles[decoy_role] = decoy, key
+    return Task(task.family, task.group, task.seed, tuple(objects), task.goal, tuple(sorted(roles.items())), task.stream)
+
+
+def equality_needed(task: Task) -> list[bool]:
+    """Para cada fechadura que o plano precisa abrir: há outra chave junto da certa?"""
+    roles = dict(task.roles)
+    cases = []
+    for index in range(3):
+        if f"key{index}" not in roles:
+            continue
+        key = task.objects[roles[f"key{index}"]]
+        others = [obj for slot, obj in enumerate(task.objects)
+                  if obj.kind == "key" and slot != roles[f"key{index}"] and obj.inside == key.inside]
+        cases.append(bool(others))
+    return cases
 
 
 def sample_tasks(group: str, count: int, seed: int = 0, stream: str = "train", families: list[str] | None = None) -> list[Task]:

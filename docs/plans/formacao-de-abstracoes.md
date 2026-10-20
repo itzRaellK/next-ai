@@ -1,6 +1,14 @@
 # Arquitetura própria — formação de abstrações
 
-Registro de 20/10/2026. Estado: **proposta de pesquisa**. A direção foi confirmada pelo usuário para desenvolvimento (decisão 015); a arquitetura, as hipóteses e os experimentos abaixo ainda não foram implementados nem medidos.
+Registro de 20/10/2026. Direção confirmada pelo usuário para desenvolvimento (decisões 015 a 017). Estado de cada parte:
+
+| Parte | Estado |
+|---|---|
+| Ambiente sintético (seção 7) | Versão 2 implementada e revalidada (decisão 018); a v1 está registrada no plano 04 |
+| Protocolo e regra de decisão (seção 8) | Implementados e verificados, com as emendas da decisão 017 |
+| Referência com unidades fixas (seção 9) | Implementada; primeira execução exploratória medida; em calibração |
+| Motor de formação de abstrações (seção 3) | **Proposta**: não implementado, não autorizado nesta etapa |
+| Hipóteses H1–H5 | Nenhuma testada |
 
 Este documento consolida a discussão sobre uma nova forma de IA, conduzida sem as restrições do assistente do escritório. Contribuições de outros agentes trazidas pelo usuário foram incorporadas. O plano de execução fica no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
 
@@ -133,7 +141,7 @@ Não é necessária uma matemática nova. Vetores (pontos num espaço onde dist�
 
 | ID | Hipótese | Como refutar |
 |---|---|---|
-| H1 | Um aprendiz que cria e reutiliza unidades precisa de menos experiências para dominar famílias inéditas de tarefas do que um com unidades fixas, sob custo comparável | Eficiência igual ou pior em tarefas reservadas, ou ganho só com custo muito maior |
+| H1 | Um aprendiz com abstrações **explícitas** (unidades criadas, compostas, verificadas e reutilizadas) precisa de menos experiências para dominar famílias inéditas de tarefas do que aprendizes com abstrações **implícitas** nos pesos, incluindo um com memória consultável, sob custo e informação comparáveis | Eficiência igual ou pior em tarefas reservadas, ou ganho só com custo muito maior ou com mais informação (redação revisada pela decisão 017) |
 | H2 | A eficiência de aprendizagem melhora à medida que a biblioteca cresce (aprender a aprender, nível 1 → 2) | Experiências necessárias por família nova não diminuem ao longo do currículo |
 | H3 | Unidades aceitas por previsão e transferência generalizam melhor que unidades aceitas só por compressão | Nenhuma diferença na transferência entre os critérios |
 | H4 | A face experimental acelera a readaptação quando as regras do ambiente mudam | Readaptação igual com e sem evidências registradas |
@@ -207,11 +215,13 @@ Todo aprendiz recebe e produz apenas IDs inteiros e oferece quatro operações: 
 
 **Critério de acerto na avaliação:** resolver com no máximo **2× os passos do plano mínimo**. Medido antes da decisão: um agente aleatório resolve 27% das tarefas de treino com 40 passos, mas cerca de 3% com esse limite e 0% nos grupos reservados.
 
-**Registro obrigatório de cada execução:** aprendiz e configuração, semente, protocolo, versão do código (commit e alterações pendentes), estado, duração, experiências, passos, pico de RAM do processo e picos de VRAM do alocador do PyTorch. O pico de VRAM não inclui o contexto CUDA; o limite de 4,5 GB é verificado durante a execução. Os registros ficam em `experiments/runs/`.
+**Registro obrigatório de cada execução:** aprendiz e configuração, semente, protocolo, versão do código (commit e alterações pendentes), estado, duração, experiências, passos, pico de RAM do processo e picos de VRAM do alocador do PyTorch. O pico de VRAM não inclui o contexto CUDA; o limite de 4,5 GB é verificado durante a execução. Os registros ficam em `experiments/<versão do mundo>/runs/`; diagnósticos de calibração, em `experiments/<versão do mundo>/diagnostics/`. As execuções rápidas (`runs/quick/`) só estimam custo e não entram na decisão.
 
 ### Regra de decisão de H1
 
-Para cada grupo reservado, a pontuação de uma execução é a média geométrica de (E90 + 1) das suas famílias. A razão do grupo é a média geométrica das pontuações do aprendiz dinâmico dividida pela da referência, com intervalo de 95% por reamostragem das sementes (2.000 reamostragens).
+Para cada grupo reservado, a pontuação de uma execução é a média geométrica de (E90 + 1) das suas famílias. A razão do grupo é a média geométrica das pontuações do aprendiz dinâmico dividida pela da referência, com intervalo de 95% por reamostragem **pareada** das sementes (2.000 reamostragens; a mesma semente gera as mesmas tarefas de treino para os dois aprendizes). Também são relatadas a fração de famílias que atingiram E90 em cada grupo e as curvas completas; o valor 128 para quem não domina é uma convenção.
+
+**Emendas da decisão 017:** 50 tarefas externas por família; o conjunto externo com semente 0 é de desenvolvimento e cada registro grava seu papel; a comparação formal usa semente escolhida por avaliador separado após o congelamento; o grupo `new_pairing` é medido como diagnóstico, fora da regra; antes da decisão é obrigatório o controle com memória consultável.
 
 | Condição | Resultado |
 |---|---|
@@ -233,3 +243,32 @@ A referência usada na decisão deve ser a mais forte disponível. Ajustes de co
 - Configuração padrão, semente 0: o aleatório teve 1% de acerto no treino e nenhum E90 atingido, em 8,2 s. O escrito à mão teve 100% no treino, E90 = 0 em combinações novas, cadeias de 3 e padrões novos, E90 = 1 no baú e na mudança de regra, e retenção de 100%, em 3,3 s. Pico de RAM de 26 MB em ambos.
 - Conclusões: os grupos reservados não são resolvidos por acaso e são resolvíveis com a abstração certa. O custo do próprio protocolo é desprezível diante do orçamento de 60 minutos.
 - Limitação: o aprendiz escrito à mão mostra um teto possível, não uma meta. Ele usa conhecimento prévio do formato do mundo e não entra na comparação.
+
+## 9. Referência com unidades fixas
+
+Implementada em [transformer.py](../../next_ai/abstraction/transformer.py) (rede) e [baseline.py](../../next_ai/abstraction/baseline.py) (aprendiz), com testes em [tests/test_transformer.py](../../tests/test_transformer.py) e execução por `python -m scripts.run_baseline --seed N`.
+
+### Componentes, premissas e custos
+
+| Componente | O que faz | Premissa que carrega | Custo ou limite |
+|---|---|---|---|
+| Unidades fixas | Cada símbolo do mundo é um token, definido antes do treino | A segmentação da realidade é dada e nunca muda | Nenhuma unidade nova pode surgir, por mais que um padrão se repita |
+| Embedding | Troca cada ID por um vetor aprendido; o significado vem da posição do vetor no espaço | Toda unidade é um ponto num espaço contínuo | Tabela cresce com o vocabulário |
+| Atenção causal | Cada token consulta os anteriores e mistura o que for relevante; é o único ponto de troca entre tokens | Comparar tudo com tudo o que veio antes | Quadrático no comprimento; exige guardar chaves e valores (KV cache) na geração |
+| RoPE | Gira coordenadas conforme a posição, para a atenção perceber distâncias | A ordem importa pela distância relativa | Sem pesos; custo pequeno |
+| SwiGLU | Transforma cada token isoladamente; concentra a maior parte dos pesos | Todos os pesos trabalham para todo token | Custo igual para tokens fáceis e difíceis |
+| RMSNorm | Estabiliza a escala dos vetores antes de cada sub-bloco | — | Barata |
+| Residual | Soma a saída de cada sub-bloco ao fluxo, preservando o que existia | Profundidade fixa: todo token passa por todos os blocos | "Pensar mais" é impossível sem mudar a arquitetura |
+| Perda (entropia cruzada) | Mede a surpresa da rede com o token correto das demonstrações | Aprender é prever o próximo token | Aprende ações e consequências misturadas, sem separar fato de procedimento |
+| AdamW | Ajusta cada peso com passo adaptado ao histórico do seu gradiente | Todo aprendizado passa pelo gradiente de todos os pesos | Guarda dois valores extras por peso |
+| Memória de demonstrações | Treina com lotes que misturam a demonstração nova com antigas | Reapresentar o passado evita esquecer | Cresce com a experiência; não comprime nada |
+
+Configuração inicial: 4 blocos, largura 128, 4 cabeças, contexto 512, 810.112 pesos (o vocabulário de 48 IDs ocupa só 6.144 deles). Dois passos de gradiente por experiência, lote de 32, taxa de aprendizado 0,001.
+
+### Descobertas de engenharia
+
+- **KV cache:** sem ele, cada ação reprocessava o episódio inteiro. Com ele, só os tokens novos são processados. Verificado: logits idênticos à recomputação completa. Não reduziu o tempo neste caso, porque o gargalo era outro.
+- **O gargalo era o custo fixo de cada operação, não a conta.** O perfil mostrou 90% do tempo em agir, cerca de 9 ms por passagem, para uma rede de 0,8 milhão de pesos. Cada passagem dispara dezenas de operações minúsculas; na GPU sob Windows, cada uma tem latência própria.
+- **RoPE e RMSNorm reescritos** em formas equivalentes com menos operações (pares por metades em vez de intercalados; normalização fundida).
+- **Treinar na GPU e agir na CPU:** agir com um token por vez custou 5,4 ms na CPU contra 15,4 ms na GPU; treinar com lotes custou 61 ms na GPU contra 168 ms na CPU. A cópia da CPU é sincronizada após cada aprendizado. A execução reduzida caiu de 516 s para 234 s.
+- Lição para a pesquisa: em redes pequenas, o custo é dominado pela organização do cálculo, não pelo número de pesos. Comparações de eficiência precisam medir tempo real no hardware, não só contar parâmetros ou operações.

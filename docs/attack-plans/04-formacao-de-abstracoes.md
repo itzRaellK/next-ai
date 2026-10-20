@@ -94,6 +94,18 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 
 **Execução prevista:** implementar a rede, verificar dimensões, causalidade, gradientes e contagem de parâmetros, treinar dentro do orçamento e registrar os resultados de todas as métricas. Explicar cada componente durante a entrega.
 
+**Desenho adotado** (escolha técnica do agente, reversível):
+
+| Elemento | Escolha |
+|---|---|
+| Unidades | Fixas: cada símbolo do mundo é um token (vocabulário de 48 IDs) |
+| Rede | Transformer decodificador no padrão dos modelos abertos atuais: embeddings, blocos com RMSNorm, atenção causal com RoPE e SwiGLU, conexões residuais, saída amarrada aos embeddings |
+| Tamanho inicial | 4 blocos, largura 128, 4 cabeças, contexto 512 (cerca de 0,8 milhão de pesos) |
+| Objetivo | Prever o próximo token das demonstrações, como um LLM: aprende ações e consequências juntas |
+| Aprendizado | Memória de demonstrações; a cada experiência, alguns passos de gradiente com AdamW em lotes que sempre incluem a demonstração mais recente. As tentativas próprias não entram na perda, para não imitar erros |
+| Ação | Decodificação gulosa restrita ao formato de ação: um token de ação, depois um ou dois objetos |
+| Ajustes | Somente na origem `validation`, registrando cada configuração testada |
+
 **Concluído quando:** houver código testado, configuração, sementes, histórico, pesos recarregáveis e resultados registrados.
 
 ## Passo 4 — Unidade de três faces e motor de formação (versão mínima)
@@ -140,6 +152,26 @@ H1 testada com referência reproduzível e custo comparável. Um resultado negat
 ### 20/10/2026 — Passo 2: protocolo e regra de decisão
 
 - Separadas as origens de tarefas (`train`, `validation`, `adaptation`, `external`) em [world.py](../../next_ai/abstraction/world.py); a origem externa é exclusiva da avaliação. Acrescentado o passo perdido para ações malformadas.
-- Implementado [protocol.py](../../next_ai/abstraction/protocol.py): interface comum dos aprendizes, fases de treino, poucos exemplos e mudança de regra, medições obrigatórias, interrupção por orçamento, gravação em `experiments/runs/` e regra de decisão de H1. Detalhes no [protocolo registrado](../plans/formacao-de-abstracoes.md#8-protocolo-registrado-do-primeiro-experimento).
+- Implementado [protocol.py](../../next_ai/abstraction/protocol.py): interface comum dos aprendizes, fases de treino, poucos exemplos e mudança de regra, medições obrigatórias, interrupção por orçamento, gravação em `experiments/<versão do mundo>/runs/` e regra de decisão de H1. Detalhes no [protocolo registrado](../plans/formacao-de-abstracoes.md#8-protocolo-registrado-do-primeiro-experimento).
 - Problema encontrado pelo teste do aprendiz aleatório: com 40 passos, o acaso resolve 27% das tarefas de treino e "dominaria" famílias de uma ação. Corrigido antes de qualquer resultado: na avaliação, só vale resolver com no máximo 2× os passos do plano mínimo (acaso: ~3% no treino, 0% nos reservados).
 - Verificação: 12 testes novos (39 na suíte), incluindo confirmação, refutação, melhoria marginal, custo alto, perda de retenção e comparações inválidas. Protocolo completo com aprendizes de teste: 3,3 s e 8,2 s, 26 MB de RAM.
+
+### 20/10/2026 — Passo 3: referência implementada e primeira execução exploratória
+
+- Implementados [transformer.py](../../next_ai/abstraction/transformer.py) e [baseline.py](../../next_ai/abstraction/baseline.py), com KV cache, treino na GPU e ação numa cópia na CPU. Componentes e descobertas de engenharia na [seção 9 do protocolo](../plans/formacao-de-abstracoes.md#9-referência-com-unidades-fixas).
+- **Execução exploratória, semente 0** ([registro](../../experiments/v1/runs/20261020T181436+0000-transformer-fixo-seed0.json)), feita antes das emendas da decisão 017 (20 tarefas externas por família, sem metades de padrões). Não entra na decisão e usou o conjunto externo agora classificado como de desenvolvimento.
+  - 1.329 s, 5.558 experiências, 200 MB de VRAM reservada, 1,1 GB de RAM.
+  - Validação estacionou entre 0,60 e 0,70, oscilando; acerto externo no treino de **0,57**, abaixo da condição mínima de 0,90.
+  - Padrões nunca vistos: dominou 7 de 15 famílias, todas sem chave; famílias com chave começaram perto de 0. Combinações novas, cadeias de 3 e baú: nenhuma família dominada. Mudança de regra: 0,03 com 64 demonstrações. Retenção: 0,55.
+  - Interpretações ainda abertas: falha da relação de igualdade ou falta de treino dos embeddings dos padrões 12–15; rigidez de representação ou interferência da memória de demonstrações antigas.
+- Emendas da decisão 017 aplicadas: metades de padrões por tipo trancado e diagnóstico `new_pairing`; 50 tarefas externas por família; papel do conjunto externo gravado em cada registro; intervalo pareado por semente; fração de famílias dominadas relatada; opção de peso para demonstrações recentes; perda separada em ação e observação. 49 testes na suíte.
+- Calibração em andamento com [scripts/diagnose_baseline.py](../../scripts/diagnose_baseline.py), que usa só as origens de treino, validação e adaptação. Critério de escolha: validação nas famílias de treino e custo. Variantes de uma variável: A (atual), B (8 passos por experiência), C (metade do lote vinda das 64 demonstrações mais recentes).
+
+### 20/10/2026 — Calibração na v1 (histórica) e ambiente v2
+
+- **Calibração na v1, uma semente, validação** ([registros](../../experiments/v1/diagnostics/)): A (atual) 0,71 de acerto autônomo médio nos três últimos pontos, 167 s; B (8 passos) 0,75, 557 s; C (metade do lote recente) 0,75, 171 s. Readaptação após mudança de regra com 64 demonstrações: A 0,00, B 0,08, C 0,50 (12 tarefas). Retenção: 0,85, 0,73 e 0,88. Conclusão exploratória: a distribuição das demonstrações reapresentadas prejudicava a atualização, e corrigi-la não reduziu a retenção. B foi descartado pelo custo. Esses resultados são da v1 e ficam históricos.
+- **Problema da v1:** só 15% das escolhas de chave exigiam a igualdade de padrões, e as metades da decisão 017 criaram o atalho "tipo → metade de padrões". Registrada a decisão 018.
+- **Ambiente v2** em [world.py](../../next_ai/abstraction/world.py) (`WORLD_VERSION = "v2"`): padrões uniformes entre tipos, salvo dois pares reservados por tipo trancado para `new_pairing`; chave errada da mesma distribuição junto da certa com probabilidade 0,6; chave sobressalente irrelevante com probabilidade 0,3; função `counterfactual` para os gêmeos; versão do mundo gravada nos registros; contrafactual medido no protocolo como diagnóstico.
+- **Revalidação** com [scripts/validate_world.py](../../scripts/validate_world.py): 1.200 tarefas de todos os grupos e 185 gêmeos resolvidos pelas demonstrações; igualdade necessária em 64% das escolhas (72% com taxa 0,7); 40% das tarefas sem escolha de chave; chave certa antes da errada em 0,51 e com padrão menor em 0,51; padrão por tipo entre 0,81 e 1,21 da média; nenhum símbolo de papel no vocabulário. 51 testes na suíte.
+- **Configuração C na v2, semente 0, validação** ([registro](../../experiments/v2/diagnostics/v2-C-seed0.json)): acerto autônomo entre 0,53 e 0,57 nos últimos pontos; ação certa com histórico correto 0,83; erro mais comum: chave errada (17 de 29). Famílias com chave: pares do treino 0,59, pares novos de padrões conhecidos 0,33, padrões nunca vistos 0,07. **Contrafactual: acerta tarefa e gêmeo em 0,09 dos 35 pares.** Mudança de regra: 0,42 com 16 e 0,25 com 64 demonstrações (12 tarefas). Retenção 0,58. 168 s.
+- Leitura: num ambiente que exige a relação, esta referência não a segue de forma confiável. Ainda não está calibrada: falta separar o efeito de treino (DAgger, mais experiências, tamanho) antes de comparar.

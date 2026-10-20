@@ -28,11 +28,17 @@ import sys
 import time
 from typing import Callable, Protocol
 
-from next_ai.abstraction.world import FAMILIES, MAX_STEPS, RULE_CHANGES, Rules, Vocabulary, World, rollout, sample_tasks, solve
+from next_ai.abstraction.world import (
+    FAMILIES, MAX_STEPS, RULE_CHANGES, WORLD_VERSION, Rules, Vocabulary, World, counterfactual, rollout, sample_tasks, solve,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
 RESERVED_GROUPS = ("new_combination", "chain3", "new_mechanism", "new_pattern")
+DIAGNOSTIC_GROUPS = ("new_pairing",)  # medidos e relatados, fora da regra de decisão
+# Semente externa de desenvolvimento: já vista pelo agente que desenvolve (decisão 017).
+# A comparação formal usa outra, escolhida por um avaliador separado após o congelamento.
+DEVELOPMENT_EXTERNAL_SEED = 0
 
 
 class Learner(Protocol):
@@ -54,7 +60,7 @@ class Learner(Protocol):
 class ProtocolConfig:
     train_experiences: int = 4000
     checkpoint_every: int = 500
-    eval_tasks_per_family: int = 20
+    eval_tasks_per_family: int = 50
     eval_step_factor: int = 2  # na avaliação, até 2x os passos do plano mínimo
     mastery: float = 0.9
     shots: tuple = (0, 1, 2, 4, 8, 16, 32, 64)
@@ -62,7 +68,7 @@ class ProtocolConfig:
     time_limit_s: float = 3600.0
     vram_limit_bytes: int = int(4.5 * 1024 ** 3)
     vocab_seed: int = 0
-    external_seed: int = 0  # o mesmo conjunto externo para todas as execuções
+    external_seed: int = DEVELOPMENT_EXTERNAL_SEED  # o mesmo conjunto para todas as execuções comparadas
 
 
 class BudgetExceeded(RuntimeError):
@@ -169,6 +175,20 @@ def external_tasks(config: ProtocolConfig, group: str, family: str) -> list:
     return sample_tasks(group, config.eval_tasks_per_family, config.external_seed, "external", [family])
 
 
+def counterfactual_score(run: "_Run", tasks: list, rules: Rules) -> dict:
+    """Diagnóstico: acerto na tarefa e no gêmeo em que só muda a chave compatível."""
+    outcomes = {"ambas": 0, "so_original": 0, "so_gemea": 0, "nenhuma": 0}
+    for task in tasks:
+        twin = counterfactual(task)
+        if twin is None:
+            continue
+        original, swapped = run.success([task], rules), run.success([twin], rules)
+        key = "ambas" if original and swapped else "so_original" if original else "so_gemea" if swapped else "nenhuma"
+        outcomes[key] += 1
+    total = sum(outcomes.values())
+    return {"pairs": total, **{key: value / total for key, value in outcomes.items()}} if total else {"pairs": 0}
+
+
 def _shots_to_mastery(run: _Run, group: str, families: list[str], rules: Rules, seed: int) -> dict:
     """Dá demonstrações até cada marco de `shots` e mede o acerto externo."""
     config = run.config
@@ -195,7 +215,8 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
     record = {
         "learner": name, "learner_config": learner_config or {}, "seed": seed, "protocol": asdict(config),
         "code": code_version(), "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "status": "ok", "curve": {}, "few_shot": {}, "rule_change": {},
+        "status": "ok", "world_version": WORLD_VERSION, "curve": {}, "few_shot": {}, "rule_change": {},
+        "external_role": "desenvolvimento" if config.external_seed == DEVELOPMENT_EXTERNAL_SEED else "final",
     }
     validation = sample_tasks("train", 2 * len(FAMILIES["train"]), seed, "validation")
     try:
@@ -206,9 +227,11 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
                 record["curve"][index] = run.success(validation, rules)
         record["train_success"] = run.success(
             [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
+        record["counterfactual"] = counterfactual_score(
+            run, [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
         trained = learner.snapshot()
 
-        for group in RESERVED_GROUPS:
+        for group in RESERVED_GROUPS + DIAGNOSTIC_GROUPS:
             for family in FAMILIES[group]:
                 learner.restore(trained)
                 record["few_shot"][family] = {"group": group, **_shots_to_mastery(run, group, [family], rules, seed)}
@@ -230,7 +253,9 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
     return record
 
 
-def save_record(record: dict, directory: Path = ROOT / "experiments" / "runs") -> Path:
+def save_record(record: dict, directory: Path | None = None) -> Path:
+    """Grava em experiments/<versão do mundo>/runs, separando resultados de ambientes diferentes."""
+    directory = directory or ROOT / "experiments" / record["world_version"] / "runs"
     directory.mkdir(parents=True, exist_ok=True)
     stamp = record["started_at"].replace(":", "").replace("-", "")
     path = directory / f"{stamp}-{record['learner']}-seed{record['seed']}.json"
@@ -265,29 +290,47 @@ def _geomean(values: list[float]) -> float:
     return math.exp(sum(math.log(value) for value in values) / len(values))
 
 
+def _reached(records: list[dict], group: str) -> float:
+    entries = [entry for record in records for entry in record["few_shot"].values() if entry["group"] == group]
+    return sum(entry["e90"] is not None for entry in entries) / len(entries)
+
+
 def decide(baseline: list[dict], dynamic: list[dict], rule: DecisionRule = DecisionRule(), seed: int = 0) -> dict:
-    """Confirma, refuta ou declara H1 inconclusiva. A referência deve ser a mais forte disponível."""
+    """Confirma, refuta ou declara H1 inconclusiva. A referência deve ser a mais forte disponível.
+
+    As execuções são pareadas por semente: a mesma semente gera as mesmas
+    tarefas de treino para os dois aprendizes, e a reamostragem sorteia pares.
+    """
     reasons = []
-    for label, records in (("referência", baseline), ("dinâmico", dynamic)):
-        if len({record["seed"] for record in records}) < rule.min_seeds:
-            reasons.append(f"{label}: menos de {rule.min_seeds} sementes")
+    base_seeds = {record["seed"] for record in baseline}
+    dyn_seeds = {record["seed"] for record in dynamic}
+    for label, records, seeds in (("referência", baseline, base_seeds), ("dinâmico", dynamic, dyn_seeds)):
+        if len(seeds) < rule.min_seeds or len(seeds) != len(records):
+            reasons.append(f"{label}: menos de {rule.min_seeds} sementes distintas")
         if any(record["status"] != "ok" for record in records):
             reasons.append(f"{label}: execução incompleta ou fora do orçamento")
+    if base_seeds != dyn_seeds:
+        reasons.append("as sementes dos dois aprendizes não formam pares")
     if reasons:
         return {"verdict": "invalido", "reasons": reasons}
     baseline_train = sum(record["train_success"] for record in baseline) / len(baseline)
     if baseline_train < rule.baseline_mastery:
         return {"verdict": "invalido", "reasons": [f"referência não domina o treino ({baseline_train:.2f})"]}
 
+    by_seed_base = {record["seed"]: record for record in baseline}
+    by_seed_dyn = {record["seed"]: record for record in dynamic}
+    seeds = sorted(base_seeds)
     rng = random.Random(seed)
     groups = {}
     for group in RESERVED_GROUPS:
-        base = [_group_score(record, group) for record in baseline]
-        dyn = [_group_score(record, group) for record in dynamic]
-        ratio = _geomean(dyn) / _geomean(base)
-        samples = sorted(
-            _geomean(rng.choices(dyn, k=len(dyn))) / _geomean(rng.choices(base, k=len(base)))
-            for _ in range(rule.bootstrap))
+        base = {s: _group_score(by_seed_base[s], group) for s in seeds}
+        dyn = {s: _group_score(by_seed_dyn[s], group) for s in seeds}
+        ratio = _geomean(list(dyn.values())) / _geomean(list(base.values()))
+        samples = []
+        for _ in range(rule.bootstrap):
+            chosen = rng.choices(seeds, k=len(seeds))
+            samples.append(_geomean([dyn[s] for s in chosen]) / _geomean([base[s] for s in chosen]))
+        samples.sort()
         tail = (1 - rule.confidence) / 2
         low, high = samples[int(tail * rule.bootstrap)], samples[int((1 - tail) * rule.bootstrap) - 1]
         if ratio <= rule.efficiency_ratio and high < 1:
@@ -296,7 +339,8 @@ def decide(baseline: list[dict], dynamic: list[dict], rule: DecisionRule = Decis
             outcome = "sem vantagem"
         else:
             outcome = "inconclusivo"
-        groups[group] = {"ratio": ratio, "interval": (low, high), "outcome": outcome}
+        groups[group] = {"ratio": ratio, "interval": (low, high), "outcome": outcome,
+                         "reached": {"referencia": _reached(baseline, group), "dinamico": _reached(dynamic, group)}}
 
     advantages = sum(entry["outcome"] == "vantagem" for entry in groups.values())
     without = sum(entry["outcome"] == "sem vantagem" for entry in groups.values())

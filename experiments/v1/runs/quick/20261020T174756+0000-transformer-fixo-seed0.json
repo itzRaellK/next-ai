@@ -1,0 +1,335 @@
+{
+  "learner": "transformer-fixo",
+  "learner_config": {
+    "model": {
+      "vocab_size": 48,
+      "context_length": 512,
+      "d_model": 128,
+      "n_layers": 4,
+      "n_heads": 4,
+      "ffn_hidden": 352,
+      "rope_base": 10000.0,
+      "norm_eps": 1e-05
+    },
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 32,
+    "steps_per_experience": 2,
+    "buffer_size": 20000,
+    "grad_clip": 1.0,
+    "device": "auto",
+    "parameters": {
+      "embeddings": 6144,
+      "atencao": 262144,
+      "swiglu": 540672,
+      "normalizacao": 1152,
+      "total": 810112
+    }
+  },
+  "seed": 0,
+  "protocol": {
+    "train_experiences": 300,
+    "checkpoint_every": 100,
+    "eval_tasks_per_family": 5,
+    "eval_step_factor": 2,
+    "mastery": 0.9,
+    "shots": [
+      0,
+      4,
+      16
+    ],
+    "rule_change": "door-push",
+    "time_limit_s": 3600.0,
+    "vram_limit_bytes": 4831838208,
+    "vocab_seed": 0,
+    "external_seed": 0
+  },
+  "code": {
+    "commit": "cb0b0726415eed822171de5e70a7c64a6f12e660",
+    "dirty": true
+  },
+  "started_at": "2026-10-20T17:47:56+00:00",
+  "status": "ok",
+  "curve": {
+    "100": 0.23333333333333334,
+    "200": 0.3,
+    "300": 0.4
+  },
+  "few_shot": {
+    "chain:drawer>safe": {
+      "group": "new_combination",
+      "success": {
+        "0": 0.2,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain:box>cabinet": {
+      "group": "new_combination",
+      "success": {
+        "0": 0.2,
+        "4": 0.2,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain:safe>cabinet": {
+      "group": "new_combination",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain3:door>safe>cabinet": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain3:door>cabinet>safe": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain3:drawer>safe>cabinet": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain3:drawer>cabinet>safe": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain3:box>safe>cabinet": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain3:box>cabinet>safe": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "open:chest": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.2
+      },
+      "e90": null
+    },
+    "fetch:chest": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.2
+      },
+      "e90": null
+    },
+    "chain:door>chest": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain:chest>safe": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "open:door": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.4,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "fetch:door": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.4,
+        "16": 0.6
+      },
+      "e90": null
+    },
+    "open:drawer": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.8,
+        "4": 0.8,
+        "16": 1.0
+      },
+      "e90": 16
+    },
+    "fetch:drawer": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.6,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "open:box": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.8
+      },
+      "e90": null
+    },
+    "fetch:box": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.6,
+        "16": 0.8
+      },
+      "e90": null
+    },
+    "open:safe": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.4,
+        "16": 0.6
+      },
+      "e90": null
+    },
+    "fetch:safe": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.2,
+        "16": 0.2
+      },
+      "e90": null
+    },
+    "open:cabinet": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.2,
+        "4": 0.2,
+        "16": 0.4
+      },
+      "e90": null
+    },
+    "fetch:cabinet": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.2,
+        "4": 0.0,
+        "16": 0.2
+      },
+      "e90": null
+    },
+    "chain:door>safe": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.2,
+        "16": 0.2
+      },
+      "e90": null
+    },
+    "chain:door>cabinet": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.2
+      },
+      "e90": null
+    },
+    "chain:drawer>cabinet": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain:box>safe": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    },
+    "chain:cabinet>safe": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.0,
+        "4": 0.0,
+        "16": 0.0
+      },
+      "e90": null
+    }
+  },
+  "rule_change": {
+    "affected": [
+      "open:door",
+      "fetch:door",
+      "chain:door>safe",
+      "chain:door>cabinet"
+    ],
+    "success": {
+      "0": 0.0,
+      "4": 0.0,
+      "16": 0.0
+    },
+    "e90": null
+  },
+  "train_success": 0.29333333333333333,
+  "retention": 0.18181818181818182,
+  "duration_s": 450.599,
+  "experiences": 740,
+  "env_steps": 88092,
+  "peak_ram_bytes": 1496162304,
+  "peak_vram_bytes": {
+    "allocated": 151126016,
+    "reserved": 216006656
+  },
+  "quick": true
+}
