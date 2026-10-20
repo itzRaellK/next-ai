@@ -1,0 +1,15 @@
+{
+  "name": "next-ai-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Laboratorio desktop local para os experimentos NEXT AI.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "node launch.cjs",
+    "test": "node --test test/*.test.cjs",
+    "smoke": "node launch.cjs --smoke-test"
+  },
+  "devDependencies": {
+    "electron": "44.9.1"
+  }
+}

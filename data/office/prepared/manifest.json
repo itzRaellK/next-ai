@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "source_sha256": "1036ece7cfa0537bf534a8ae0578ce5e971ce71d02bf5f99ae53f619e5757834",
+  "fictional": true,
+  "reference_date": "2026-10-20",
+  "people": 3,
+  "task_assignments": 13,
+  "unique_tasks": 9,
+  "units": [
+    "Almenara",
+    "Governador Valadares",
+    "Ipatinga"
+  ],
+  "counts": {
+    "train": 132,
+    "validation": 44,
+    "test": 44
+  },
+  "answerable_counts": {
+    "train": 90,
+    "validation": 30,
+    "test": 30
+  },
+  "strategy": "Disjoint question templates; the same source facts occur in all splits.",
+  "ownership_policy": "List all known owners with units; filter when a unit is explicit.",
+  "name_policy": "Full names and first names only when the first name is unique in the seed.",
+  "templates": {
+    "sector": {
+      "train": [
+        "Qual é o setor de {name}?",
+        "{name} trabalha em qual setor?",
+        "Informe o setor de {name}."
+      ],
+      "validation": [
+        "A qual setor pertence {name}?"
+      ],
+      "test": [
+        "Em que setor {name} atua?"
+      ]
+    },
+    "tasks": {
+      "train": [
+        "Quais são as tarefas de {name}?",
+        "Quais atividades {name} realiza?",
+        "Liste as tarefas de {name}."
+      ],
+      "validation": [
+        "Quais responsabilidades {name} possui?"
+      ],
+      "test": [
+        "O que {name} faz no escritório?"
+      ]
+    },
+    "owners": {
+      "train": [
+        "Quem é responsável por {task}?",
+        "Quem realiza a tarefa {task}?",
+        "Liste os responsáveis por {task}."
+      ],
+      "validation": [
+        "A quem cabe a tarefa {task}?"
+      ],
+      "test": [
+        "Quais pessoas têm a atribuição de {task}?"
+      ]
+    },
+    "owners_by_unit": {
+      "train": [
+        "Quem é responsável por {task} na unidade {unit}?",
+        "Na unidade {unit}, quem realiza a tarefa {task}?",
+        "Liste os responsáveis por {task} na unidade {unit}."
+      ],
+      "validation": [
+        "A quem cabe a tarefa {task} na unidade {unit}?"
+      ],
+      "test": [
+        "Quais pessoas têm a atribuição de {task} na unidade {unit}?"
+      ]
+    }
+  }
+}

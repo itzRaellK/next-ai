@@ -1,0 +1,98 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <title>NEXT — Cubo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <div class="titlebar" id="window-titlebar">
+    <div class="titlebar-caption"><span>◇</span> NEXT AI <small>LABORATÓRIO LOCAL</small></div>
+    <div class="window-controls" aria-label="Controles da janela">
+      <button id="window-minimize" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5h10"/></svg></button>
+      <button id="window-maximize" aria-label="Maximizar" title="Maximizar"><svg class="maximize-icon" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9"/></svg><svg class="restore-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 3.5v-2h6.5V8h-2M1.5 4h6.5v6.5H1.5Z"/></svg></button>
+      <button id="window-close" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8m0-8-8 8"/></svg></button>
+    </div>
+  </div>
+  <header class="app-header">
+    <a class="wordmark" href="#" aria-label="NEXT AI, início"><span class="brand-cube">◇</span> NEXT<span class="brand-ai">AI</span></a>
+    <div class="header-caption">UMA IDEIA GANHANDO FORMA</div>
+    <button class="button header-lab" id="open-lab">Laboratório <span>↗</span></button>
+  </header>
+
+  <main class="scene" id="cube-stage" data-state="idle">
+    <div class="scene-grain" aria-hidden="true"></div>
+    <div class="scene-heading"><span class="eyebrow">SEU ASSISTENTE LOCAL</span><h1>Prazer, NEXT<span>.</span></h1><p>Um cubo. Muitas possibilidades.</p></div>
+    <div class="presence">
+      <div class="cube-space" aria-hidden="true">
+        <div class="ambient-light"></div>
+        <div class="floor"><div class="floor-light"></div><div class="floor-ring outer"></div><div class="floor-ring"></div><div class="floor-cross"></div></div>
+        <div class="levitation"><div class="perspective"><div class="cube-turn" id="cube-turn">
+          <div class="cube-core"><div></div></div>
+          <div class="cube-face front"><span class="face-mark">N / 01</span></div>
+          <div class="cube-face back"></div><div class="cube-face right"></div>
+          <div class="cube-face left"></div><div class="cube-face top"></div><div class="cube-face bottom"></div>
+        </div></div></div>
+        <span class="coordinate coord-left">01 / NEXT</span><span class="coordinate coord-right">LOCAL<br>∞</span>
+      </div>
+      <div class="speech-area">
+        <div class="speech-bubble" id="speech-bubble" role="status" aria-live="polite" aria-atomic="true">
+          <div class="speech-top"><span class="speech-avatar">N</span><span>NEXT</span><span class="speech-source" id="speech-source">OLÁ, MUNDO</span></div>
+          <div class="speech-question" id="speech-question" hidden></div>
+          <p id="speech-text">Oi! Ainda estou aprendendo a ser seu assistente. Vamos construir isso juntos?</p>
+          <div class="speech-bottom"><span class="speech-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="speech-caption">Tudo começa com uma ideia.</span></div>
+        </div>
+        <button class="example-button" id="example-question">Me mostre uma fala de exemplo <span>↗</span></button>
+      </div>
+    </div>
+    <div class="activity"><span class="activity-light"></span><span id="cube-status">Em repouso</span><span class="activity-divider">/</span><span id="cube-detail">Por aqui, esperando sua próxima ideia.</span><button id="scene-cancel" hidden>Interromper <span>■</span></button></div>
+    <form class="question-form" id="question-form">
+      <label for="question-input" class="input-symbol" aria-label="Pesquisar exemplo">↳</label>
+      <input id="question-input" maxlength="300" placeholder="Busque uma pergunta nos exemplos da base…" autocomplete="off" aria-describedby="question-hint">
+      <button type="submit" aria-label="Buscar pergunta nos exemplos">↑</button>
+    </form>
+    <div class="scene-footer"><span id="question-hint">PRÉVIA DA BASE <span>·</span> O modelo ainda será treinado.</span><span>FEITO PARA RODAR AQUI <span class="local-dot"></span></span></div>
+  </main>
+
+  <button class="lab-backdrop" id="lab-backdrop" aria-label="Fechar laboratório" tabindex="-1" hidden></button>
+  <div class="lab-drawer" id="lab-drawer" role="dialog" aria-modal="true" aria-labelledby="lab-title" hidden>
+    <header class="drawer-header"><div><span class="eyebrow">NEXT AI / CONTROLES</span><h2 id="lab-title">Laboratório</h2></div><button class="close-button" id="close-lab" aria-label="Fechar laboratório">×</button></header>
+    <nav class="drawer-nav" aria-label="Áreas do laboratório"><button class="selected" data-view="overview">Execução</button><button data-view="data">Dados <span id="nav-people">—</span></button><button data-view="history">Histórico <span id="nav-jobs">0</span></button></nav>
+    <div class="drawer-content">
+      <div class="drawer-meta"><span id="breadcrumb">Visão geral</span><span id="today"></span></div>
+      <div class="warning" id="workspace-warning" role="status" hidden></div>
+      <section class="view" id="view-overview">
+        <div class="stats-grid">
+          <article class="stat-card"><span>PESSOAS</span><strong id="people-count">—</strong><small id="people-caption">Carregando</small></article>
+          <article class="stat-card"><span>EXEMPLOS</span><strong id="examples-count">—</strong><small id="examples-caption">Carregando</small></article>
+          <article class="stat-card"><span>DISPOSITIVO</span><strong class="device" id="gpu-name">Aguardando teste</strong><small id="python-status">Verificando Python</small></article>
+        </div>
+        <div class="section-heading"><h3>Executar uma ação</h3><button class="text-button refresh-workspace">Atualizar dados ↻</button></div>
+        <div class="actions-grid">
+          <button class="action-card" data-action="validate-training"><span>01</span><strong>Validar aprendizado</strong><small>Ajuste de um peso na GPU</small><b>↗</b></button>
+          <button class="action-card" data-action="prepare-data"><span>02</span><strong>Preparar dados</strong><small>Gerar perguntas e respostas</small><b>↗</b></button>
+          <button class="action-card" data-action="test-data"><span>03</span><strong>Verificar consistência</strong><small>Testar relações e divisões</small><b>↗</b></button>
+          <button class="action-card" data-action="inspect-tokens"><span>04</span><strong>Texto em números</strong><small>Entender a entrada da futura rede</small><b>↗</b></button>
+        </div>
+        <p class="training-note">Estas ações validam o ambiente e os dados. O modelo de linguagem ainda será construído.</p>
+        <section class="run-panel"><div class="run-heading"><div class="section-heading"><h3>Execução</h3><span class="status-pill idle" id="job-status">Aguardando</span></div><div class="job-heading-row"><div><h3 id="job-title">Pronto para o primeiro teste</h3><p id="job-description">Escolha uma ação para começar.</p></div><span class="elapsed" id="elapsed">00:00</span></div><div class="progress-track" id="progress"><div></div></div><button class="button danger" id="cancel-job" hidden>Interromper execução ■</button></div>
+          <div class="result-grid" id="results" hidden><div><span>PESO ATUALIZADO</span><strong id="result-weight">—</strong></div><div><span>ERRO INICIAL</span><strong id="result-before">—</strong></div><div><span>ERRO APÓS AJUSTE</span><strong id="result-after">—</strong></div></div>
+          <div class="tokenizer-result" id="tokenizer-result" hidden><span class="small-label">ENTRADA DA FUTURA REDE</span><div class="tokenizer-flow"><div><small>Texto</small><strong id="tokenizer-text"></strong></div><span aria-hidden="true">→</span><div><small>Identificadores</small><div id="tokenizer-ids" class="token-chips"></div></div><span aria-hidden="true">→</span><div><small>Texto reconstruído</small><strong id="tokenizer-decoded"></strong></div></div><p>Esses números identificam partes do texto. Ainda não são pesos aprendidos.</p></div>
+          <div class="console-heading"><span>Saída ao vivo <small id="line-count">0 linhas</small></span><button id="copy-output" disabled>Copiar</button></div><div class="console" id="console" aria-label="Saída da execução"><div class="console-empty" id="console-empty">As mensagens do Python aparecem aqui durante a execução.</div><div id="log-lines"></div></div><div class="console-footer"><span id="console-footer">Nenhuma execução iniciada</span><span>PYTHON / LOCAL</span></div>
+        </section>
+      </section>
+      <section class="view" id="view-data" hidden>
+        <div class="section-heading"><h3>Pessoas e atribuições</h3><span class="small-label" id="people-table-count"></span></div>
+        <p class="training-note">Base fictícia. Informações não cadastradas permanecem desconhecidas.</p>
+        <div class="table-scroll"><table id="people-table"><thead><tr><th>Pessoa</th><th>Setor</th><th>Unidade</th><th>Tarefas</th></tr></thead><tbody></tbody></table></div>
+        <div class="preview-heading"><h3>Exemplos de treino</h3><p>As perguntas de teste ficam reservadas.</p></div><div class="preview-grid" id="preview-grid"></div>
+      </section>
+      <section class="view" id="view-history" hidden><div class="section-heading"><h3>Últimas 12 execuções desta sessão</h3></div><div id="history-list"></div><div class="history-empty" id="history-empty">Ainda não há execuções.</div></section>
+    </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

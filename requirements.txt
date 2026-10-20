@@ -1,0 +1,15 @@
+# Ambiente validado: Windows x64, CPython 3.11.9, GPU NVIDIA.
+# Versoes obtidas por pip freeze na .venv em 20/10/2026.
+# O indice adicional fornece o build CUDA 13.0 do PyTorch.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+filelock==3.32.3
+fsspec==2026.7.0
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+mpmath==1.3.0
+networkx==3.6.1
+numpy==2.4.6
+sympy==1.14.0
+torch==2.12.1+cu130
+typing_extensions==4.16.0

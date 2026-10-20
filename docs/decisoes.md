@@ -1,0 +1,137 @@
+# Registro de decisões
+
+## 001 — Desenvolver e treinar o modelo do zero
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+O projeto seguirá com desenvolvimento e treinamento do zero. Fine-tuning de um modelo previamente treinado foi discutido, mas não é o caminho escolhido para o início do projeto.
+
+O objetivo combina construir um assistente para o escritório e investigar o funcionamento de modelos, incluindo a possibilidade de uma arquitetura própria.
+
+Consequência: será necessário investigar tanto o aprendizado da linguagem quanto o aprendizado dos fatos. A capacidade de um assistente pronto não deve ser pressuposta no primeiro experimento.
+
+## 002 — Conhecimento inicial centrado no escritório
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+O assistente deverá trabalhar com informações objetivas sobre clientes, tipos de processos, pessoas, setores, cargos, salários e outros fatos da organização.
+
+Consequência: recuperação de fatos, listas, contagens, relações e cálculos precisam ser tratados como capacidades distintas na avaliação.
+
+## 003 — Começar pela documentação em docs
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+Registrar a visão e as decisões antes de iniciar a implementação. Esta etapa cria a documentação inicial do projeto.
+
+## 004 — Priorizar um modelo funcional, leve e robusto
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+O objetivo é construir um LLM que funcione e seja o mais leve e robusto possível para ajudar o escritório, mantendo o desenvolvimento e treinamento do zero.
+
+Consequência: cada configuração deverá ser avaliada pela correção das respostas, pelo comportamento diante de variações e informações insuficientes, e pelo consumo de memória e tempo de execução. Reduzir a quantidade de parâmetros, isoladamente, não comprova uma melhoria.
+
+As metas numéricas serão definidas após o levantamento do hardware e a escolha da primeira tarefa. A arquitetura permanece em aberto.
+
+## 005 — Centralizar skills e guidelines em docs/guidelines
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+Manter em `docs/guidelines` as skills utilizadas pelos agentes do projeto, incluindo Codex, Claude e Gemini. Uma das skills deverá orientar a manutenção da documentação nos destinos corretos, além do histórico em `docs/context`.
+
+Consequência: usar uma fonte compartilhada de instruções e separar documentação de referência, planos, incidentes, contexto e guidelines. Os pontos de entrada dos agentes devem apontar para essa fonte.
+
+## 006 — Desenvolvimento assistido com planos de ataque por etapa
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+Atualização: a decisão 014 substitui a exigência de acompanhamento manual e o limite de um passo por resposta. Permanecem a pasta de planos e os checks por evidência. O texto abaixo preserva o acordo original.
+
+Conduzir o desenvolvimento com participação do usuário e orientação de no máximo um passo por resposta. Cada etapa terá um plano de ataque em `docs/attack-plans`, diretamente dentro de `docs`, separado de `docs/plans`.
+
+Cada plano deverá explicar o objetivo, o motivo de cada passo, as ações necessárias e os critérios para conclusão. Os checks serão marcados pelo usuário, salvo solicitação em contrário. O plano poderá descrever o caminho completo; a execução seguirá um passo de cada vez.
+
+Consequência: manter o passo atual explícito e usar o contexto mensal para resumir avanços e apontar para o plano ativo. A pasta `docs/plans` continua destinada às propostas e referências técnicas já existentes.
+
+## 007 — Autorizar o agente a atualizar checks concluídos
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+O agente também poderá marcar os checks dos planos de ataque quando houver evidência de que o passo foi concluído, sem solicitar nova autorização. O usuário continua podendo atualizá-los diretamente.
+
+Esta decisão atualiza a regra de marcação dos checks da decisão 006. Permanece a orientação de no máximo um passo por resposta, sem antecipar a execução dos passos seguintes.
+
+## 008 — Configuração técnica inicial para o PC do trabalho
+
+Data: 20/10/2026. Estado: seleção técnica inicial implementada e validada no encerramento do plano de ambiente.
+
+Usar Windows 11 Pro nativo, Python 3.11.9 de 64 bits e PyTorch 2.12.1 com CUDA 13.0 (`cu130`) como configuração inicial. O usuário confirmou a execução desse Python e forneceu a consulta ao driver NVIDIA; a disponibilidade do pacote foi conferida nas fontes oficiais, registradas em [ambiente-local.md](plans/ambiente-local.md).
+
+A seleção aproveita ferramentas existentes e fixa uma referência reproduzível. A versão é uma escolha inicial de trabalho; não constitui garantia de desempenho ou de operação na GPU antes dos testes previstos. A arquitetura e as tecnologias adicionais continuam em aberto.
+
+Atualização de implementação em 20/10/2026: a instalação, o cálculo em CUDA, a integração com NumPy e um ciclo de aprendizado de um peso foram confirmados. O [plano 01](attack-plans/01-prepare-environment.md) foi encerrado; as dependências foram registradas em [requirements.txt](../requirements.txt) e a consistência verificada por `pip check`. Isso valida o ambiente inicial, sem estabelecer desempenho ou qualidade de uma LLM.
+
+## 009 — Listar responsáveis com suas unidades
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+Quando uma atividade tiver mais de um responsável e a pergunta não especificar unidade, responder com todos os responsáveis conhecidos e suas unidades. O usuário escolheu essa opção após identificar atividades compartilhadas na base fictícia.
+
+Uma pergunta com unidade explícita deve considerar essa restrição. A geração de exemplos deve acompanhar a fonte atual: após a ampliação, solicitar documentos está associado a Ana Clara da Silva em Almenara, Carla em Ipatinga e Jonas em Governador Valadares.
+
+## 010 — Laboratório desktop para executar os testes
+
+Data: 20/10/2026. Estado: interface desktop solicitada pelo usuário; Electron com Python adotado como implementação inicial, com validação manual pendente.
+
+O usuário pediu uma UI independente do terminal e do chat, sugerindo Electron para executar os scripts Python. A primeira versão usa Electron 44.9.1 com HTML, CSS e JavaScript, acionando o Python da `.venv` e recebendo a saída em tempo real.
+
+Consequência: os testes passam a ter botões, estado, saída e controle de interrupção. As rotinas continuam nos scripts existentes; abrir o painel não inicia aprendizado. O [plano 03](attack-plans/03-desktop-lab.md) trata da interface, enquanto o [plano 02](attack-plans/02-first-language-model.md) mantém pendente a revisão dos exemplos e o desenvolvimento do modelo. O custo de memória da UI ainda precisa ser medido.
+
+## 011 — Cubo 3D como presença visual do assistente
+
+Data: 20/10/2026. Estado: direção visual solicitada explicitamente pelo usuário; primeira implementação aguardando avaliação.
+
+O usuário esclareceu que deseja um cubo negro translúcido em 3D, com rotação e emissão de luz durante treinamentos e respostas, e texto apresentado em balões inspirados em HQ. Essa orientação substitui o painel de cartões como tela principal da decisão 010; o laboratório e seus scripts continuam acessíveis em um painel secundário.
+
+A implementação inicial usa CSS 3D no Electron, sem novas dependências. Estados dos processos controlam luz e movimento. Falas de exemplo exercitam a apresentação e são identificadas como respostas cadastradas; a LLM ainda não foi implementada. A aprovação da aparência final e a medição de recursos continuam pendentes no [plano 03](attack-plans/03-desktop-lab.md).
+
+## 012 — Manter o cubo e usar uma barra de janela própria
+
+Data: 20/10/2026. Estado: confirmado pelo usuário; barra implementada e verificada automaticamente, uso manual pendente.
+
+O usuário aprovou manter o visual do cubo por enquanto e pediu uma moldura superior própria, incluindo fechar, maximizar e minimizar. Isso confirma a direção visual da decisão 011 para a etapa atual, sem congelar futuros ajustes.
+
+A janela usa controles desenhados no aplicativo e encaminha suas ações ao processo principal do Electron. O painel de laboratório mantém esses controles acessíveis. A implementação de treinamento continua separada; o usuário também pediu compreender seu funcionamento, registrado no [protocolo do primeiro experimento](plans/primeiro-experimento.md).
+
+## 013 — Representação inicial por bytes UTF-8
+
+Data: 20/10/2026. Estado: escolha técnica inicial implementada após autorização do usuário para iniciar o desenvolvimento das redes; observação pela interface pendente.
+
+Adotado um tokenizador fixo de bytes UTF-8, com 256 valores de byte e três marcadores especiais (PAD/BOS/EOS), totalizando 259 IDs. A representação é reversível para texto Unicode válido e não aprende vocabulário sobre treino, validação ou teste. O usuário não escolheu explicitamente essa técnica; é uma implementação inicial reversível para demonstrar a entrada numérica da futura rede.
+
+A escolha favorece implementação pequena, ausência de caracteres desconhecidos e nenhuma dependência adicional. Pode alongar sequências, especialmente com acentos e outros caracteres multibyte. O orçamento de contexto e a arquitetura deverão considerar esse custo. Não foi medida superioridade sobre outras tokenizações.
+
+Consequência: o passo ativo é o 3 do [plano 02](attack-plans/02-first-language-model.md), com **Texto em números** no laboratório. A revisão editorial dos dados do passo 2 continua pendente antes de treinar; não foi tratada como aprovação do usuário. O tokenizador não contém pesos, não aprende fatos e não define a arquitetura da rede.
+
+Atualização pela decisão 014: a observação manual da demonstração é opcional. O passo 3 foi marcado como tecnicamente concluído pelas verificações já registradas, sem atribuir essa observação ao usuário. A próxima entrega prevista é a rede de referência, ainda não implementada.
+
+## 014 — Desenvolvimento direto, compreensão e pesquisa de arquitetura
+
+Data: 20/10/2026. Estado: confirmado explicitamente pelo usuário.
+
+O usuário revogou o acompanhamento de uma peça por resposta, a necessidade de executar cada passo e a intenção de escrever o código à mão. O trabalho futuro seguirá com planos objetivos por parte, implementação, verificação e progressão direta pelos agentes dentro do escopo autorizado. Essa decisão substitui a restrição de ritmo da decisão 006 e remove a observação manual como condição para concluir uma entrega tecnicamente verificada. Não transforma verificações não realizadas em checks concluídos.
+
+O objetivo de compreensão permanece: entender a criação de uma LLM do zero, o que é cada componente, para que serve e por que é usado daquela forma. As explicações devem acompanhar o desenvolvimento, cobrindo decisões, alternativas, custos e limitações, sem se tornar bloqueios pedagógicos para continuar.
+
+O usuário também confirmou uma direção concreta de pesquisa: com apoio de agentes como Codex e Claude, identificar problemas dos modelos, investigar suas causas e custos e pensar em soluções para experimentar uma arquitetura própria. Isso requer referência reproduzível, hipóteses e comparações; não há ainda uma arquitetura nova, um gargalo principal medido ou um ganho demonstrado.
+
+A solicitação desta atualização é somente documental. Não autoriza nesta resposta implementar a rede, modificar a interface ou os dados, instalar dependências, executar testes ou iniciar treinamento. Nenhuma dessas ações foi realizada. A falta de observação manual da demonstração não constitui mais bloqueio; a revisão técnica do conteúdo dos dados e a definição do orçamento continuam necessárias antes de treinar.
+
+## Propostas aguardando definição
+
+- Começar com dados fictícios em um experimento de escopo reduzido.
+- Usar uma arquitetura conhecida como referência para avaliar modificações próprias.
+- Definir tamanho do modelo e orçamento de treinamento após levantar o hardware.
+
+Essas propostas não constituem decisões sobre a implementação. O núcleo inicial de Python e PyTorch foi definido na decisão 008; a tokenização inicial, na decisão 013. Arquitetura, bibliotecas adicionais, quantidade de parâmetros e orçamento de treinamento continuam em aberto. A base fictícia atual está preparada, com revisão editorial pendente antes do primeiro treino.
