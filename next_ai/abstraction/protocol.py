@@ -29,7 +29,8 @@ import time
 from typing import Callable, Protocol
 
 from next_ai.abstraction.world import (
-    FAMILIES, MAX_STEPS, RULE_CHANGES, WORLD_VERSION, Rules, Vocabulary, World, counterfactual, rollout, sample_tasks, solve,
+    FAMILIES, MAX_STEPS, RULE_CHANGES, WORLD_VERSION, Rules, Vocabulary, World, action_event, counterfactual, rollout,
+    sample_tasks, solve, solve_from,
 )
 
 
@@ -47,8 +48,13 @@ class Learner(Protocol):
     def act(self, observed: list[int]) -> list[int]:
         """Recebe o episódio até agora e devolve uma ação: [ação, alvo] ou [ação, alvo, chave]."""
 
-    def learn(self, attempt: list[int], demonstration: list[int]) -> None:
-        """Aprende com a própria tentativa e com a demonstração de um professor."""
+    def learn(self, attempt: list[int], demonstration: list[int], corrections: list = ()) -> None:
+        """Aprende com a própria tentativa, a demonstração e as correções do professor.
+
+        `corrections` traz, para cada estado visitado na tentativa, o par
+        (posição na tentativa, IDs da ação do plano mínimo a partir dali).
+        Todos os aprendizes recebem a mesma informação (decisão 019).
+        """
 
     def snapshot(self) -> object:
         """Estado completo, para medir cada família reservada a partir do mesmo ponto."""
@@ -95,6 +101,21 @@ def run_episode(learner: Learner, task, vocab: Vocabulary, rules: Rules, max_ste
         action = decode_action(vocab, learner.act(list(observed)))
         observed += vocab.encode(world.step(action) if action else world.fail_step())
     return observed, world.success
+
+
+def attempt_with_corrections(learner: Learner, task, vocab: Vocabulary, rules: Rules,
+                             max_steps: int = MAX_STEPS) -> tuple[list[int], list]:
+    """Tentativa do aprendiz e, em cada estado visitado, a ação que o professor tomaria."""
+    world = World(task, rules, max_steps)
+    observed = vocab.encode(world.reset())
+    corrections = []
+    while not world.done:
+        plan = solve_from(world)
+        if plan:
+            corrections.append((len(observed), vocab.encode([action_event(plan[0])])))
+        action = decode_action(vocab, learner.act(list(observed)))
+        observed += vocab.encode(world.step(action) if action else world.fail_step())
+    return observed, corrections
 
 
 def demonstration(task, vocab: Vocabulary, rules: Rules) -> list[int]:
@@ -157,8 +178,8 @@ class _Run:
             raise BudgetExceeded("vram")
 
     def experience(self, task, rules: Rules):
-        attempt, _ = run_episode(self.learner, task, self.vocab, rules)
-        self.learner.learn(attempt, demonstration(task, self.vocab, rules))
+        attempt, corrections = attempt_with_corrections(self.learner, task, self.vocab, rules)
+        self.learner.learn(attempt, demonstration(task, self.vocab, rules), corrections)
         self.experiences += 1
         self.env_steps += len(attempt)
         self.check_budget()

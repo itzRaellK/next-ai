@@ -12,7 +12,8 @@ import unittest
 from next_ai.abstraction.protocol import (
     RESERVED_GROUPS, DecisionRule, ProtocolConfig, decide, decode_action, external_tasks, run_protocol,
 )
-from next_ai.abstraction.world import FAMILIES, Vocabulary, sample_tasks
+from next_ai.abstraction.protocol import attempt_with_corrections
+from next_ai.abstraction.world import FAMILIES, Rules, Vocabulary, World, action_event, make_task, sample_tasks, solve, solve_from
 
 
 SMALL = ProtocolConfig(train_experiences=30, checkpoint_every=15, eval_tasks_per_family=3, shots=(0, 1, 2, 4))
@@ -26,7 +27,7 @@ class RandomLearner:
         name = self.rng.choice(["take", "turn", "pull", "lift", "push"])
         return [self.vocab.to_id[f"act:{name}"], self.vocab.to_id[f"obj:{self.rng.randrange(8)}"]]
 
-    def learn(self, attempt, demonstration):
+    def learn(self, attempt, demonstration, corrections=()):
         pass
 
     def snapshot(self):
@@ -52,7 +53,7 @@ class RuleLearner:
                 events[-1].append(symbol)
         return events
 
-    def learn(self, attempt, demonstration):
+    def learn(self, attempt, demonstration, corrections=()):
         kinds, applied = {}, {}
         for event in self._events(demonstration):
             if event[0] == "ev:see":
@@ -118,6 +119,22 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(decode_action(self.vocab, [ids["act:turn"], ids["obj:2"]]), ("turn", 2))
         for bad in ([], [ids["obj:2"], ids["act:turn"]], [ids["act:turn"]], [999, 1], "x"):
             self.assertIsNone(decode_action(self.vocab, bad))
+
+    def test_corrections_are_the_teacher_action_in_each_visited_state(self):
+        task = make_task("chain:door>safe", 0)
+        attempt, corrections = attempt_with_corrections(RandomLearner(0, self.vocab), task, self.vocab, Rules.default())
+        self.assertGreater(len(corrections), 1)
+        self.assertEqual(corrections[0][1], self.vocab.encode([action_event(solve(task)[0])]))
+        # Reexecuta a tentativa: em cada posição corrigida, a correção é o 1º passo do plano dali.
+        world = World(task)
+        events = world.reset()
+        for position, action in corrections:
+            self.assertEqual(len(self.vocab.encode(events)), position)
+            self.assertEqual(action, self.vocab.encode([action_event(solve_from(world)[0])]))
+            chosen = decode_action(self.vocab, attempt[position:position + 3])
+            if chosen is None or chosen[0] != "unlock":
+                chosen = decode_action(self.vocab, attempt[position:position + 2])
+            events += world.step(chosen) if chosen else world.fail_step()
 
     def test_external_tasks_never_appear_in_training_streams(self):
         external = {t.objects + (t.goal,) for f in FAMILIES["chain3"] for t in external_tasks(SMALL, "chain3", [f][0])}

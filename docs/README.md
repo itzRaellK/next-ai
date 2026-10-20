@@ -17,6 +17,7 @@ Aqui registramos ideias, decisões, planos, experimentos, resultados e incidente
 - [Plano de ataque 02 — Primeiro modelo de linguagem](attack-plans/02-first-language-model.md): tokenizador concluído tecnicamente; próxima entrega é definir e implementar a rede de referência.
 - [Plano de ataque 03 — Laboratório desktop](attack-plans/03-desktop-lab.md): cubo aprovado, barra própria e execução dos scripts disponíveis; verificações manuais pendentes registradas.
 - [Plano de ataque 04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md): primeiro experimento da arquitetura própria; ambiente v2 e protocolo concluídos; referência com unidades fixas em calibração.
+- [Plano de ataque 05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md): interface só com o cubo em three.js, abrindo sozinha para mostrar o progresso das execuções; planejado, não implementado.
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): proposta de arquitetura própria, princípios, hipóteses, precedentes e questões em aberto.
 - [Laboratório desktop local](plans/desktop-lab.md): cubo 3D, balões, abertura, arquitetura Electron/Python, ações disponíveis e limites.
 - [Ambiente local — PC do trabalho](plans/ambiente-local.md): hardware informado e estado das verificações do ambiente.

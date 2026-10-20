@@ -179,6 +179,25 @@ Motivo: na versão 1, só 15% das situações de destrancar exigiam a relação 
 - **Revalidação antes de treinar:** solução, demonstrações corretas, ausência de vazamento da resposta e mesma informação para todos os aprendizes.
 - Sequência: preservar B e C → versionar e corrigir o ambiente → validar distribuição e contrafactuais → recalibrar a referência → só então o motor de abstrações.
 
+## 019 — Correções do professor e experimento DAgger
+
+Data: 20/10/2026. Estado: DAgger e commit autorizados pelo usuário, com a revisão do segundo agente; motor de abstrações continua aguardando a validação da referência.
+
+- **Nova informação do protocolo, igual para todos:** em cada experiência de treino ou adaptação, além da tentativa e da demonstração, o aprendiz recebe as **correções do professor**: para cada estado que visitou na própria tentativa, a ação do plano mínimo a partir daquele estado. Qualquer aprendiz futuro recebe exatamente a mesma informação; usá-la ou não é escolha do aprendiz. A avaliação não recebe correções.
+- **DAgger como experimento isolado:** mesma arquitetura e mesmos hiperparâmetros da configuração candidata C (metade do lote recente); muda só o uso das correções, que entram na perda apenas nos tokens da ação corrigida.
+- **Escolha de configuração com 3 sementes**, observando juntos o acerto autônomo e a generalização relacional (contrafactual e pares novos). Melhorar a execução não equivale a aprender a relação.
+- **A condição mínima de 90% no treino permanece**, sem alteração por dificuldade.
+
+## 020 — Cubo ao vivo em three.js
+
+Data: 20/10/2026. Estado: direção confirmada pelo usuário; forma de exibir as informações a decidir após protótipo.
+
+- A interface passa a ser **só o cubo**, em three.js, escuro translúcido com degradê lilás-rosa, e abre sozinha a cada teste ou treino para mostrar o progresso, com atraso de até 1 minuto. O usuário não precisa apertar nada.
+- Instalação do three.js autorizada.
+- Logs nas faces do cubo serão prototipados para o usuário ver; ele duvida da ideia, e a alternativa é um cubo limpo com uma linha discreta de texto. A escolha fica para depois do protótipo.
+- O app só observa e não inicia treinos ao abrir. A animação é limitada nas execuções de comparação, e cada registro anota se o app estava aberto.
+- Substitui, como forma principal de acompanhamento, a interface com painel e balões da decisão 011; o código anterior fica no histórico do Git. Plano no [plano 05](attack-plans/05-cubo-ao-vivo.md), implementado depois do experimento DAgger.
+
 ## Propostas aguardando definição
 
 - Começar com dados fictícios em um experimento de escopo reduzido.

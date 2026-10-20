@@ -17,7 +17,9 @@ import json
 import time
 
 from next_ai.abstraction.baseline import BaselineConfig, TransformerLearner
-from next_ai.abstraction.protocol import ROOT, code_version, decode_action, demonstration, peak_ram_bytes, peak_vram_bytes
+from next_ai.abstraction.protocol import (
+    ROOT, attempt_with_corrections, code_version, decode_action, demonstration, peak_ram_bytes, peak_vram_bytes,
+)
 from next_ai.abstraction.world import (
     FAMILIES, RULE_CHANGES, WORLD_VERSION, Rules, Vocabulary, World, counterfactual, sample_tasks, solve,
 )
@@ -85,11 +87,11 @@ def teacher_forced(learner, demos, vocab) -> float:
     return hits / total
 
 
-def curve_after(learner, tasks_eval, adaptation, vocab, rules, marks) -> dict:
+def curve_after(experience, learner, tasks_eval, adaptation, vocab, rules, marks) -> dict:
     curve, given = {}, 0
     for mark in marks:
         while given < mark:
-            learner.learn([], demonstration(adaptation[given], vocab, rules))
+            experience(adaptation[given], rules)
             given += 1
         curve[mark] = autonomous(learner, tasks_eval, vocab, rules)["success"]
     return curve
@@ -104,13 +106,26 @@ def main():
     parser.add_argument("--steps-per-experience", type=int, default=2)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--recent-fraction", type=float, default=0.0)
+    parser.add_argument("--dagger", action="store_true", help="aprender também com as correções do professor")
     args = parser.parse_args()
 
     config = replace(BaselineConfig(), steps_per_experience=args.steps_per_experience, lr=args.lr,
-                     recent_fraction=args.recent_fraction)
+                     recent_fraction=args.recent_fraction, use_corrections=args.dagger)
     vocab = Vocabulary(0)
     rules = Rules.default()
     learner = TransformerLearner(vocab, config, args.seed)
+    env_steps = 0
+
+    def experience(task, task_rules):
+        """Sem DAgger, a tentativa não muda o aprendizado e é pulada para poupar tempo."""
+        nonlocal env_steps
+        demo = demonstration(task, vocab, task_rules)
+        if args.dagger:
+            attempt, corrections = attempt_with_corrections(learner, task, vocab, task_rules)
+            env_steps += len(corrections)
+            learner.learn(attempt, demo, corrections)
+        else:
+            learner.learn([], demo)
     started = time.perf_counter()
     validation = sample_tasks("train", 4 * len(FAMILIES["train"]), args.seed, "validation")
     validation_demos = [demonstration(task, vocab, rules) for task in validation]
@@ -118,7 +133,7 @@ def main():
               "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checkpoints": {}}
 
     for index, task in enumerate(sample_tasks("train", args.experiences, args.seed, "train"), 1):
-        learner.learn([], demonstration(task, vocab, rules))
+        experience(task, rules)
         if index % args.every == 0:
             point = {"loss": learner.evaluate_loss(validation_demos),
                      "teacher_forced": teacher_forced(learner, validation_demos, vocab),
@@ -154,11 +169,12 @@ def main():
     learner.restore(trained)
     rule_eval = sample_tasks("train", 3 * len(affected), args.seed, "validation", affected)
     adaptation = sample_tasks("train", 64, args.seed, "adaptation", affected)
-    record["rule_change"] = curve_after(learner, rule_eval, adaptation, vocab, changed, (0, 4, 16, 64))
+    record["rule_change"] = curve_after(experience, learner, rule_eval, adaptation, vocab, changed, (0, 4, 16, 64))
     record["retention"] = autonomous(
         learner, sample_tasks("train", 3 * len(unaffected), args.seed, "validation", unaffected), vocab, changed)["success"]
 
-    record.update({"duration_s": round(time.perf_counter() - started, 1), "peak_ram_bytes": peak_ram_bytes(),
+    record.update({"duration_s": round(time.perf_counter() - started, 1), "corrections_received": env_steps,
+                   "peak_ram_bytes": peak_ram_bytes(),
                    "peak_vram_bytes": peak_vram_bytes()})
     last = record["checkpoints"][max(record["checkpoints"])]
     print("Erros no ultimo ponto:", last["errors"])

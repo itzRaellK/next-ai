@@ -25,6 +25,9 @@ class BaselineConfig:
     buffer_size: int = 20000
     recent_fraction: float = 0.0  # parte do lote tirada das demonstrações mais recentes
     recent_window: int = 64
+    use_corrections: bool = False  # DAgger: aprender também nos estados que a própria rede visitou
+    correction_fraction: float = 0.5  # parte do lote tirada das correções, quando usadas
+    correction_buffer_size: int = 100000
     grad_clip: float = 1.0
     device: str = "auto"      # onde treinar
     act_device: str = "cpu"   # onde agir: um token por vez é mais rápido na CPU para redes pequenas
@@ -53,6 +56,8 @@ class TransformerLearner:
         fused = self.device.type == "cuda"  # junta as atualizações em poucas operações
         self.optimizer = torch.optim.AdamW(self.model.parameters(), lr=config.lr, weight_decay=config.weight_decay, fused=fused)
         self.buffer: list[list[int]] = []
+        # Correções guardadas como (tentativa, posição, ação), sem copiar o prefixo.
+        self.corrections: list[tuple[list[int], int, list[int]]] = []
         self.action_ids = torch.tensor([vocab.to_id[f"act:{name}"] for name in ACTIONS], device=self.act_device)
         self.object_ids = torch.tensor([vocab.to_id[obj_symbol(slot)] for slot in range(MAX_OBJECTS)], device=self.act_device)
         self.unlock_id = vocab.to_id["act:unlock"]
@@ -62,23 +67,45 @@ class TransformerLearner:
     def parameters(self) -> dict[str, int]:
         return parameter_breakdown(self.model)
 
-    def learn(self, attempt: list[int], demonstration: list[int]) -> None:
-        """Só a demonstração entra na perda: imitar as próprias falhas ensinaria erros."""
+    def learn(self, attempt: list[int], demonstration: list[int], corrections: list = ()) -> None:
+        """A tentativa só entra pelas correções: imitar as próprias falhas ensinaria erros.
+
+        Sem correções, aprende só com a demonstração. Com `use_corrections`
+        (DAgger), também aprende a ação certa nos estados que ela mesma visitou,
+        com perda apenas nos tokens dessa ação.
+        """
         self._reset_cache()  # pesos vão mudar; o cache calculado com os antigos perde a validade
         self._stale = self.act_model is not self.model
         self.buffer.append(demonstration)
         if len(self.buffer) > self.config.buffer_size:
             self.buffer.pop(self.rng.randrange(len(self.buffer) - 1))
+        if self.config.use_corrections:
+            self.corrections += [(attempt, position, action) for position, action in corrections]
+            excess = len(self.corrections) - self.config.correction_buffer_size
+            if excess > 0:
+                del self.corrections[:excess]
         for _ in range(self.config.steps_per_experience):
-            recent = round((self.config.batch_size - 1) * self.config.recent_fraction)
+            slots = self.config.batch_size - 1
+            corrected = round(slots * self.config.correction_fraction) if self.corrections else 0
+            recent = round((slots - corrected) * self.config.recent_fraction)
             batch = [demonstration]
             batch += self.rng.choices(self.buffer[-self.config.recent_window:], k=recent)
-            batch += self.rng.choices(self.buffer, k=self.config.batch_size - 1 - recent)
+            batch += self.rng.choices(self.buffer, k=slots - corrected - recent)
+            batch += [(seen[:position] + action, position)
+                      for seen, position, action in self.rng.choices(self.corrections, k=corrected)]
             self._train_step(batch)
 
-    def _batch(self, sequences: list[list[int]]):
+    def _batch(self, items: list):
+        """Itens são sequências (perda em todos os tokens) ou (sequência, início da perda)."""
         limit = self.config.model.context_length + 1
-        sequences = [sequence[:limit] for sequence in sequences]
+        sequences, starts = [], []
+        for item in items:
+            sequence, start = item if isinstance(item, tuple) else (item, 0)
+            if len(sequence) > limit:  # corta o começo, preservando o alvo
+                start = max(start - (len(sequence) - limit), 0)
+                sequence = sequence[-limit:]
+            sequences.append(sequence)
+            starts.append(start)
         length = max(len(sequence) for sequence in sequences) - 1
         inputs = torch.zeros((len(sequences), length), dtype=torch.long)
         labels = torch.full((len(sequences), length), IGNORE_INDEX, dtype=torch.long)
@@ -87,6 +114,7 @@ class TransformerLearner:
             # fim e, como a atenção é causal, não interfere nas posições reais.
             inputs[row, :len(sequence) - 1] = torch.tensor(sequence[:-1])
             labels[row, :len(sequence) - 1] = torch.tensor(sequence[1:])
+            labels[row, :max(starts[row] - 1, 0)] = IGNORE_INDEX  # o rótulo i prevê o token i + 1
         return inputs.to(self.device), labels.to(self.device)
 
     def action_positions(self, sequence: list[int]) -> list[bool]:
@@ -167,6 +195,7 @@ class TransformerLearner:
             "model": copy.deepcopy(self.model.state_dict()),
             "optimizer": copy.deepcopy(self.optimizer.state_dict()),
             "buffer": list(self.buffer),
+            "corrections": list(self.corrections),
             "rng": self.rng.getstate(),
         }
 
@@ -176,4 +205,5 @@ class TransformerLearner:
         self.model.load_state_dict(state["model"])
         self.optimizer.load_state_dict(state["optimizer"])
         self.buffer = list(state["buffer"])
+        self.corrections = list(state["corrections"])
         self.rng.setstate(state["rng"])

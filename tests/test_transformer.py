@@ -90,6 +90,22 @@ class LearnerTests(unittest.TestCase):
         predicted = self.learner.act(self.demo[:first_action])
         self.assertEqual(predicted, self.demo[first_action:first_action + 2])
 
+    def test_corrections_only_train_the_corrected_action(self):
+        _, labels = self.learner._batch([([5, 6, 7, 8, 9], 3), [1, 2, 3]])
+        self.assertEqual(labels[0].tolist(), [IGNORE_INDEX, IGNORE_INDEX, 8, 9])
+        self.assertEqual(labels[1].tolist(), [2, 3, IGNORE_INDEX, IGNORE_INDEX])
+
+    def test_dagger_option_stores_corrections_and_snapshot_keeps_them(self):
+        config = BaselineConfig(model=TINY, batch_size=4, steps_per_experience=1, device="cpu", use_corrections=True)
+        learner = TransformerLearner(self.vocab, config, seed=0)
+        state = learner.snapshot()
+        learner.learn(self.demo, self.demo, [(6, self.demo[6:8])])
+        self.assertEqual(len(learner.corrections), 1)
+        learner.restore(state)
+        self.assertEqual(learner.corrections, [])
+        self.learner.learn(self.demo, self.demo, [(6, self.demo[6:8])])  # sem a opção, ignora
+        self.assertEqual(self.learner.corrections, [])
+
     def test_snapshot_restores_behavior(self):
         state = self.learner.snapshot()
         before = self.learner.act(self.demo[:6])

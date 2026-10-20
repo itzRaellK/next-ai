@@ -175,3 +175,43 @@ H1 testada com referência reproduzível e custo comparável. Um resultado negat
 - **Revalidação** com [scripts/validate_world.py](../../scripts/validate_world.py): 1.200 tarefas de todos os grupos e 185 gêmeos resolvidos pelas demonstrações; igualdade necessária em 64% das escolhas (72% com taxa 0,7); 40% das tarefas sem escolha de chave; chave certa antes da errada em 0,51 e com padrão menor em 0,51; padrão por tipo entre 0,81 e 1,21 da média; nenhum símbolo de papel no vocabulário. 51 testes na suíte.
 - **Configuração C na v2, semente 0, validação** ([registro](../../experiments/v2/diagnostics/v2-C-seed0.json)): acerto autônomo entre 0,53 e 0,57 nos últimos pontos; ação certa com histórico correto 0,83; erro mais comum: chave errada (17 de 29). Famílias com chave: pares do treino 0,59, pares novos de padrões conhecidos 0,33, padrões nunca vistos 0,07. **Contrafactual: acerta tarefa e gêmeo em 0,09 dos 35 pares.** Mudança de regra: 0,42 com 16 e 0,25 com 64 demonstrações (12 tarefas). Retenção 0,58. 168 s.
 - Leitura: num ambiente que exige a relação, esta referência não a segue de forma confiável. Ainda não está calibrada: falta separar o efeito de treino (DAgger, mais experiências, tamanho) antes de comparar.
+
+### 20/10/2026 — Correções do professor e experimento DAgger
+
+- Checkpoint `71cd4a9`: código, testes, documentação e registros da v1 e da v2, reorganizados em `experiments/<versão>/`. Sem arquivos pesados (92 KB de registros; pesos não são salvos).
+- Decisão 019: o protocolo passa a entregar a todo aprendiz as **correções do professor** (a ação do plano mínimo em cada estado visitado na própria tentativa), via `solve_from` em [world.py](../../next_ai/abstraction/world.py) e `attempt_with_corrections` em [protocol.py](../../next_ai/abstraction/protocol.py). A avaliação não recebe correções.
+- Referência: opção `use_corrections` em [baseline.py](../../next_ai/abstraction/baseline.py), com metade do lote vinda das correções e perda só nos tokens da ação corrigida. 54 testes na suíte, incluindo a conferência de que cada correção é o primeiro passo do plano a partir do estado visitado.
+- Experimento isolado em andamento: configuração C (metade do lote recente) com e sem DAgger, sementes 0, 1 e 2, validação da v2. Critérios observados juntos: acerto autônomo, distância para o acerto com histórico correto, contrafactual e pares novos.
+
+### 20/10/2026 — Resultado do experimento DAgger (v2, validação, 3 sementes)
+
+Configuração C com e sem correções do professor, sementes 0, 1 e 2 ([registros](../../experiments/v2/diagnostics/)). Médias dos três últimos pontos de verificação; em todas as medidas abaixo, cada semente com DAgger ficou acima de cada semente sem DAgger.
+
+| Medida | Sem DAgger | Com DAgger |
+|---|---|---|
+| Acerto sozinho | 0,55 | 0,69 (0,73 · 0,68 · 0,64) |
+| Acerto com histórico do professor | 0,83 | 0,83 |
+| Distância entre os dois | 0,27 | 0,15 |
+| Contrafactual (tarefa e gêmeo) | 0,09 | 0,36 (0,51 · 0,21 · 0,37) |
+| Pares novos de padrões conhecidos | 0,32 | 0,63 |
+| Padrões nunca vistos | 0,10 | 0,56 |
+| Mudança de regra com 64 demonstrações | 0,42 | 0,64 |
+| Retenção | 0,52 | 0,72 |
+| Tempo por execução | ~3 min | ~15 min (~4,9×) |
+
+- O DAgger não melhorou a previsão das demonstrações, mas reduziu quase pela metade a distância para a execução autônoma: ensinou a se recuperar dos próprios erros.
+- O salto em padrões nunca vistos sugere uma estratégia de comparação que não depende do embedding treinado (mesmo ID, mesmo vetor). **Hipótese, não verificada:** pode ser um mecanismo relacional parcial ou um novo atalho. Mapas de atenção sozinhos não comprovam; são necessários testes causais.
+- O contrafactual varia muito entre sementes, com cerca de 35 pares por execução.
+- DAgger adotado como candidato da referência. A condição mínima de 90% permanece; o acerto sozinho está em 0,69. A rede não será aumentada antes de entender o efeito da seleção de experiências.
+
+**Pendências do plano 04 para a retomada** (revisão do segundo agente):
+
+- [ ] Trava de 60 minutos nos diagnósticos, com margem para salvar resultados.
+- [ ] Medir a execução completa do protocolo com DAgger e verificar se cabe no orçamento.
+- [ ] Contabilizar as consultas ao professor (correções), não só as experiências, nos registros e numa futura comparação.
+- [ ] Calibrar primeiro a quantidade e a seleção das experiências do DAgger; só depois o tamanho da rede.
+- [ ] Testes causais dos padrões: trocar IDs, posições e embeddings de padrões inéditos mantendo a igualdade.
+- [ ] Aumentar os pares contrafactuais e as tarefas de readaptação para reduzir o ruído.
+- Hipótese para depois, não conclusão: o motor de abstrações poderia escolher experimentos onde o próprio entendimento falhou.
+
+Ordem decidida pelo usuário: commit, interface do [plano 05](05-cubo-ao-vivo.md) e depois retomada deste plano.

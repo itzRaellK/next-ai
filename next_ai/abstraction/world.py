@@ -377,7 +377,16 @@ def solve(task: Task, rules: Rules | None = None) -> list[tuple] | None:
     Serve para conferir que toda tarefa tem solução e como referência de
     eficiência. Nenhum aprendiz deve ter acesso a esta função.
     """
-    start = World(task, rules)
+    return solve_from(World(task, rules))
+
+
+def solve_from(start: World) -> list[tuple] | None:
+    """Plano mais curto a partir de um estado qualquer, dentro dos passos restantes.
+
+    É o professor das correções (decisão 019). O estado recebido não é alterado.
+    """
+    if start.success:
+        return []
     queue = deque([(start, ())])
     seen = {start.state_key()}
     while queue:

@@ -24,7 +24,7 @@ O objetivo de pesquisa é identificar, com apoio de agentes como Codex e Claude,
 
 O usuário quer executar e observar os testes por uma janela própria, sem depender do terminal ou do chat. O laboratório desktop em `desktop/` usa Electron e os scripts Python da `.venv`; consulte `docs/plans/desktop-lab.md` e o plano 03. Prefira suas ações para as execuções recorrentes e preserve a lógica nos scripts Python. Tarefas do VS Code continuam disponíveis. Use comandos manuais quando forem necessários à preparação ou ao diagnóstico e explique sua finalidade. Abrir a interface não deve iniciar treinamentos automaticamente.
 
-A direção visual confirmada é um cubo preto translúcido em 3D, com rotação e luz reativas e mensagens em balões inspirados em HQ. Os controles ficam em um painel secundário. Preserve a distinção entre respostas cadastradas usadas para demonstrar a interface e futuras respostas geradas pelo modelo.
+A direção visual confirmada é um cubo preto translúcido em 3D, com rotação e luz reativas e mensagens em balões inspirados em HQ. Os controles ficam em um painel secundário. A decisão 020 substitui essa interface pelo [cubo ao vivo em three.js](docs/attack-plans/05-cubo-ao-vivo.md): só o cubo, abrindo sozinho a cada teste ou treino para mostrar o progresso; enquanto o plano 05 não for implementado, a interface atual continua valendo. Preserve a distinção entre respostas cadastradas usadas para demonstrar a interface e futuras respostas geradas pelo modelo.
 
 A configuração informada do PC do trabalho e o estado das verificações ficam em [docs/plans/ambiente-local.md](docs/plans/ambiente-local.md). Não presuma que o ambiente de execução do agente seja esse computador.
 
