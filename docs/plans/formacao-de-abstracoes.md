@@ -178,4 +178,58 @@ Detalhado no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
 - **Ambiente:** mundo pequeno e programável, com objetos, propriedades, relações, ações e consequências, regras escondidas em níveis e possibilidade de intervenção. A verdade de base é conhecida, mas não é usada como prova única de compreensão.
 - **Comparação:** aprendiz com unidades fixas (Transformer pequeno de referência), aprendiz com motor de formação de unidades e ablações (sem face experimental; aceitação só por compressão).
 - **Medidas:** experiências e processamento até dominar famílias reservadas, transferência para combinações inéditas, retenção, readaptação após mudança de regras, custo computacional total e tamanho da biblioteca.
-- **Hardware conhecido:** RTX 3050 de 6 GB, Ryzen 5 5500 e 16 GB de RAM ([ambiente local](ambiente-local.md)). Orçamento por execução a definir.
+- **Hardware conhecido:** RTX 3050 de 6 GB, Ryzen 5 5500 e 16 GB de RAM ([ambiente local](ambiente-local.md)). Orçamento: 60 minutos e 4,5 GB de VRAM por execução (decisão 016).
+
+## 8. Protocolo registrado do primeiro experimento
+
+Registrado em 20/10/2026, **antes de qualquer treino ou aprendiz real**. Implementado em [next_ai/abstraction/protocol.py](../../next_ai/abstraction/protocol.py) e verificado em [tests/test_protocol.py](../../tests/test_protocol.py). Alterar a regra de decisão depois de existirem resultados exige nova decisão documentada e invalida a comparação já feita.
+
+### Interface comum dos aprendizes
+
+Todo aprendiz recebe e produz apenas IDs inteiros e oferece quatro operações: agir (dado o episódio até agora, devolver uma ação), aprender (com a própria tentativa e com a demonstração do professor), salvar e restaurar o estado. Uma ação malformada conta como passo perdido.
+
+**Uma experiência** é um episódio em que o aprendiz tenta resolver a tarefa (até 40 passos), seguido da demonstração do plano mínimo pelo professor. O protocolo conta experiências e passos no ambiente.
+
+### Origens de tarefas
+
+| Origem | Uso | Quem acessa |
+|---|---|---|
+| `train` | Treino principal, só famílias de treino | Aprendiz e currículo |
+| `validation` | Curva de aprendizado e ajustes de configuração | Aprendiz e agente |
+| `adaptation` | Demonstrações da fase de poucos exemplos e da mudança de regra | Aprendiz |
+| `external` | Toda avaliação de domínio, transferência e retenção; o mesmo conjunto para todas as execuções | Somente o protocolo |
+
+### Fases
+
+1. **Treino principal:** 4.000 experiências, com curva em validação a cada 500 e acerto final nas famílias de treino (origem externa).
+2. **Poucos exemplos:** para cada uma das 28 famílias reservadas, a partir do mesmo estado salvo, demonstrações até 0, 1, 2, 4, 8, 16, 32 e 64, medindo o acerto externo em cada marco. **E90** é o menor número de demonstrações com acerto ≥ 90%; não atingir conta como 128.
+3. **Mudança de regra** (`door-push`): a partir do estado salvo, E90 conjunto das famílias com porta sob a regra nova, e **retenção** como acerto nas famílias sem porta depois da readaptação.
+
+**Critério de acerto na avaliação:** resolver com no máximo **2× os passos do plano mínimo**. Medido antes da decisão: um agente aleatório resolve 27% das tarefas de treino com 40 passos, mas cerca de 3% com esse limite e 0% nos grupos reservados.
+
+**Registro obrigatório de cada execução:** aprendiz e configuração, semente, protocolo, versão do código (commit e alterações pendentes), estado, duração, experiências, passos, pico de RAM do processo e picos de VRAM do alocador do PyTorch. O pico de VRAM não inclui o contexto CUDA; o limite de 4,5 GB é verificado durante a execução. Os registros ficam em `experiments/runs/`.
+
+### Regra de decisão de H1
+
+Para cada grupo reservado, a pontuação de uma execução é a média geométrica de (E90 + 1) das suas famílias. A razão do grupo é a média geométrica das pontuações do aprendiz dinâmico dividida pela da referência, com intervalo de 95% por reamostragem das sementes (2.000 reamostragens).
+
+| Condição | Resultado |
+|---|---|
+| Menos de 5 sementes por aprendiz, execução incompleta ou fora do orçamento | Inválido |
+| Referência com acerto médio abaixo de 90% no treino | Inválido: corrigir a referência antes de comparar |
+| Razão ≤ 0,5 e limite superior do intervalo < 1 | Vantagem no grupo |
+| Limite inferior do intervalo > 0,5 | Sem vantagem no grupo, inclusive melhoria marginal |
+| Mais de 1 grupo sem vantagem | **H1 refutada** |
+| Vantagem em menos de 3 grupos | Inconclusiva |
+| Vantagem em 3 ou mais grupos, mas tempo total acima de 2× a referência | Inconclusiva: repetir contra referência com processamento equiparado |
+| Vantagem e custo aceito, mas retenção média mais de 5 pontos abaixo da referência | **H1 refutada** |
+| Vantagem em 3 ou mais grupos, custo ≤ 2× e retenção preservada | **H1 confirmada** |
+
+A referência usada na decisão deve ser a mais forte disponível. Ajustes de configuração usam apenas a origem `validation`, com o mesmo número de configurações testadas para a referência e para o aprendiz dinâmico.
+
+### Verificação do protocolo
+
+- Testes com dois aprendizes que não competem: um aleatório e um escrito à mão, que aprende as sequências de abertura pelas demonstrações e já conhece o formato do mundo.
+- Configuração padrão, semente 0: o aleatório teve 1% de acerto no treino e nenhum E90 atingido, em 8,2 s. O escrito à mão teve 100% no treino, E90 = 0 em combinações novas, cadeias de 3 e padrões novos, E90 = 1 no baú e na mudança de regra, e retenção de 100%, em 3,3 s. Pico de RAM de 26 MB em ambos.
+- Conclusões: os grupos reservados não são resolvidos por acaso e são resolvíveis com a abstração certa. O custo do próprio protocolo é desprezível diante do orçamento de 60 minutos.
+- Limitação: o aprendiz escrito à mão mostra um teto possível, não uma meta. Ele usa conhecimento prévio do formato do mundo e não entra na comparação.

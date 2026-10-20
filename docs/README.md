@@ -16,7 +16,7 @@ Aqui registramos ideias, decisões, planos, experimentos, resultados e incidente
 - [Plano de ataque 01 — Preparar o ambiente local](attack-plans/01-prepare-environment.md): roteiro inicial do desenvolvimento assistido, com explicações e checks.
 - [Plano de ataque 02 — Primeiro modelo de linguagem](attack-plans/02-first-language-model.md): tokenizador concluído tecnicamente; próxima entrega é definir e implementar a rede de referência.
 - [Plano de ataque 03 — Laboratório desktop](attack-plans/03-desktop-lab.md): cubo aprovado, barra própria e execução dos scripts disponíveis; verificações manuais pendentes registradas.
-- [Plano de ataque 04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md): primeiro experimento da arquitetura própria; ambiente sintético concluído, protocolo de avaliação é a próxima entrega.
+- [Plano de ataque 04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md): primeiro experimento da arquitetura própria; ambiente sintético e protocolo concluídos; referência com unidades fixas é a próxima entrega.
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): proposta de arquitetura própria, princípios, hipóteses, precedentes e questões em aberto.
 - [Laboratório desktop local](plans/desktop-lab.md): cubo 3D, balões, abertura, arquitetura Electron/Python, ações disponíveis e limites.
 - [Ambiente local — PC do trabalho](plans/ambiente-local.md): hardware informado e estado das verificações do ambiente.
@@ -48,7 +48,7 @@ Estado documentado em 20/10/2026. Esta atualização corrigiu objetivos e forma 
 | Rede de linguagem | Ainda não implementada; arquitetura, dimensões, contexto e quantidade de parâmetros por definir |
 | Treinamento e geração pela rede | Ainda não implementados; não há pesos de uma LLM treinada ou respostas geradas por ela |
 | Pesquisa de eficiência | Direção confirmada; ainda não há perfil de custos da rede, gargalo medido ou arquitetura alternativa implementada |
-| Arquitetura própria | Plano 04 ativo (decisões 015 e 016); ambiente sintético implementado com 14 testes; nenhum aprendiz criado ou treinado. Plano 02 pausado |
+| Arquitetura própria | Plano 04 ativo (decisões 015 e 016); ambiente sintético e protocolo com regra de decisão implementados (26 testes); nenhum aprendiz real criado ou treinado. Plano 02 pausado |
 
 O plano 02 continua sendo a referência para o primeiro modelo. A tokenização está tecnicamente concluída; observar a demonstração é opcional e não bloqueia a próxima entrega. Antes do primeiro treino, ainda será necessário revisar o conteúdo dos exemplos, fixar configuração, metas e orçamento e implementar rede, treinamento, salvamento e avaliação. Essas tarefas não foram executadas nesta atualização.
 

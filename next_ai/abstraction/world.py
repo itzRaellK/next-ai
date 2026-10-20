@@ -92,6 +92,11 @@ class Obj:
     inside: int | None = None   # posição do recipiente que guarda o item
 
 
+# Origens independentes de tarefas. "external" é exclusiva da avaliação final:
+# nenhum currículo, ajuste ou aprendiz pode pedir tarefas dela.
+STREAMS = ("train", "validation", "adaptation", "external")
+
+
 @dataclass(frozen=True)
 class Task:
     family: str
@@ -100,6 +105,7 @@ class Task:
     objects: tuple
     goal: tuple       # ("open", posição) ou ("hold", posição)
     roles: tuple      # papel -> posição, para avaliação; não é observado
+    stream: str = "train"
 
     @property
     def split(self) -> str:
@@ -123,11 +129,13 @@ FAMILIES = _families()
 GROUPS = tuple(FAMILIES)
 
 
-def make_task(family: str, seed: int, group: str = "train") -> Task:
+def make_task(family: str, seed: int, group: str = "train", stream: str = "train") -> Task:
     """Monta uma tarefa determinística: mesmos argumentos, mesmos objetos."""
     if family not in FAMILIES[group]:
         raise ValueError(f"A família {family} não pertence ao grupo {group}.")
-    rng = random.Random(f"{family}|{group}|{seed}")
+    if stream not in STREAMS:
+        raise ValueError(f"Origem de tarefas desconhecida: {stream}.")
+    rng = random.Random(f"{stream}|{family}|{group}|{seed}")
     pool = list(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
     rng.shuffle(pool)
     rules = Rules.default()
@@ -167,14 +175,14 @@ def make_task(family: str, seed: int, group: str = "train") -> Task:
         for kind, pattern, holder in (specs[role] for role in order)
     )
     goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
-    return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())))
+    return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
 
 
-def sample_tasks(group: str, count: int, seed: int = 0) -> list[Task]:
+def sample_tasks(group: str, count: int, seed: int = 0, stream: str = "train", families: list[str] | None = None) -> list[Task]:
     """Percorre as famílias do grupo de forma equilibrada e determinística."""
-    families = list(FAMILIES[group])
-    random.Random(f"order|{group}|{seed}").shuffle(families)
-    return [make_task(families[index % len(families)], seed * 100_000 + index, group) for index in range(count)]
+    families = list(families or FAMILIES[group])
+    random.Random(f"order|{stream}|{group}|{seed}").shuffle(families)
+    return [make_task(families[index % len(families)], seed * 100_000 + index, group, stream) for index in range(count)]
 
 
 def action_event(action: tuple) -> tuple:
@@ -222,6 +230,17 @@ class World:
             self.done = self.success = True
             events.append(("ev:success",))
         elif self.steps >= self.max_steps:
+            self.done = True
+            events.append(("ev:timeout",))
+        return events
+
+    def fail_step(self) -> list[tuple]:
+        """Conta uma tentativa malformada do aprendiz como passo perdido."""
+        if self.done:
+            raise RuntimeError("O episódio terminou; use reset().")
+        self.steps += 1
+        events = [("ev:fail",)]
+        if self.steps >= self.max_steps:
             self.done = True
             events.append(("ev:timeout",))
         return events

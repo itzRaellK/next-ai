@@ -2,7 +2,7 @@
 
 Data de criação: 20/10/2026.
 
-Estado: plano ativo e prioritário (decisão 016). Passo 1 concluído e verificado em 20/10/2026. Próxima entrega: passo 2, protocolo de avaliação com a regra de decisão de H1. Nenhum aprendiz foi criado ou treinado.
+Estado: plano ativo e prioritário (decisão 016). Passos 1 e 2 concluídos e verificados em 20/10/2026. Próxima entrega: passo 3, a referência com unidades fixas. Nenhum aprendiz real foi criado ou treinado.
 
 A fundamentação, os princípios, as hipóteses e os precedentes estão no [protocolo de formação de abstrações](../plans/formacao-de-abstracoes.md). A direção foi registrada na decisão 015 de [decisoes.md](../decisoes.md).
 
@@ -74,7 +74,7 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 
 ## Passo 2 — Protocolo de avaliação e orçamento
 
-- [ ] Métricas, critérios de domínio e orçamento estão definidos antes de qualquer treino.
+- [x] Métricas, critérios de domínio e orçamento estão definidos antes de qualquer treino.
 
 **Por quê:** a hipótese é sobre eficiência e transferência; medir só a precisão final não responde a ela.
 
@@ -136,3 +136,10 @@ H1 testada com referência reproduzível e custo comparável. Um resultado negat
 - Verificação: 14 testes em [tests/test_world.py](../../tests/test_world.py) cobrindo separação de famílias e padrões, determinismo, solução de todas as famílias, ordem das ações, relação de padrão, observação parcial, limites, mudança de regra e codificação. A suíte completa passou com 27 testes.
 - [scripts/inspect_world.py](../../scripts/inspect_world.py): 200 tarefas por grupo, todas resolvidas. Plano mínimo médio de 3,9 passos no treino, 6,3 em `new_combination`, 9,3 em `chain3` e 5,2 em `new_mechanism`; o episódio mais longo tem 73 IDs. A execução levou menos de 1 segundo.
 - Limitações: eventos são primitivas fornecidas, com tipo de evento explícito; o mundo é pequeno e determinístico; o planejador usa as regras verdadeiras e serve só de verdade de base, nunca de aprendiz.
+
+### 20/10/2026 — Passo 2: protocolo e regra de decisão
+
+- Separadas as origens de tarefas (`train`, `validation`, `adaptation`, `external`) em [world.py](../../next_ai/abstraction/world.py); a origem externa é exclusiva da avaliação. Acrescentado o passo perdido para ações malformadas.
+- Implementado [protocol.py](../../next_ai/abstraction/protocol.py): interface comum dos aprendizes, fases de treino, poucos exemplos e mudança de regra, medições obrigatórias, interrupção por orçamento, gravação em `experiments/runs/` e regra de decisão de H1. Detalhes no [protocolo registrado](../plans/formacao-de-abstracoes.md#8-protocolo-registrado-do-primeiro-experimento).
+- Problema encontrado pelo teste do aprendiz aleatório: com 40 passos, o acaso resolve 27% das tarefas de treino e "dominaria" famílias de uma ação. Corrigido antes de qualquer resultado: na avaliação, só vale resolver com no máximo 2× os passos do plano mínimo (acaso: ~3% no treino, 0% nos reservados).
+- Verificação: 12 testes novos (39 na suíte), incluindo confirmação, refutação, melhoria marginal, custo alto, perda de retenção e comparações inválidas. Protocolo completo com aprendizes de teste: 3,3 s e 8,2 s, 26 MB de RAM.

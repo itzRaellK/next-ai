@@ -1,0 +1,316 @@
+"""Protocolo de avaliação do plano 04 (passo 2), fixado antes de qualquer treino.
+
+Todo aprendiz, seja a referência com unidades fixas ou o motor de formação de
+unidades, passa pelas mesmas fases, com as mesmas tarefas e o mesmo orçamento:
+
+1. Treino principal: experiências da origem "train", só com famílias de treino.
+2. Poucos exemplos: para cada família reservada, a partir do mesmo ponto salvo,
+   mede-se quantas demonstrações são necessárias para dominá-la.
+3. Mudança de regra: quantas demonstrações para readaptar as famílias afetadas
+   e quanto se perde nas famílias não afetadas (retenção).
+
+Na avaliação, uma tarefa só conta como resolvida com no máximo `eval_step_factor`
+vezes os passos do plano mínimo; durante o aprendizado, o limite é MAX_STEPS.
+
+A avaliação usa sempre a origem "external", que nenhum aprendiz ou currículo
+recebe para aprender. A regra de decisão de H1 está em `decide` e não deve ser
+alterada depois que existirem resultados.
+"""
+
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import random
+import subprocess
+import sys
+import time
+from typing import Callable, Protocol
+
+from next_ai.abstraction.world import FAMILIES, MAX_STEPS, RULE_CHANGES, Rules, Vocabulary, World, rollout, sample_tasks, solve
+
+
+ROOT = Path(__file__).resolve().parents[2]
+RESERVED_GROUPS = ("new_combination", "chain3", "new_mechanism", "new_pattern")
+
+
+class Learner(Protocol):
+    """O que todo aprendiz precisa oferecer. Ele só vê e produz IDs inteiros."""
+
+    def act(self, observed: list[int]) -> list[int]:
+        """Recebe o episódio até agora e devolve uma ação: [ação, alvo] ou [ação, alvo, chave]."""
+
+    def learn(self, attempt: list[int], demonstration: list[int]) -> None:
+        """Aprende com a própria tentativa e com a demonstração de um professor."""
+
+    def snapshot(self) -> object:
+        """Estado completo, para medir cada família reservada a partir do mesmo ponto."""
+
+    def restore(self, state: object) -> None: ...
+
+
+@dataclass(frozen=True)
+class ProtocolConfig:
+    train_experiences: int = 4000
+    checkpoint_every: int = 500
+    eval_tasks_per_family: int = 20
+    eval_step_factor: int = 2  # na avaliação, até 2x os passos do plano mínimo
+    mastery: float = 0.9
+    shots: tuple = (0, 1, 2, 4, 8, 16, 32, 64)
+    rule_change: str = "door-push"
+    time_limit_s: float = 3600.0
+    vram_limit_bytes: int = int(4.5 * 1024 ** 3)
+    vocab_seed: int = 0
+    external_seed: int = 0  # o mesmo conjunto externo para todas as execuções
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+def decode_action(vocab: Vocabulary, ids: list[int]) -> tuple | None:
+    """IDs -> ação legível; None quando o aprendiz produz algo malformado."""
+    if not isinstance(ids, (list, tuple)) or len(ids) not in (2, 3):
+        return None
+    try:
+        symbols = vocab.decode(list(ids))
+    except (KeyError, TypeError):
+        return None
+    if not symbols[0].startswith("act:") or not all(symbol.startswith("obj:") for symbol in symbols[1:]):
+        return None
+    return (symbols[0][4:], *(int(symbol[4:]) for symbol in symbols[1:]))
+
+
+def run_episode(learner: Learner, task, vocab: Vocabulary, rules: Rules, max_steps: int = MAX_STEPS) -> tuple[list[int], bool]:
+    world = World(task, rules, max_steps)
+    observed = vocab.encode(world.reset())
+    while not world.done:
+        action = decode_action(vocab, learner.act(list(observed)))
+        observed += vocab.encode(world.step(action) if action else world.fail_step())
+    return observed, world.success
+
+
+def demonstration(task, vocab: Vocabulary, rules: Rules) -> list[int]:
+    events, _ = rollout(task, solve(task, rules), rules)
+    return vocab.encode(events)
+
+
+def peak_ram_bytes() -> int:
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
+                (name, ctypes.c_size_t) for name in (
+                    "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                    "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+
+        counters = Counters()
+        counters.cb = ctypes.sizeof(Counters)
+        kernel32 = ctypes.windll.kernel32
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        kernel32.K32GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb)
+        return int(counters.PeakWorkingSetSize)
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+
+
+def peak_vram_bytes() -> dict:
+    """Picos do alocador do PyTorch; não inclui o contexto CUDA (~centenas de MB)."""
+    torch = sys.modules.get("torch")
+    if torch is None or not torch.cuda.is_available() or not torch.cuda.is_initialized():
+        return {"allocated": 0, "reserved": 0}
+    return {"allocated": int(torch.cuda.max_memory_allocated()), "reserved": int(torch.cuda.max_memory_reserved())}
+
+
+def code_version() -> dict:
+    def git(*args):
+        result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+        return result.stdout.strip() if result.returncode == 0 else None
+    status = git("status", "--porcelain")
+    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(status) if status is not None else None}
+
+
+class _Run:
+    """Conta experiências e passos e interrompe quando o orçamento estoura."""
+
+    def __init__(self, learner: Learner, config: ProtocolConfig):
+        self.learner, self.config = learner, config
+        self.vocab = Vocabulary(config.vocab_seed)
+        self.started = time.perf_counter()
+        self.experiences = 0
+        self.env_steps = 0
+
+    def check_budget(self):
+        if time.perf_counter() - self.started > self.config.time_limit_s:
+            raise BudgetExceeded("tempo")
+        if peak_vram_bytes()["reserved"] > self.config.vram_limit_bytes:
+            raise BudgetExceeded("vram")
+
+    def experience(self, task, rules: Rules):
+        attempt, _ = run_episode(self.learner, task, self.vocab, rules)
+        self.learner.learn(attempt, demonstration(task, self.vocab, rules))
+        self.experiences += 1
+        self.env_steps += len(attempt)
+        self.check_budget()
+
+    def success(self, tasks, rules: Rules) -> float:
+        """Dominar é resolver com poucos passos: o acaso não passa nesse limite."""
+        factor = self.config.eval_step_factor
+        wins = sum(run_episode(self.learner, task, self.vocab, rules, factor * len(solve(task, rules)))[1] for task in tasks)
+        self.check_budget()
+        return wins / len(tasks)
+
+
+def external_tasks(config: ProtocolConfig, group: str, family: str) -> list:
+    return sample_tasks(group, config.eval_tasks_per_family, config.external_seed, "external", [family])
+
+
+def _shots_to_mastery(run: _Run, group: str, families: list[str], rules: Rules, seed: int) -> dict:
+    """Dá demonstrações até cada marco de `shots` e mede o acerto externo."""
+    config = run.config
+    evaluation = [task for family in families for task in external_tasks(config, group, family)]
+    adaptation = sample_tasks(group, max(config.shots), seed, "adaptation", families)
+    curve, given = {}, 0
+    for shots in config.shots:
+        while given < shots:
+            run.experience(adaptation[given], rules)
+            given += 1
+        curve[shots] = run.success(evaluation, rules)
+        if curve[shots] >= config.mastery:
+            return {"success": curve, "e90": shots}
+    return {"success": curve, "e90": None}
+
+
+def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, config: ProtocolConfig = ProtocolConfig(),
+                 learner_config: dict | None = None) -> dict:
+    """Executa todas as fases para uma semente e devolve o registro da execução."""
+    random.seed(seed)
+    learner = make_learner(seed)
+    run = _Run(learner, config)
+    rules = Rules.default()
+    record = {
+        "learner": name, "learner_config": learner_config or {}, "seed": seed, "protocol": asdict(config),
+        "code": code_version(), "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "status": "ok", "curve": {}, "few_shot": {}, "rule_change": {},
+    }
+    validation = sample_tasks("train", 2 * len(FAMILIES["train"]), seed, "validation")
+    try:
+        training = sample_tasks("train", config.train_experiences, seed, "train")
+        for index, task in enumerate(training, 1):
+            run.experience(task, rules)
+            if index % config.checkpoint_every == 0 or index == len(training):
+                record["curve"][index] = run.success(validation, rules)
+        record["train_success"] = run.success(
+            [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
+        trained = learner.snapshot()
+
+        for group in RESERVED_GROUPS:
+            for family in FAMILIES[group]:
+                learner.restore(trained)
+                record["few_shot"][family] = {"group": group, **_shots_to_mastery(run, group, [family], rules, seed)}
+
+        learner.restore(trained)
+        changed = Rules.default().changed(config.rule_change)
+        kinds = set(RULE_CHANGES[config.rule_change])
+        affected = [family for family in FAMILIES["train"] if kinds & set(family.split(":")[1].split(">"))]
+        unaffected = [family for family in FAMILIES["train"] if family not in affected]
+        record["rule_change"] = {"affected": affected, **_shots_to_mastery(run, "train", affected, changed, seed)}
+        record["retention"] = run.success(
+            [task for family in unaffected for task in external_tasks(config, "train", family)], changed)
+    except BudgetExceeded as exceeded:
+        record["status"] = f"orcamento excedido: {exceeded}"
+    record.update({
+        "duration_s": round(time.perf_counter() - run.started, 3), "experiences": run.experiences,
+        "env_steps": run.env_steps, "peak_ram_bytes": peak_ram_bytes(), "peak_vram_bytes": peak_vram_bytes(),
+    })
+    return record
+
+
+def save_record(record: dict, directory: Path = ROOT / "experiments" / "runs") -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    stamp = record["started_at"].replace(":", "").replace("-", "")
+    path = directory / f"{stamp}-{record['learner']}-seed{record['seed']}.json"
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
+# ---------------------------------------------------------------------------
+# Regra de decisão de H1, registrada antes de qualquer resultado.
+
+@dataclass(frozen=True)
+class DecisionRule:
+    min_seeds: int = 5
+    efficiency_ratio: float = 0.5     # o dinâmico precisa de no máximo metade das demonstrações
+    min_groups: int = 3               # em pelo menos 3 dos 4 grupos reservados
+    max_cost_ratio: float = 2.0       # tempo total de no máximo o dobro da referência
+    retention_tolerance: float = 0.05
+    baseline_mastery: float = 0.9     # sem referência competente não há comparação
+    bootstrap: int = 2000
+    confidence: float = 0.95
+
+
+def _group_score(record: dict, group: str) -> float:
+    """Média geométrica de (demonstrações até dominar + 1); não dominar conta como 2 x máximo."""
+    censored = 2 * max(record["protocol"]["shots"])
+    values = [entry["e90"] if entry["e90"] is not None else censored
+              for entry in record["few_shot"].values() if entry["group"] == group]
+    return math.exp(sum(math.log(value + 1) for value in values) / len(values))
+
+
+def _geomean(values: list[float]) -> float:
+    return math.exp(sum(math.log(value) for value in values) / len(values))
+
+
+def decide(baseline: list[dict], dynamic: list[dict], rule: DecisionRule = DecisionRule(), seed: int = 0) -> dict:
+    """Confirma, refuta ou declara H1 inconclusiva. A referência deve ser a mais forte disponível."""
+    reasons = []
+    for label, records in (("referência", baseline), ("dinâmico", dynamic)):
+        if len({record["seed"] for record in records}) < rule.min_seeds:
+            reasons.append(f"{label}: menos de {rule.min_seeds} sementes")
+        if any(record["status"] != "ok" for record in records):
+            reasons.append(f"{label}: execução incompleta ou fora do orçamento")
+    if reasons:
+        return {"verdict": "invalido", "reasons": reasons}
+    baseline_train = sum(record["train_success"] for record in baseline) / len(baseline)
+    if baseline_train < rule.baseline_mastery:
+        return {"verdict": "invalido", "reasons": [f"referência não domina o treino ({baseline_train:.2f})"]}
+
+    rng = random.Random(seed)
+    groups = {}
+    for group in RESERVED_GROUPS:
+        base = [_group_score(record, group) for record in baseline]
+        dyn = [_group_score(record, group) for record in dynamic]
+        ratio = _geomean(dyn) / _geomean(base)
+        samples = sorted(
+            _geomean(rng.choices(dyn, k=len(dyn))) / _geomean(rng.choices(base, k=len(base)))
+            for _ in range(rule.bootstrap))
+        tail = (1 - rule.confidence) / 2
+        low, high = samples[int(tail * rule.bootstrap)], samples[int((1 - tail) * rule.bootstrap) - 1]
+        if ratio <= rule.efficiency_ratio and high < 1:
+            outcome = "vantagem"
+        elif low > rule.efficiency_ratio:
+            outcome = "sem vantagem"
+        else:
+            outcome = "inconclusivo"
+        groups[group] = {"ratio": ratio, "interval": (low, high), "outcome": outcome}
+
+    advantages = sum(entry["outcome"] == "vantagem" for entry in groups.values())
+    without = sum(entry["outcome"] == "sem vantagem" for entry in groups.values())
+    cost = (sum(r["duration_s"] for r in dynamic) / len(dynamic)) / (sum(r["duration_s"] for r in baseline) / len(baseline))
+    retention_gap = sum(r["retention"] for r in dynamic) / len(dynamic) - sum(r["retention"] for r in baseline) / len(baseline)
+    summary = {"groups": groups, "cost_ratio": cost, "retention_gap": retention_gap}
+
+    if without > len(RESERVED_GROUPS) - rule.min_groups:
+        return {"verdict": "refutada", "reasons": ["sem vantagem suficiente em grupos demais"], **summary}
+    if advantages < rule.min_groups:
+        return {"verdict": "inconclusiva", "reasons": ["vantagem não demonstrada em grupos suficientes"], **summary}
+    if cost > rule.max_cost_ratio:
+        return {"verdict": "inconclusiva", "reasons": [
+            f"custo {cost:.1f}x a referência; repetir contra uma referência com processamento equiparado"], **summary}
+    if retention_gap < -rule.retention_tolerance:
+        return {"verdict": "refutada", "reasons": ["a vantagem vem com perda de retenção"], **summary}
+    return {"verdict": "confirmada", "reasons": [], **summary}
