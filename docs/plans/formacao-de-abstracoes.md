@@ -1,0 +1,181 @@
+# Arquitetura própria — formação de abstrações
+
+Registro de 20/10/2026. Estado: **proposta de pesquisa**. A direção foi confirmada pelo usuário para desenvolvimento (decisão 015); a arquitetura, as hipóteses e os experimentos abaixo ainda não foram implementados nem medidos.
+
+Este documento consolida a discussão sobre uma nova forma de IA, conduzida sem as restrições do assistente do escritório. Contribuições de outros agentes trazidas pelo usuário foram incorporadas. O plano de execução fica no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
+
+## Pergunta central
+
+Como as unidades fundamentais de uma inteligência podem **surgir** da experiência, em vez de serem fixadas antes do treino? E uma máquina que cria e reutiliza suas próprias abstrações se torna um aprendiz progressivamente mais eficiente?
+
+A meta não é reproduzir um cérebro acelerado nem construir um LLM maior. É investigar outra maneira de uma inteligência se formar, aproveitando vantagens que só máquinas têm.
+
+## 1. Ponto de partida: como um LLM funciona por dentro
+
+O fluxo aparente "conhecimento → acesso → raciocínio → resposta" não existe separado num LLM. O fluxo real é: texto → tokens → vetores → N camadas estruturalmente iguais (atenção entre tokens + transformação de cada token) → probabilidade do próximo token → repetição.
+
+| Etapa aparente | O que ocorre num LLM |
+|---|---|
+| Conhecimento | Diluído nos mesmos pesos que fazem gramática e estilo |
+| Acesso | Não há busca; todos os pesos participam de cada token |
+| Raciocínio | Profundidade fixa por token; pensar mais exige escrever mais |
+| Resposta | Token a token, sem revisão |
+
+Correções registradas durante a discussão: LLMs têm sinais internos de incerteza, porém mal calibrados e pouco usados; e não está estabelecido que separar linguagem e raciocínio seja necessário.
+
+### Premissas dos LLMs atuais que podem ser questionadas
+
+| Pergunta de projeto | Resposta atual | Alternativas |
+|---|---|---|
+| Unidade do pensamento | Tokens fixos, definidos antes do treino | Unidades criadas durante o aprendizado, em vários níveis |
+| Onde mora o conhecimento | Diluído nos pesos | Unidades inspecionáveis, com origem e evidências |
+| Acesso | Tudo, sempre | Só o necessário |
+| Raciocínio | Profundidade fixa | Busca e composição com esforço variável |
+| Aprendizado | Gradiente em massa, depois congela | Contínuo, cumulativo e verificado |
+| Objetivo | Prever o próximo token | Prever consequências em cada nível; transferir |
+| Avaliação | Testes fixos | Eficiência para aprender tarefas inéditas, vindas de fora |
+
+## 2. Princípios consolidados
+
+### 2.1 Definições independentes de cérebro
+
+| Capacidade | Definição de trabalho |
+|---|---|
+| Entender | Ter uma descrição curta que gera muitas observações e responde "e se...?" |
+| Pensar | Buscar e combinar descrições até resolver o problema |
+| Aprender | Trocar descrições longas por curtas e reutilizáveis |
+| Reproduzir | Executar a descrição ou transmiti-la a outro sistema |
+
+Hipótese base: **entender é comprimir**. Ampliação: aprendizado robusto é comprimir **preservando evidências e procedimentos suficientes para revisar** as descrições quando surgirem observações novas.
+
+### 2.2 Vantagens de máquina, não de cérebro
+
+Cópia perfeita, fusão entre instâncias, salvar e restaurar o próprio estado, autoinspeção, cálculo exato, experimentos paralelos e simulados, e reescrita dos próprios mecanismos. A arquitetura deve extrair princípios do aprendizado, não copiar a forma biológica ("aviões não batem asas").
+
+### 2.3 Como a vida aprende
+
+- **Receita, não conhecimento.** O genoma (~750 MB) não descreve as ~100 trilhões de conexões do cérebro; codifica regras de construção e de aprendizado (gargalo genômico, Zador, 2019).
+- **Três escalas de tempo:** evolução da receita, desenvolvimento do sistema, ajuste pela experiência.
+- **Começar pequeno, crescer onde trava, podar o que não serve e estabilizar a base.**
+- **Regras locais coordenadas por poucos sinais globais** (surpresa, valor, novidade), permitindo módulos encaixáveis sem treinar tudo de novo.
+- **Currículo logo acima do nível atual, brincadeira como experimento e repetição que vira automatismo.**
+
+### 2.4 Memória que preserva capacidades
+
+- Guardar o que não pode ser reconstruído e o suficiente para descobrir que se estava errado.
+- Surpresa, valor explicativo e **valor de revisão** são propriedades distintas. Uma confirmação num limite raro pode valer mais que um evento aleatório imprevisível.
+- Comprimir demais produz dogmatismo: as provas contra as regras atuais desaparecem.
+- Distinguir compressão operacional (consultar menos) de compressão estrutural (armazenar menos) e considerar o custo de reconstruir o que foi descartado.
+- Esquecer é uma modificação do sistema e deve passar pela mesma verificação que aprender.
+
+### 2.5 Avaliação: mais inteligente ou só melhor nos próprios testes?
+
+- A medida principal é a **eficiência de aquisição de competências**: quantas experiências e quanto processamento são necessários para dominar tarefas inéditas (na linha de Chollet, 2019).
+- Separar velocidade de execução, eficiência de aprendizagem e transferência.
+- A inteligência que aprende, o mecanismo que propõe mudanças e o avaliador que as aceita devem ser separados. As tarefas de avaliação vêm de um processo externo que o sistema não inspeciona.
+- Medir o custo computacional total, não só o tempo de relógio.
+
+## 3. Ideia central: formar unidades de pensamento
+
+Tokenizar e abstrair podem ser o mesmo tipo de processo. O BPE dos LLMs agrupa pedaços frequentes uma única vez, antes do treino, e congela. Na vida, o mesmo movimento se repete continuamente: sons viram palavras, palavras viram expressões, ações viram procedimentos ("arrancar o carro").
+
+Dois processos devem ser separados:
+
+- **Agrupamento:** transformar padrões recorrentes em unidades compactas.
+- **Abstração:** descobrir propriedades e relações que continuam válidas quando os detalhes superficiais mudam. "Abrir" vale para porta, gaveta e arquivo, com estruturas diferentes.
+
+Agrupar ajuda a abstrair, mas não basta. Repetição não significa compreensão, e um conceito fundamental pode aparecer poucas vezes. Uma unidade nova não é aceita só pela compressão; também deve melhorar previsão, execução de tarefas e transferência.
+
+### 3.1 A unidade de três faces
+
+| Face | Função |
+|---|---|
+| **Neural** | Vetor que reconhece situações semelhantes e orienta a busca (intuição) |
+| **Estrutural** | Composição a partir de outras unidades, relações e condições; permite composição exata e inspeção |
+| **Experimental** | Evidências: onde foi confirmada, refutada ou ainda não testada, e em que condições |
+
+Operações sobre cada unidade: prever, executar, verificar e revisar. Diante de uma contradição, investigam-se as condições de aplicação em vez de descartar o conceito inteiro. As revisões candidatas (hipótese errada, experimento mal construído, ambiente mudou, exceção) são comparadas pela capacidade de explicar todas as evidências com a descrição mais curta.
+
+### 3.2 O motor de formação de abstrações
+
+```
+observa experiências
+   ↓
+propõe unidade nova (agrupamento ou generalização de casos parecidos)
+   ↓
+testa: compressão · previsão · composição · transferência
+   ↓
+útil → integra à biblioteca     insuficiente → revisa ou rejeita
+```
+
+A inovação proposta não está na tokenização isolada, nos vetores ou nas regras simbólicas. Está no mecanismo que decide **quando uma experiência merece virar unidade, o que ela significa e quando pode ser reutilizada**.
+
+### 3.3 Arquitetura conceitual completa (longo prazo)
+
+```
+RECEITA: regras de aprendizado · módulos iniciais · critérios de crescimento
+   ↓
+APRENDIZ: intuição neural + biblioteca de unidades + memória com evidências
+   ↓  currículo (desafios úteis) · laboratórios (experimentos paralelos)
+   ↓  consolidação (extrai unidades) · validação (testa mudanças e retenção)
+DESENVOLVIMENTO CUMULATIVO: unidades transferíveis · crescimento estrutural
+   ↓
+AVALIAÇÃO EXTERNA: tarefas inéditas · adaptação · retenção · custo
+```
+
+Níveis de desenvolvimento: (1) conhecimento, (2) como aprender, (3) como modificar a própria estrutura. A investigação começa pela passagem do nível 1 para o 2. Crescer uma rede não significa necessariamente melhorar; pode só aumentar o custo.
+
+### 3.4 Substrato
+
+Não é necessária uma matemática nova. Vetores (pontos num espaço onde distância indica semelhança) e matrizes (transformações) continuam como substrato, executados em PyTorch e GPU. A novidade está na organização, nos sinais de aprendizado e no ambiente.
+
+## 4. Hipóteses
+
+| ID | Hipótese | Como refutar |
+|---|---|---|
+| H1 | Um aprendiz que cria e reutiliza unidades precisa de menos experiências para dominar famílias inéditas de tarefas do que um com unidades fixas, sob custo comparável | Eficiência igual ou pior em tarefas reservadas, ou ganho só com custo muito maior |
+| H2 | A eficiência de aprendizagem melhora à medida que a biblioteca cresce (aprender a aprender, nível 1 → 2) | Experiências necessárias por família nova não diminuem ao longo do currículo |
+| H3 | Unidades aceitas por previsão e transferência generalizam melhor que unidades aceitas só por compressão | Nenhuma diferença na transferência entre os critérios |
+| H4 | A face experimental acelera a readaptação quando as regras do ambiente mudam | Readaptação igual com e sem evidências registradas |
+| H5 | Unidades estruturais preservam competências antigas melhor que pesos ajustados continuamente | Retenção igual ou pior após novos aprendizados |
+
+## 5. Questões em aberto
+
+- **Quem define as unidades primitivas?** Começar com letras, pixels ou objetos já impõe uma segmentação da realidade. A longo prazo, investigar como a máquina descobre quais distinções vale a pena fazer (objeto, evento, relação, causa) a partir de um fluxo contínuo. O primeiro experimento usará primitivas fornecidas e registrará isso como limitação.
+- **Ponte entre face neural e estrutural:** como a intuição aprende a propor composições, e como unidades estruturais ganham vetores úteis.
+- **Explicações equivalentes:** descobrir uma estrutura que explica os dados não prova que é a verdadeira. Os experimentos precisam permitir **intervenções**.
+- **Explosão da busca** ao combinar muitas unidades.
+- **Aprendizado local** ainda perde para o gradiente; usar regras locais para coordenar módulos inteiros é pouco explorado.
+- **Avaliador falível:** nenhum conjunto finito de testes garante preservar competências futuras.
+- **Curiosidade viciada** em ruído imprevisível.
+- **Segurança:** um sistema que escolhe o que estudar e se modifica precisa de limites e validação independente desde o início.
+
+## 6. Precedentes
+
+Cada peça tem precedentes parciais; a integração como processo aberto e contínuo não foi demonstrada.
+
+| Trabalho | Relação | Verificação pelo agente |
+|---|---|---|
+| DreamCoder (Ellis e colegas, 2021) | Biblioteca de abstrações que cresce, com rede neural guiando a busca e ciclos de resolver e reorganizar | Conhecido |
+| Byte Latent Transformer (Meta, 2024–2025) | Agrupamento dinâmico de bytes em um nível | Conhecido |
+| DreamerV3 (Hafner e colegas, *Nature*, 2025) | Imaginação por modelo do mundo | Conhecido |
+| Population Based Training (DeepMind, 2017) | Populações que exploram configurações | Conhecido |
+| Voyager (2023) | Agente que transforma experiências em habilidades executáveis sem atualizar o LLM | Conhecido |
+| Chollet, "On the Measure of Intelligence" (2019) | Inteligência como eficiência de aquisição de competências | Conhecido |
+| Zador, "A critique of pure learning" (2019) | Gargalo genômico | Conhecido |
+| Fedorenko e colegas (*Nature*, 2024) | Linguagem e pensamento dissociáveis em humanos | Conhecido |
+| Nested Learning / Hope (Google Research, 2025) | Frequências de atualização diferentes e memória | Citado na discussão; não conferido |
+| Neuro-Symbolic Concepts (Mao, Tenenbaum e Wu, 2025) | Conceitos com face simbólica e neural, componíveis | Citado na discussão; não conferido |
+| ATLAS (AAAI, 2026) | Geração conjunta de tarefas e ambientes desafiadores e solucionáveis | Citado na discussão; não conferido |
+| Human-Inspired Memory Architecture (Microsoft Research, 2026) | Consolidação semelhante ao sono e esquecimento por interferência | Citado na discussão; não conferido |
+
+Antes de implementar cada componente, ler os precedentes correspondentes e registrar o que será reaproveitado ou diferenciado.
+
+## 7. Primeiro experimento proposto
+
+Detalhado no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
+
+- **Ambiente:** mundo pequeno e programável, com objetos, propriedades, relações, ações e consequências, regras escondidas em níveis e possibilidade de intervenção. A verdade de base é conhecida, mas não é usada como prova única de compreensão.
+- **Comparação:** aprendiz com unidades fixas (Transformer pequeno de referência), aprendiz com motor de formação de unidades e ablações (sem face experimental; aceitação só por compressão).
+- **Medidas:** experiências e processamento até dominar famílias reservadas, transferência para combinações inéditas, retenção, readaptação após mudança de regras, custo computacional total e tamanho da biblioteca.
+- **Hardware conhecido:** RTX 3050 de 6 GB, Ryzen 5 5500 e 16 GB de RAM ([ambiente local](ambiente-local.md)). Orçamento por execução a definir.

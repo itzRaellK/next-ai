@@ -128,6 +128,14 @@ O usuário também confirmou uma direção concreta de pesquisa: com apoio de ag
 
 A solicitação desta atualização é somente documental. Não autoriza nesta resposta implementar a rede, modificar a interface ou os dados, instalar dependências, executar testes ou iniciar treinamento. Nenhuma dessas ações foi realizada. A falta de observação manual da demonstração não constitui mais bloqueio; a revisão técnica do conteúdo dos dados e a definição do orçamento continuam necessárias antes de treinar.
 
+## 015 — Linha de pesquisa: formação de abstrações
+
+Data: 20/10/2026. Estado: direção confirmada pelo usuário para desenvolvimento; arquitetura e hipóteses permanecem propostas.
+
+Após discussão sem as restrições do assistente do escritório, o usuário pediu documentar a proposta e uma estrutura inicial para começar a desenvolver. A linha central é investigar como unidades de pensamento podem surgir da experiência: um motor que propõe, testa, integra e revisa unidades com faces neural, estrutural e experimental, avaliado pela eficiência de aprender tarefas inéditas. A fundamentação está em [formacao-de-abstracoes.md](plans/formacao-de-abstracoes.md), e a execução, no [plano 04](attack-plans/04-formacao-de-abstracoes.md).
+
+Consequência: o próximo desenvolvimento previsto é o ambiente sintético do plano 04. A relação com o [plano 02](attack-plans/02-first-language-model.md) (assistente do escritório) aguarda definição do usuário. Nenhum código, treino ou medição foi realizado nesta atualização, e nenhum ganho foi demonstrado.
+
 ## Propostas aguardando definição
 
 - Começar com dados fictícios em um experimento de escopo reduzido.

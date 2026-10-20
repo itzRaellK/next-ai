@@ -78,6 +78,46 @@ Cada proposta deverá indicar o problema observado, sua hipótese de causa, a mo
 
 Essas hipóteses ainda não foram testadas. Poucos dados internos não garantem aprendizado suficiente da língua portuguesa para uma conversa ampla.
 
+## Inspirações biológicas para uma arquitetura própria
+
+Registro de 20/10/2026. Estado: **propostas de pesquisa**, surgidas em discussão com o usuário. Nenhuma foi implementada ou medida.
+
+Atualização: a discussão evoluiu para a linha de formação de abstrações, consolidada em [formacao-de-abstracoes.md](plans/formacao-de-abstracoes.md) e confirmada como direção na decisão 015. Esta seção preserva a etapa inicial da discussão.
+
+A pergunta de partida: se um "cérebro virtual" aprendesse linguagem natural, ele conseguiria pensar e responder? Cérebros de humanos, insetos e outros animais entendem a realidade de formas diferentes; isso poderia orientar um novo padrão de LLM?
+
+### Premissas da discussão
+
+- **"Pensar" tem três sentidos.** Capacidade (resolver problemas novos, combinar fatos, reconhecer que não sabe) pode ser medida. Compreensão ancorada na realidade é um debate em aberto. Experiência subjetiva não tem medida conhecida e não será prometida nem negada pelo projeto.
+- **Linguagem não é a fonte do pensamento.** Em humanos, a rede cerebral da linguagem é distinta da usada para raciocinar; pessoas com afasia grave continuam fazendo contas, lógica e xadrez (Fedorenko e colegas, *Nature*, 2024). Os LLMs fizeram o caminho inverso dos animais: começaram pela linguagem e obtiveram algum modelo do mundo como efeito colateral.
+- **Cada cérebro resolve o mesmo problema com restrições diferentes.** O *Umwelt* (von Uexküll) é o mundo próprio de cada organismo, definido por seus sentidos e necessidades. Um mundo estreito pode ser tratado com alta competência e baixo custo.
+
+### Princípios observados e premissas de LLM que questionam
+
+| Origem | Princípio | Premissa atual questionada |
+|---|---|---|
+| Mosca e abelha (10⁵ a 10⁶ neurônios) | Ativação esparsa: no olfato da mosca, só ~5% de ~2.000 neurônios respondem a cada odor (Dasgupta e colegas, *Science*, 2017) | Todos os pesos trabalham para cada token |
+| Polvo (~2/3 dos neurônios nos braços) | Processamento distribuído em módulos semi-independentes | Um bloco homogêneo faz tudo |
+| Hipocampo e córtex humanos | Dois sistemas de memória: fatos gravados rápido, habilidades consolidadas devagar (sistemas complementares, McClelland e colegas, 1995) | Conhecimento espalhado nos pesos e gravado só no treino |
+| Cérebros em geral | Aprendizado contínuo durante o uso | Treinar e depois congelar |
+| Macacos e ratos | Metacognição: desistem de tarefas quando estão inseguros | Não há "não sei" embutido |
+
+O caso de Henry Molaison (H.M.) ilustra a separação entre fato e habilidade: após a remoção de boa parte do hipocampo, deixou de gravar fatos novos, mas continuou aprendendo habilidades motoras. No escritório, falar português é habilidade estável; "a Carla trabalha em Ipatinga" é fato que muda.
+
+### Hipóteses propostas para o NEXT AI
+
+1. **Fatos separados da habilidade de linguagem.** Manter a linguagem nos pesos e os fatos do escritório em uma memória editável consultada pelo modelo. Comparar com a referência: atualização de um fato sem retreinar, preservação dos demais fatos e resposta "não sei" quando não houver registro. É a proposta mais alinhada ao caso de uso e à hipótese de esquecimento ao corrigir fatos.
+2. **Custo proporcional à dificuldade.** Um caminho barato para recuperar um fato e um caminho mais caro só para combinar ou calcular. Medir custo por pergunta e acerto por tipo de capacidade. As misturas de especialistas existentes usam blocos idênticos; módulos heterogêneos (memorizar, calcular, falar) são uma linha menos explorada.
+3. **Escolha do *Umwelt*.** O modelo perceberia diretamente os registros estruturados (pessoas, setores, tarefas, unidades), usando a linguagem para interpretar a pergunta e formular a resposta, em vez de aprender os fatos apenas por frases sobre eles.
+4. **Sinal de confiança treinado.** Um mecanismo explícito para abster-se quando a informação não estiver disponível, avaliado com perguntas sobre fatos ausentes.
+
+### Cuidados metodológicos
+
+- Extrair princípios, não copiar a forma: "aviões não batem asas". A maior parte do avanço moderno veio de engenharia, não de reprodução fiel da biologia.
+- Conhecer as conexões não basta: o mapa completo dos 302 neurônios do *C. elegans* existe desde 1986, e reproduzir fielmente seu comportamento ainda é um desafio aberto.
+- Eficiência biológica não implica eficiência na GPU. A RTX 3050 é otimizada para matrizes densas; uma ideia esparsa pode fazer menos operações e ainda rodar mais devagar. Medir no hardware real.
+- Toda proposta será comparada a uma referência padrão reproduzível em condições equivalentes. Sem essa comparação, não se atribui ganho à ideia.
+
 ## Requisitos para um assistente utilizado pelo escritório
 
 O assistente deverá lidar com atualização dos dados e indicar quando não possui informação suficiente. A qualidade será medida pela correção das respostas, além da fluência do texto.
