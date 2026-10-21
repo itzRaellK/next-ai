@@ -206,12 +206,48 @@ Configuração C com e sem correções do professor, sementes 0, 1 e 2 ([registr
 
 **Pendências do plano 04 para a retomada** (revisão do segundo agente):
 
-- [ ] Trava de 60 minutos nos diagnósticos, com margem para salvar resultados.
-- [ ] Medir a execução completa do protocolo com DAgger e verificar se cabe no orçamento.
-- [ ] Contabilizar as consultas ao professor (correções), não só as experiências, nos registros e numa futura comparação.
+- [x] Trava de 60 minutos nos diagnósticos, com margem para salvar resultados. `--time-limit` (padrão 3.600 s) e `--margin` (padrão 120 s) em [diagnose_baseline.py](../../scripts/diagnose_baseline.py); ao estourar, grava o que já mediu com `status` = `orcamento excedido: tempo`. Verificado com limite de 40 s em 20/10/2026.
+- [x] Medir a execução completa do protocolo com DAgger e verificar se cabe no orçamento: 36,8 min de 60 no PC de casa (registro abaixo).
+- [x] Contabilizar as consultas ao professor (correções) nos registros: `teacher_queries` no protocolo e `corrections_received` nos diagnósticos, com teste. O uso numa futura comparação segue pendente com a regra de decisão.
 - [ ] Calibrar primeiro a quantidade e a seleção das experiências do DAgger; só depois o tamanho da rede.
 - [ ] Testes causais dos padrões: trocar IDs, posições e embeddings de padrões inéditos mantendo a igualdade.
 - [ ] Aumentar os pares contrafactuais e as tarefas de readaptação para reduzir o ruído.
+- [x] Desde a decisão 021 (PC de casa, RX 7600): fixar o número de threads da CPU usado para agir. `act_threads = 1` em [baseline.py](../../next_ai/abstraction/baseline.py), aplicado só durante a ação, com teste. Medido no [plano 06](06-ambiente-pc-de-casa.md): 264 ms por experiência com 1 thread, contra 395 ms com 6. Muda o custo; os resultados só podem diferir por arredondamentos de ponto flutuante.
+- [ ] Repetir no PC de casa os resultados que forem entrar numa comparação; os anteriores foram medidos no PC do trabalho.
 - Hipótese para depois, não conclusão: o motor de abstrações poderia escolher experimentos onde o próprio entendimento falhou.
 
 Ordem decidida pelo usuário: commit, interface do [plano 05](05-cubo-ao-vivo.md) e depois retomada deste plano.
+
+### 20/10/2026 — Retomada no PC de casa: protocolo completo com DAgger
+
+Primeira execução no PC de casa (decisão 021, RX 7600). Configuração C + DAgger (`--dagger --recent-fraction 0.5`), semente 0, conjunto externo de desenvolvimento ([registro](../../experiments/v2/runs/20261021T013548+0000-transformer-fixo-seed0.json)).
+
+- **Mudanças no código antes da execução:** `act_threads = 1`; trava de tempo nos diagnósticos; `teacher_queries` nos registros; máquina no campo `machine`; `run_baseline` aceita `--dagger` e `--recent-fraction`. 58 testes.
+- **Defeito encontrado e corrigido:** em `run_protocol`, o resultado de poucos exemplos era guardado pelo nome da família. Como `new_pattern` e `new_pairing` repetem nomes das famílias de treino, `new_pairing` sobrescrevia 9 das 15 famílias de `new_pattern`, e a regra de decisão de H1 veria só 6. A chave passou a ser `grupo/família`, com teste que conta todas as entradas. O teste antigo de "padrões novos" lia, sem perceber, o valor de `new_pairing`. A execução exploratória anterior (v1, PC do trabalho) não foi afetada, porque é anterior ao `new_pairing`. A primeira execução de hoje ([registro](../../experiments/v2/runs/20261021T005858+0000-transformer-fixo-seed0.json)) ficou preservada com uma nota e foi repetida.
+- **Reprodutibilidade:** as duas execuções deram resultados idênticos em todas as medidas não afetadas pelo defeito, uma sem e outra com o cubo aberto. O cubo acrescentou cerca de 3% ao tempo (35,7 → 36,8 min).
+
+| Fase | Tempo |
+|---|---|
+| Treino principal (4.000 experiências) | 12,6 min |
+| Acerto externo e contrafactual | ~1 min |
+| Poucos exemplos (37 famílias, até 64 demonstrações cada) | 22,2 min |
+| Mudança de regra | 2,0 min |
+| **Total** | **36,8 min** (orçamento: 60) |
+
+| Medida | Resultado |
+|---|---|
+| Validação durante o treino | 0,47 → 0,87 (3.500) → 0,77 (4.000), oscilando |
+| Acerto externo no treino | **0,77**, abaixo da condição mínima de 0,90 |
+| Contrafactual (282 pares) | ambas 0,47; só a original 0,16; só a gêmea 0,16; nenhuma 0,22 |
+| Retenção após mudança de regra | 0,77 |
+| Mudança de regra | sem domínio em 64 demonstrações (0 → 0,72) |
+| `new_combination` / `chain3` / `new_mechanism` | 0 de 3 / 0 de 6 / 0 de 4 famílias dominadas |
+| `new_pattern` (padrões nunca vistos) | 6 de 15: dominou as 6 famílias sem chave; nenhuma das 9 com chave (acerto sem demonstração de 0,10 a 0,62) |
+| `new_pairing` (diagnóstico) | 2 de 9 (acerto sem demonstração de 0,26 a 0,88) |
+| Experiências / consultas ao professor | 5.993 / 99.173 (~16,5 correções por experiência) |
+| Pico de VRAM reservada / RAM | 460 MB / 822 MB |
+
+Leitura (interpretação, não conclusão):
+- Com chave, padrões nunca vistos rendem bem menos que pares novos de padrões conhecidos (por exemplo, `chain:box>safe` 0,34 contra 0,80). A rede usa parcialmente a identidade aprendida dos padrões, e não só a igualdade.
+- As curvas de poucos exemplos quase não sobem nas famílias com chave: a referência não aprende rápido com poucas demonstrações. É o que H1 espera de um aprendiz com unidades fixas, mas ela ainda não cumpre a condição mínima de 0,90 para servir de comparação.
+- A validação oscila no fim do treino (0,87 → 0,77). Antes de mexer no tamanho da rede, o próximo passo é calibrar a quantidade e a seleção das experiências (pendência acima), usando os 23 minutos de folga do orçamento.

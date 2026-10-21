@@ -4,3 +4,4 @@ __pycache__/
 desktop/artifacts/
 desktop/.local/
 experiments/live/
+.venv-*/

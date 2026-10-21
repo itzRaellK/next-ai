@@ -106,6 +106,16 @@ class LearnerTests(unittest.TestCase):
         self.learner.learn(self.demo, self.demo, [(6, self.demo[6:8])])  # sem a opção, ignora
         self.assertEqual(self.learner.corrections, [])
 
+    def test_act_threads_apply_only_while_acting(self):
+        """Agir com 1 thread não pode mudar as threads usadas no resto do processo."""
+        previous = torch.get_num_threads()
+        torch.set_num_threads(2)
+        try:
+            self.learner.act(self.demo[:6])
+            self.assertEqual(torch.get_num_threads(), 2)
+        finally:
+            torch.set_num_threads(previous)
+
     def test_snapshot_restores_behavior(self):
         state = self.learner.snapshot()
         before = self.learner.act(self.demo[:6])

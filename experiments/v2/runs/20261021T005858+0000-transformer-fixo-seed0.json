@@ -1,0 +1,483 @@
+{
+  "learner": "transformer-fixo",
+  "learner_config": {
+    "model": {
+      "vocab_size": 48,
+      "context_length": 512,
+      "d_model": 128,
+      "n_layers": 4,
+      "n_heads": 4,
+      "ffn_hidden": 352,
+      "rope_base": 10000.0,
+      "norm_eps": 1e-05
+    },
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 32,
+    "steps_per_experience": 2,
+    "buffer_size": 20000,
+    "recent_fraction": 0.5,
+    "recent_window": 64,
+    "use_corrections": true,
+    "correction_fraction": 0.5,
+    "correction_buffer_size": 100000,
+    "grad_clip": 1.0,
+    "device": "auto",
+    "act_device": "cpu",
+    "act_threads": 1,
+    "parameters": {
+      "embeddings": 6144,
+      "atencao": 262144,
+      "swiglu": 540672,
+      "normalizacao": 1152,
+      "total": 810112
+    }
+  },
+  "seed": 0,
+  "protocol": {
+    "train_experiences": 4000,
+    "checkpoint_every": 500,
+    "eval_tasks_per_family": 50,
+    "eval_step_factor": 2,
+    "mastery": 0.9,
+    "shots": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "rule_change": "door-push",
+    "time_limit_s": 3600.0,
+    "vram_limit_bytes": 4831838208,
+    "vocab_seed": 0,
+    "external_seed": 0
+  },
+  "code": {
+    "commit": "62b30c39f8bdb6d62c8e40bc034ad648049827e3",
+    "dirty": true
+  },
+  "started_at": "2026-10-21T00:58:58+00:00",
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "status": "ok",
+  "world_version": "v2",
+  "curve": {
+    "500": 0.4666666666666667,
+    "1000": 0.5666666666666667,
+    "1500": 0.5,
+    "2000": 0.6333333333333333,
+    "2500": 0.7333333333333333,
+    "3000": 0.8,
+    "3500": 0.8666666666666667,
+    "4000": 0.7666666666666667
+  },
+  "few_shot": {
+    "chain:drawer>safe": {
+      "group": "new_combination",
+      "success": {
+        "0": 0.42,
+        "1": 0.38,
+        "2": 0.42,
+        "4": 0.44,
+        "8": 0.48,
+        "16": 0.52,
+        "32": 0.5,
+        "64": 0.5
+      },
+      "e90": null
+    },
+    "chain:box>cabinet": {
+      "group": "new_combination",
+      "success": {
+        "0": 0.42,
+        "1": 0.44,
+        "2": 0.46,
+        "4": 0.52,
+        "8": 0.5,
+        "16": 0.58,
+        "32": 0.52,
+        "64": 0.48
+      },
+      "e90": null
+    },
+    "chain:safe>cabinet": {
+      "group": "new_combination",
+      "success": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.02,
+        "4": 0.0,
+        "8": 0.08,
+        "16": 0.14,
+        "32": 0.14,
+        "64": 0.12
+      },
+      "e90": null
+    },
+    "chain3:door>safe>cabinet": {
+      "group": "chain3",
+      "success": {
+        "0": 0.06,
+        "1": 0.04,
+        "2": 0.04,
+        "4": 0.02,
+        "8": 0.12,
+        "16": 0.14,
+        "32": 0.24,
+        "64": 0.24
+      },
+      "e90": null
+    },
+    "chain3:door>cabinet>safe": {
+      "group": "chain3",
+      "success": {
+        "0": 0.16,
+        "1": 0.18,
+        "2": 0.16,
+        "4": 0.18,
+        "8": 0.14,
+        "16": 0.2,
+        "32": 0.18,
+        "64": 0.3
+      },
+      "e90": null
+    },
+    "chain3:drawer>safe>cabinet": {
+      "group": "chain3",
+      "success": {
+        "0": 0.02,
+        "1": 0.04,
+        "2": 0.06,
+        "4": 0.0,
+        "8": 0.06,
+        "16": 0.08,
+        "32": 0.22,
+        "64": 0.24
+      },
+      "e90": null
+    },
+    "chain3:drawer>cabinet>safe": {
+      "group": "chain3",
+      "success": {
+        "0": 0.08,
+        "1": 0.14,
+        "2": 0.08,
+        "4": 0.12,
+        "8": 0.2,
+        "16": 0.12,
+        "32": 0.24,
+        "64": 0.3
+      },
+      "e90": null
+    },
+    "chain3:box>safe>cabinet": {
+      "group": "chain3",
+      "success": {
+        "0": 0.0,
+        "1": 0.04,
+        "2": 0.04,
+        "4": 0.06,
+        "8": 0.04,
+        "16": 0.2,
+        "32": 0.1,
+        "64": 0.34
+      },
+      "e90": null
+    },
+    "chain3:box>cabinet>safe": {
+      "group": "chain3",
+      "success": {
+        "0": 0.08,
+        "1": 0.1,
+        "2": 0.14,
+        "4": 0.12,
+        "8": 0.14,
+        "16": 0.18,
+        "32": 0.22,
+        "64": 0.3
+      },
+      "e90": null
+    },
+    "open:chest": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.22,
+        "8": 0.54,
+        "16": 0.54,
+        "32": 0.84,
+        "64": 0.76
+      },
+      "e90": null
+    },
+    "fetch:chest": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.08,
+        "8": 0.22,
+        "16": 0.4,
+        "32": 0.34,
+        "64": 0.52
+      },
+      "e90": null
+    },
+    "chain:door>chest": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "1": 0.02,
+        "2": 0.08,
+        "4": 0.12,
+        "8": 0.12,
+        "16": 0.14,
+        "32": 0.3,
+        "64": 0.48
+      },
+      "e90": null
+    },
+    "chain:chest>safe": {
+      "group": "new_mechanism",
+      "success": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "4": 0.0,
+        "8": 0.02,
+        "16": 0.06,
+        "32": 0.04,
+        "64": 0.12
+      },
+      "e90": null
+    },
+    "open:door": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.98
+      },
+      "e90": 0
+    },
+    "fetch:door": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.88,
+        "1": 0.88,
+        "2": 0.9
+      },
+      "e90": 2
+    },
+    "open:drawer": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.58,
+        "1": 0.86,
+        "2": 0.94
+      },
+      "e90": 2
+    },
+    "fetch:drawer": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.76,
+        "1": 0.92
+      },
+      "e90": 1
+    },
+    "open:box": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.72,
+        "1": 0.94
+      },
+      "e90": 1
+    },
+    "fetch:box": {
+      "group": "new_pattern",
+      "success": {
+        "0": 0.7,
+        "1": 0.86,
+        "2": 0.92
+      },
+      "e90": 2
+    },
+    "open:safe": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.88,
+        "1": 0.9
+      },
+      "e90": 1
+    },
+    "fetch:safe": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.76,
+        "1": 0.8,
+        "2": 0.74,
+        "4": 0.76,
+        "8": 0.7,
+        "16": 0.7,
+        "32": 0.58,
+        "64": 0.82
+      },
+      "e90": null
+    },
+    "open:cabinet": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.7,
+        "1": 0.68,
+        "2": 0.7,
+        "4": 0.72,
+        "8": 0.58,
+        "16": 0.74,
+        "32": 0.84,
+        "64": 0.78
+      },
+      "e90": null
+    },
+    "fetch:cabinet": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.74,
+        "1": 0.72,
+        "2": 0.76,
+        "4": 0.76,
+        "8": 0.68,
+        "16": 0.62,
+        "32": 0.78,
+        "64": 0.74
+      },
+      "e90": null
+    },
+    "chain:door>safe": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.68,
+        "1": 0.66,
+        "2": 0.74,
+        "4": 0.74,
+        "8": 0.64,
+        "16": 0.7,
+        "32": 0.66,
+        "64": 0.74
+      },
+      "e90": null
+    },
+    "chain:door>cabinet": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.68,
+        "1": 0.66,
+        "2": 0.74,
+        "4": 0.76,
+        "8": 0.7,
+        "16": 0.68,
+        "32": 0.76,
+        "64": 0.74
+      },
+      "e90": null
+    },
+    "chain:drawer>cabinet": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.68,
+        "1": 0.7,
+        "2": 0.68,
+        "4": 0.7,
+        "8": 0.68,
+        "16": 0.7,
+        "32": 0.8,
+        "64": 0.9
+      },
+      "e90": 64
+    },
+    "chain:box>safe": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.8,
+        "1": 0.76,
+        "2": 0.78,
+        "4": 0.76,
+        "8": 0.7,
+        "16": 0.74,
+        "32": 0.74,
+        "64": 0.78
+      },
+      "e90": null
+    },
+    "chain:cabinet>safe": {
+      "group": "new_pairing",
+      "success": {
+        "0": 0.26,
+        "1": 0.26,
+        "2": 0.24,
+        "4": 0.2,
+        "8": 0.18,
+        "16": 0.22,
+        "32": 0.2,
+        "64": 0.38
+      },
+      "e90": null
+    }
+  },
+  "rule_change": {
+    "affected": [
+      "open:door",
+      "fetch:door",
+      "chain:door>safe",
+      "chain:door>cabinet"
+    ],
+    "success": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "4": 0.0,
+      "8": 0.26,
+      "16": 0.05,
+      "32": 0.325,
+      "64": 0.715
+    },
+    "e90": null
+  },
+  "external_role": "desenvolvimento",
+  "ui_open": false,
+  "train_success": 0.7693333333333333,
+  "counterfactual": {
+    "pairs": 282,
+    "ambas": 0.46808510638297873,
+    "so_original": 0.1595744680851064,
+    "so_gemea": 0.15602836879432624,
+    "nenhuma": 0.21631205673758866
+  },
+  "retention": 0.7727272727272727,
+  "duration_s": 2141.655,
+  "experiences": 5993,
+  "env_steps": 499028,
+  "teacher_queries": 99173,
+  "peak_ram_bytes": 863588352,
+  "peak_vram_bytes": {
+    "allocated": 429459968,
+    "reserved": 482344960
+  },
+  "quick": false,
+  "nota": "Few-shot incompleto: antes da correção da chave grupo/família, new_pairing sobrescreveu 9 das 15 famílias de new_pattern. Válidos: curva, acerto externo no treino, contrafactual, mudança de regra, retenção, custos e os grupos new_combination, chain3 e new_mechanism. A janela do cubo abriu depois do início."
+}

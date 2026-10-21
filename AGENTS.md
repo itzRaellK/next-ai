@@ -26,7 +26,7 @@ O usuário quer acompanhar visualmente testes e treinos pelo cubo ao vivo em `de
 
 A direção visual confirmada é um cubo preto translúcido em 3D, com rotação e luz reativas e mensagens em balões inspirados em HQ. Os controles ficam em um painel secundário. A decisão 020 substitui essa interface pelo [cubo ao vivo em three.js](docs/attack-plans/05-cubo-ao-vivo.md): só o cubo, abrindo sozinho a cada teste ou treino para mostrar o progresso; enquanto o plano 05 não for implementado, a interface atual continua valendo. Preserve a distinção entre respostas cadastradas usadas para demonstrar a interface e futuras respostas geradas pelo modelo.
 
-A configuração informada do PC do trabalho e o estado das verificações ficam em [docs/plans/ambiente-local.md](docs/plans/ambiente-local.md). Não presuma que o ambiente de execução do agente seja esse computador.
+Desde a decisão 021, o desenvolvimento roda no PC de casa (Ryzen 5 3600, 32 GB, Radeon RX 7600 de 8 GB com PyTorch ROCm, sem CUDA); o PC do trabalho fica como histórico. Configuração e verificações em [docs/plans/ambiente-local.md](docs/plans/ambiente-local.md). Confira a máquina antes de medir: tempos de máquinas diferentes não se comparam, e cada registro anota a máquina no campo `machine`.
 
 O objetivo é desenvolver e treinar do zero um modelo local, funcional, leve e robusto para o escritório. A configuração inicial foi concluída no plano 01; o ambiente validado está documentado em `docs/plans/ambiente-local.md`, com dependências em `requirements.txt`. A arquitetura e as demais tecnologias permanecem em aberto; consulte as decisões atuais e planeje a próxima etapa antes de implementá-la.
 

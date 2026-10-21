@@ -1,15 +1,20 @@
-# Ambiente validado: Windows x64, CPython 3.11.9, GPU NVIDIA.
-# Versoes obtidas por pip freeze na .venv em 20/10/2026.
-# O indice adicional fornece o build CUDA 13.0 do PyTorch.
---extra-index-url https://download.pytorch.org/whl/cu130
+# Ambiente validado: PC de casa, Windows x64, CPython 3.12, Radeon RX 7600 (ROCm).
+# Versoes obtidas por pip freeze na .venv em 20/10/2026 (decisao 021).
+# PyTorch e ROCm vem dos pacotes oficiais da AMD para Windows, com hash fixado.
+# O ambiente CUDA do PC do trabalho esta no historico do Git (checkpoint 62b30c3).
 
-filelock==3.32.3
-fsspec==2026.7.0
+filelock==4.2.4
+fsspec==2026.9.0
 Jinja2==3.1.6
-MarkupSafe==3.0.3
+MarkupSafe==3.0.4
 mpmath==1.3.0
-networkx==3.6.1
+networkx==3.7
 numpy==2.4.6
+rocm @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm-7.2.1.tar.gz#sha256=9084902eaa69213a00a90784ad89e6e5fe73c702df0cc6cc3a70d777c7a6142b
+rocm-sdk-core @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl#sha256=f68989d48df71cbfc3cb68bf705dc37c0f56e9666feddb59a1a0f5ff7539fe1c
+rocm-sdk-devel @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_devel-7.2.1-py3-none-win_amd64.whl#sha256=19e6ee67e13432b7c1e8a4077df795dcb1239546ae314700c4b4d97e5b4b8f63
+rocm-sdk-libraries-custom @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl#sha256=c7fe0b0731af8896093ff69e11496830d3cb6a4aed73e895c60b7cbdc200be92
+setuptools==84.2.1
 sympy==1.14.0
-torch==2.12.1+cu130
+torch @ https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1/torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl#sha256=e88bf270163b48f7f27f7ea3db5ffb3be4ba107301933022bcb3c6ddedfeeabb
 typing_extensions==4.16.0

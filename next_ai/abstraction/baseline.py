@@ -31,6 +31,9 @@ class BaselineConfig:
     grad_clip: float = 1.0
     device: str = "auto"      # onde treinar
     act_device: str = "cpu"   # onde agir: um token por vez é mais rápido na CPU para redes pequenas
+    # Threads da CPU ao agir. Operações de um token são pequenas demais para dividir entre
+    # núcleos: no Ryzen 5 3600, 1 thread levou a ação de 331 para 217 ms por experiência.
+    act_threads: int | None = 1
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -180,6 +183,17 @@ class TransformerLearner:
 
     def act(self, observed: list[int]) -> list[int]:
         """Decodificação gulosa: uma ação e um alvo; destrancar pede também a chave."""
+        threads = self.config.act_threads if self.act_device.type == "cpu" else None
+        if not threads:
+            return self._act(observed)
+        previous = torch.get_num_threads()
+        torch.set_num_threads(threads)
+        try:
+            return self._act(observed)
+        finally:
+            torch.set_num_threads(previous)
+
+    def _act(self, observed: list[int]) -> list[int]:
         if self._stale:
             self.act_model.load_state_dict(self.model.state_dict())
             self._stale = False

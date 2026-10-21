@@ -199,6 +199,15 @@ Data: 20/10/2026. Estado: direção confirmada pelo usuário; forma de exibir as
 - **Escolha após o protótipo (20/10/2026):** o usuário avaliou que os logs nas faces ficaram ruins. As informações ficam **num painel ao lado do cubo**, e o cubo é **vidro translúcido, cerca de 70% opaco**, não transparente.
 - Substitui, como forma principal de acompanhamento, a interface com painel e balões da decisão 011; o código anterior fica no histórico do Git. Plano no [plano 05](attack-plans/05-cubo-ao-vivo.md), implementado depois do experimento DAgger.
 
+## 021 — Desenvolvimento passa para o PC de casa
+
+Data: 20/10/2026. Estado: confirmado pelo usuário.
+
+- Daqui em diante, desenvolvimento, testes e treinos rodam só no **PC de casa**: Ryzen 5 3600, 32 GB de RAM e Radeon RX 7600 de 8 GB, sem CUDA. Tudo o que foi registrado até o checkpoint `62b30c3` rodou no PC do trabalho (RTX 3050) e continua válido como histórico daquela máquina.
+- Pilha adotada pelo agente, reversível: Python 3.12 e PyTorch 2.9.1 com ROCm 7.2.1, pacotes oficiais da AMD. A RX 7600 funciona, embora fique fora da lista oficial. O código não muda, porque o ROCm usa o mesmo dispositivo `cuda` do PyTorch. Detalhes no [plano 06](attack-plans/06-ambiente-pc-de-casa.md) e em [ambiente-local.md](plans/ambiente-local.md).
+- **Comparabilidade:** tempos de máquinas diferentes não se comparam. Cada registro anota a máquina (`machine`), e as comparações formais rodam todos os aprendizes no PC de casa. Os resultados de qualidade do PC do trabalho (acertos, contrafactual etc.) servem de orientação; para entrar numa comparação, precisam ser repetidos aqui.
+- O orçamento da decisão 016 (60 minutos e 4,5 GB de pico) continua valendo; a RX 7600 tem 8 GB, e uma eventual ampliação depende de decisão do usuário.
+
 ## Propostas aguardando definição
 
 - Começar com dados fictícios em um experimento de escopo reduzido.

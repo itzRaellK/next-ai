@@ -23,10 +23,13 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--steps-per-experience", type=int, default=BaselineConfig().steps_per_experience)
+    parser.add_argument("--recent-fraction", type=float, default=BaselineConfig().recent_fraction)
+    parser.add_argument("--dagger", action="store_true", help="aprender também com as correções do professor")
     args = parser.parse_args()
 
     protocol = QUICK if args.quick else ProtocolConfig()
-    config = replace(BaselineConfig(), steps_per_experience=args.steps_per_experience)
+    config = replace(BaselineConfig(), steps_per_experience=args.steps_per_experience,
+                     recent_fraction=args.recent_fraction, use_corrections=args.dagger)
     vocab = Vocabulary(protocol.vocab_seed)
     learner_config = config.to_dict()
     learner_config["parameters"] = TransformerLearner(vocab, config, 0).parameters()
@@ -38,7 +41,8 @@ def main():
     record["quick"] = args.quick
     path = save_record(record, ROOT / "experiments" / record["world_version"] / "runs" / ("quick" if args.quick else ""))
 
-    print(f"Estado: {record['status']}  duracao: {record['duration_s']:.0f} s  experiencias: {record['experiences']}")
+    print(f"Estado: {record['status']}  duracao: {record['duration_s']:.0f} s  experiencias: {record['experiences']}"
+          f"  consultas ao professor: {record['teacher_queries']}")
     print(f"Pesos: {learner_config['parameters']['total']}  RAM pico: {record['peak_ram_bytes'] / 2**20:.0f} MB"
           f"  VRAM pico reservada: {record['peak_vram_bytes']['reserved'] / 2**20:.0f} MB")
     print("Curva em validacao:", {k: round(v, 2) for k, v in record["curve"].items()})

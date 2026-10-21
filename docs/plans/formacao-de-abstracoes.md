@@ -186,7 +186,7 @@ Detalhado no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
 - **Ambiente:** mundo pequeno e programável, com objetos, propriedades, relações, ações e consequências, regras escondidas em níveis e possibilidade de intervenção. A verdade de base é conhecida, mas não é usada como prova única de compreensão.
 - **Comparação:** aprendiz com unidades fixas (Transformer pequeno de referência), aprendiz com motor de formação de unidades e ablações (sem face experimental; aceitação só por compressão).
 - **Medidas:** experiências e processamento até dominar famílias reservadas, transferência para combinações inéditas, retenção, readaptação após mudança de regras, custo computacional total e tamanho da biblioteca.
-- **Hardware conhecido:** RTX 3050 de 6 GB, Ryzen 5 5500 e 16 GB de RAM ([ambiente local](ambiente-local.md)). Orçamento: 60 minutos e 4,5 GB de VRAM por execução (decisão 016).
+- **Hardware:** até o checkpoint `62b30c3`, RTX 3050 de 6 GB, Ryzen 5 5500 e 16 GB de RAM; desde a decisão 021, Radeon RX 7600 de 8 GB, Ryzen 5 3600 e 32 GB ([ambiente local](ambiente-local.md)). Orçamento: 60 minutos e 4,5 GB de VRAM por execução (decisão 016).
 
 ## 8. Protocolo registrado do primeiro experimento
 

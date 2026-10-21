@@ -21,7 +21,9 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import json
 import math
+import os
 from pathlib import Path
+import platform
 import random
 import subprocess
 import sys
@@ -161,6 +163,19 @@ def code_version() -> dict:
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(status) if status is not None else None}
 
 
+def machine_info() -> dict:
+    """Onde a execução rodou. Tempos só são comparáveis na mesma máquina e no mesmo dispositivo."""
+    info = {"host": platform.node(), "os": platform.platform(), "cpu": platform.processor(),
+            "cpu_count": os.cpu_count(), "python": platform.python_version()}
+    torch = sys.modules.get("torch")
+    if torch is not None:
+        info.update(torch=torch.__version__, cuda=torch.version.cuda, hip=getattr(torch.version, "hip", None),
+                    threads=torch.get_num_threads())
+        if torch.cuda.is_available():
+            info["gpu"] = torch.cuda.get_device_name(0)
+    return info
+
+
 class _Run:
     """Conta experiências e passos e interrompe quando o orçamento estoura."""
 
@@ -170,6 +185,7 @@ class _Run:
         self.started = time.perf_counter()
         self.experiences = 0
         self.env_steps = 0
+        self.teacher_queries = 0  # correções do professor entregues: também são informação e custo
 
     def check_budget(self):
         if time.perf_counter() - self.started > self.config.time_limit_s:
@@ -182,6 +198,7 @@ class _Run:
         self.learner.learn(attempt, demonstration(task, self.vocab, rules), corrections)
         self.experiences += 1
         self.env_steps += len(attempt)
+        self.teacher_queries += len(corrections)
         self.check_budget()
 
     def success(self, tasks, rules: Rules) -> float:
@@ -242,6 +259,7 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
     record = {
         "learner": name, "learner_config": learner_config or {}, "seed": seed, "protocol": asdict(config),
         "code": code_version(), "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "machine": machine_info(),
         "status": "ok", "world_version": WORLD_VERSION, "curve": {}, "few_shot": {}, "rule_change": {},
         "external_role": "desenvolvimento" if config.external_seed == DEVELOPMENT_EXTERNAL_SEED else "final",
         "ui_open": bool(live and live.ui_open),
@@ -270,10 +288,12 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
         families = [(group, family) for group in RESERVED_GROUPS + DIAGNOSTIC_GROUPS for family in FAMILIES[group]]
         for index, (group, family) in enumerate(families, 1):
             learner.restore(trained)
-            record["few_shot"][family] = {"group": group, **_shots_to_mastery(run, group, [family], rules, seed)}
+            # Grupos repetem nomes de família (new_pattern e new_pairing usam as de treino): a chave inclui o grupo.
+            record["few_shot"][f"{group}/{family}"] = {"group": group, "family": family,
+                                                       **_shots_to_mastery(run, group, [family], rules, seed)}
             if live:
                 live.progress(index, len(families))
-                live.log(f"{family}: E90 = {record['few_shot'][family]['e90']}")
+                live.log(f"{group}/{family}: E90 = {record['few_shot'][f'{group}/{family}']['e90']}")
 
         if live:
             live.stage(2)
@@ -289,7 +309,7 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
         record["status"] = f"orcamento excedido: {exceeded}"
     record.update({
         "duration_s": round(time.perf_counter() - run.started, 3), "experiences": run.experiences,
-        "env_steps": run.env_steps, "peak_ram_bytes": peak_ram_bytes(), "peak_vram_bytes": peak_vram_bytes(),
+        "env_steps": run.env_steps, "teacher_queries": run.teacher_queries, "peak_ram_bytes": peak_ram_bytes(), "peak_vram_bytes": peak_vram_bytes(),
     })
     if live:
         live.end(record["status"], acerto_treino=record.get("train_success"), retencao=record.get("retention"),

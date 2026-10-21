@@ -10,7 +10,7 @@ import random
 import unittest
 
 from next_ai.abstraction.protocol import (
-    RESERVED_GROUPS, DecisionRule, ProtocolConfig, decide, decode_action, external_tasks, run_protocol,
+    DIAGNOSTIC_GROUPS, RESERVED_GROUPS, DecisionRule, ProtocolConfig, decide, decode_action, external_tasks, run_protocol,
 )
 from next_ai.abstraction.protocol import attempt_with_corrections
 from next_ai.abstraction.world import FAMILIES, Rules, Vocabulary, World, action_event, make_task, sample_tasks, solve, solve_from
@@ -150,16 +150,22 @@ class ProtocolTests(unittest.TestCase):
         self.assertTrue(all(entry["e90"] is None for entry in record["few_shot"].values()))
         self.assertGreater(record["experiences"], SMALL.train_experiences)
         self.assertGreater(record["peak_ram_bytes"], 0)
+        self.assertGreater(record["machine"]["cpu_count"], 0)  # tempos só se comparam na mesma máquina
+        self.assertGreater(record["teacher_queries"], 0)  # cada passo da tentativa recebe uma correção
 
     def test_rule_learner_shows_few_shot_learning_and_readaptation(self):
         record = run_protocol(lambda seed: RuleLearner(self.vocab), "rules", 0, SMALL)
         self.assertEqual(record["status"], "ok")
         self.assertGreaterEqual(record["train_success"], 0.9)
-        shots = {family: entry["e90"] for family, entry in record["few_shot"].items()}
-        self.assertEqual(shots["chain:drawer>safe"], 0)     # combinação nova de peças conhecidas
-        self.assertEqual(shots["chain:box>safe"], 0)         # padrões novos: relação, não pares
-        self.assertGreater(shots["open:chest"], 0)           # mecanismo novo exige demonstração
-        self.assertIsNotNone(shots["open:chest"])
+        shots = {key: entry["e90"] for key, entry in record["few_shot"].items()}
+        self.assertEqual(shots["new_combination/chain:drawer>safe"], 0)  # combinação nova de peças conhecidas
+        self.assertEqual(shots["new_pattern/chain:box>safe"], 0)         # padrões novos: relação, não pares
+        self.assertEqual(shots["new_pairing/chain:box>safe"], 0)
+        self.assertGreater(shots["new_mechanism/open:chest"], 0)          # mecanismo novo exige demonstração
+        self.assertIsNotNone(shots["new_mechanism/open:chest"])
+        # Nenhum grupo pode sobrescrever outro que usa os mesmos nomes de família.
+        expected = sum(len(FAMILIES[group]) for group in RESERVED_GROUPS + DIAGNOSTIC_GROUPS)
+        self.assertEqual(len(record["few_shot"]), expected)
         self.assertGreater(record["rule_change"]["e90"], 0)
         self.assertGreaterEqual(record["retention"], 0.9)
 

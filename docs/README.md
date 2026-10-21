@@ -20,7 +20,8 @@ Aqui registramos ideias, decisões, planos, experimentos, resultados e incidente
 - [Plano de ataque 05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md): interface só com o cubo em three.js, abrindo sozinha para mostrar o progresso das execuções; concluída: cubo translúcido com painel de progresso ao lado.
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): proposta de arquitetura própria, princípios, hipóteses, precedentes e questões em aberto.
 - [Laboratório desktop: cubo ao vivo](plans/desktop-lab.md): como as execuções publicam progresso e o cubo em three.js as acompanha; verificação e limites.
-- [Ambiente local — PC do trabalho](plans/ambiente-local.md): hardware informado e estado das verificações do ambiente.
+- [Plano de ataque 06 — Ambiente no PC de casa](attack-plans/06-ambiente-pc-de-casa.md): migração para a Radeon RX 7600 com ROCm; concluído, com testes e custo medido.
+- [Ambiente local](plans/ambiente-local.md): PC de casa (ativo) e PC do trabalho (histórico), com verificações e receita de recriação.
 
 ## Organização
 
@@ -40,7 +41,7 @@ Estado documentado em 20/10/2026. Esta atualização corrigiu objetivos e forma 
 
 | Parte | Estado e evidência já registrada |
 |---|---|
-| PC do trabalho | Windows 11 Pro, Ryzen 5 5500, RAM de 16 GB e RTX 3050 de 6 GB; referência em [ambiente-local.md](plans/ambiente-local.md) |
+| Máquina ativa | PC de casa desde 20/10/2026 (decisão 021): Ryzen 5 3600, 32 GB e Radeon RX 7600 de 8 GB com PyTorch ROCm; até o checkpoint `62b30c3`, PC do trabalho com RTX 3050. Referência em [ambiente-local.md](plans/ambiente-local.md) |
 | Ambiente Python | Plano 01 concluído; Python 3.11.9, PyTorch 2.12.1+cu130 e NumPy 2.4.6 na `.venv`, dependências fixadas e `pip check` sem inconsistências |
 | Aprendizado na GPU | Um ajuste de um único peso validado; é um teste do ambiente, não treinamento de LLM |
 | Dados | Base fictícia com 3 pessoas; 132 exemplos de treino, 44 de validação e 44 de teste; sete testes do gerador aprovados e integridade conferida |
