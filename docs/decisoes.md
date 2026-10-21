@@ -213,5 +213,6 @@ Data: 20/10/2026. Estado: confirmado pelo usuário.
 - Começar com dados fictícios em um experimento de escopo reduzido.
 - Usar uma arquitetura conhecida como referência para avaliar modificações próprias.
 - Definir tamanho do modelo e orçamento de treinamento após levantar o hardware.
+- **Emenda ao protocolo do plano 04 (21/10/2026), proposta pelo agente local e pelo revisor, aguardando confirmação do usuário:** orçamento de até 90 minutos por execução, igual para todos os aprendizes; treino principal de 16.000 experiências em vez de 4.000 (atualizado após a calibração; antes, ~14.000), com curvas registradas e custo até a competência comparado à parte; configuração candidata da referência: C + DAgger com 0,9 de correções no lote; 3 sementes na calibração e pelo menos 5 na comparação formal. Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md).
 
 Essas propostas não constituem decisões sobre a implementação. O núcleo inicial de Python e PyTorch foi definido na decisão 008; a tokenização inicial, na decisão 013. Arquitetura, bibliotecas adicionais, quantidade de parâmetros e orçamento de treinamento continuam em aberto. A base fictícia atual está preparada, com revisão editorial pendente antes do primeiro treino.

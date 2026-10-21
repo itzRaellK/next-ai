@@ -1,0 +1,606 @@
+{
+  "label": "v2-C-dagger-16k",
+  "seed": 1,
+  "world_version": "v2",
+  "config": {
+    "model": {
+      "vocab_size": 48,
+      "context_length": 512,
+      "d_model": 128,
+      "n_layers": 4,
+      "n_heads": 4,
+      "ffn_hidden": 352,
+      "rope_base": 10000.0,
+      "norm_eps": 1e-05
+    },
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 32,
+    "steps_per_experience": 2,
+    "buffer_size": 20000,
+    "recent_fraction": 0.5,
+    "recent_window": 64,
+    "use_corrections": true,
+    "correction_fraction": 0.5,
+    "correction_buffer_size": 100000,
+    "grad_clip": 1.0,
+    "device": "auto",
+    "act_device": "cpu",
+    "act_threads": 1
+  },
+  "code": {
+    "commit": "fdd8cf0833a910d29c658c34ee82a1af5bd77617",
+    "dirty": true
+  },
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "time_limit_s": 10800.0,
+  "status": "ok",
+  "started_at": "2026-10-21T10:19:51+00:00",
+  "checkpoints": {
+    "1000": {
+      "loss": {
+        "all": 0.8827797770500183,
+        "action": 0.5485848784446716,
+        "observation": 0.9938886761665344
+      },
+      "teacher_forced": 0.75,
+      "success": 0.6166666666666667,
+      "errors": {
+        "ação fora da sequência": 5,
+        "chave errada ou não segurada": 5,
+        "alvo inexistente ou oculto": 5,
+        "pegar algo que não é item ou já segurado": 3,
+        "recipiente já aberto": 3,
+        "ação de recipiente em um item": 2
+      },
+      "by_family": {
+        "chain:box>safe": 0.5,
+        "chain:cabinet>safe": 0.25,
+        "chain:door>cabinet": 0.25,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.5,
+        "fetch:box": 0.75,
+        "fetch:cabinet": 0.5,
+        "fetch:door": 1.0,
+        "fetch:drawer": 0.75,
+        "fetch:safe": 0.25,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.5,
+        "open:safe": 0.5
+      },
+      "elapsed_s": 269.0
+    },
+    "2000": {
+      "loss": {
+        "all": 0.8253904581069946,
+        "action": 0.4565269947052002,
+        "observation": 0.9480255246162415
+      },
+      "teacher_forced": 0.8135593220338984,
+      "success": 0.65,
+      "errors": {
+        "chave errada ou não segurada": 9,
+        "ação fora da sequência": 5,
+        "alvo inexistente ou oculto": 4,
+        "recipiente já aberto": 2,
+        "pegar algo que não é item ou já segurado": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.5,
+        "chain:cabinet>safe": 0.0,
+        "chain:door>cabinet": 1.0,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.0,
+        "fetch:box": 0.5,
+        "fetch:cabinet": 0.5,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.75,
+        "open:box": 0.75,
+        "open:cabinet": 0.75,
+        "open:door": 1.0,
+        "open:drawer": 0.5,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 453.6
+    },
+    "3000": {
+      "loss": {
+        "all": 0.7881340384483337,
+        "action": 0.32307296991348267,
+        "observation": 0.9427516460418701
+      },
+      "teacher_forced": 0.8728813559322034,
+      "success": 0.7166666666666667,
+      "errors": {
+        "ação fora da sequência": 6,
+        "chave errada ou não segurada": 5,
+        "alvo inexistente ou oculto": 2,
+        "ação de recipiente em um item": 2,
+        "recipiente já aberto": 1,
+        "pegar algo que não é item ou já segurado": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.25,
+        "chain:door>cabinet": 0.25,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.25,
+        "fetch:box": 0.5,
+        "fetch:cabinet": 0.5,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 1.0,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 624.9
+    },
+    "4000": {
+      "loss": {
+        "all": 0.7432121634483337,
+        "action": 0.35075506567955017,
+        "observation": 0.8736913800239563
+      },
+      "teacher_forced": 0.8728813559322034,
+      "success": 0.75,
+      "errors": {
+        "ação fora da sequência": 7,
+        "chave errada ou não segurada": 4,
+        "alvo inexistente ou oculto": 2,
+        "ação de recipiente em um item": 1,
+        "pegar algo que não é item ou já segurado": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.5,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 0.75,
+        "chain:drawer>cabinet": 0.5,
+        "fetch:box": 0.5,
+        "fetch:cabinet": 0.5,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.75,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.5,
+        "open:safe": 0.75
+      },
+      "elapsed_s": 789.0
+    },
+    "5000": {
+      "loss": {
+        "all": 0.7079674601554871,
+        "action": 0.31901443004608154,
+        "observation": 0.8372817039489746
+      },
+      "teacher_forced": 0.8601694915254238,
+      "success": 0.7166666666666667,
+      "errors": {
+        "ação fora da sequência": 7,
+        "chave errada ou não segurada": 5,
+        "alvo inexistente ou oculto": 3,
+        "pegar algo que não é item ou já segurado": 1,
+        "sem falha explícita: tempo esgotado": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.25,
+        "chain:cabinet>safe": 0.25,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 1.0,
+        "chain:drawer>cabinet": 0.5,
+        "fetch:box": 0.5,
+        "fetch:cabinet": 0.5,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.5,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 0.75
+      },
+      "elapsed_s": 947.9
+    },
+    "6000": {
+      "loss": {
+        "all": 0.7082582116127014,
+        "action": 0.2556069791316986,
+        "observation": 0.85875004529953
+      },
+      "teacher_forced": 0.8686440677966102,
+      "success": 0.8,
+      "errors": {
+        "chave errada ou não segurada": 7,
+        "ação fora da sequência": 2,
+        "pegar algo que não é item ou já segurado": 1,
+        "ação de recipiente em um item": 1,
+        "alvo inexistente ou oculto": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.25,
+        "chain:door>cabinet": 1.0,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.5,
+        "fetch:box": 1.0,
+        "fetch:cabinet": 0.75,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.25,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 1.0,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1102.0
+    },
+    "7000": {
+      "loss": {
+        "all": 0.7069091200828552,
+        "action": 0.371412068605423,
+        "observation": 0.8184509873390198
+      },
+      "teacher_forced": 0.8220338983050848,
+      "success": 0.6833333333333333,
+      "errors": {
+        "chave errada ou não segurada": 8,
+        "ação fora da sequência": 4,
+        "recipiente já aberto": 3,
+        "ação de recipiente em um item": 2,
+        "pegar algo que não é item ou já segurado": 1,
+        "sem falha explícita: tempo esgotado": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.25,
+        "chain:cabinet>safe": 0.25,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 0.25,
+        "chain:drawer>cabinet": 0.0,
+        "fetch:box": 0.75,
+        "fetch:cabinet": 0.75,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.75,
+        "open:box": 1.0,
+        "open:cabinet": 0.75,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1256.4
+    },
+    "8000": {
+      "loss": {
+        "all": 0.6870825290679932,
+        "action": 0.2866118252277374,
+        "observation": 0.8202260732650757
+      },
+      "teacher_forced": 0.8686440677966102,
+      "success": 0.7833333333333333,
+      "errors": {
+        "chave errada ou não segurada": 8,
+        "ação fora da sequência": 2,
+        "recipiente já aberto": 1,
+        "ação de recipiente em um item": 1,
+        "pegar algo que não é item ou já segurado": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.0,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.5,
+        "fetch:box": 0.75,
+        "fetch:cabinet": 1.0,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.75,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1405.4
+    },
+    "9000": {
+      "loss": {
+        "all": 0.6573848128318787,
+        "action": 0.21013689041137695,
+        "observation": 0.8060802221298218
+      },
+      "teacher_forced": 0.902542372881356,
+      "success": 0.8166666666666667,
+      "errors": {
+        "chave errada ou não segurada": 5,
+        "ação fora da sequência": 3,
+        "alvo inexistente ou oculto": 1,
+        "pegar algo que não é item ou já segurado": 1,
+        "recipiente já aberto": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.5,
+        "chain:cabinet>safe": 0.75,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 0.75,
+        "chain:drawer>cabinet": 0.75,
+        "fetch:box": 1.0,
+        "fetch:cabinet": 0.75,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.25,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1552.6
+    },
+    "10000": {
+      "loss": {
+        "all": 0.6702266931533813,
+        "action": 0.2664821445941925,
+        "observation": 0.804458737373352
+      },
+      "teacher_forced": 0.9067796610169492,
+      "success": 0.8333333333333334,
+      "errors": {
+        "chave errada ou não segurada": 8,
+        "ação fora da sequência": 2
+      },
+      "by_family": {
+        "chain:box>safe": 0.5,
+        "chain:cabinet>safe": 1.0,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.75,
+        "fetch:box": 1.0,
+        "fetch:cabinet": 0.75,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.5,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1685.1
+    },
+    "11000": {
+      "loss": {
+        "all": 0.6350946426391602,
+        "action": 0.17858284711837769,
+        "observation": 0.786870002746582
+      },
+      "teacher_forced": 0.9279661016949152,
+      "success": 0.9166666666666666,
+      "errors": {
+        "chave errada ou não segurada": 3,
+        "ação fora da sequência": 2
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 1.0,
+        "chain:door>cabinet": 1.0,
+        "chain:door>safe": 0.75,
+        "chain:drawer>cabinet": 1.0,
+        "fetch:box": 0.75,
+        "fetch:cabinet": 1.0,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.5,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 1.0,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1819.7
+    },
+    "12000": {
+      "loss": {
+        "all": 0.6338898539543152,
+        "action": 0.14867910742759705,
+        "observation": 0.795206606388092
+      },
+      "teacher_forced": 0.9279661016949152,
+      "success": 0.9166666666666666,
+      "errors": {
+        "alvo inexistente ou oculto": 2,
+        "chave errada ou não segurada": 2,
+        "ação fora da sequência": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.75,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 1.0,
+        "chain:drawer>cabinet": 0.75,
+        "fetch:box": 1.0,
+        "fetch:cabinet": 1.0,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 1.0,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 1952.4
+    },
+    "13000": {
+      "loss": {
+        "all": 0.6123858094215393,
+        "action": 0.17045249044895172,
+        "observation": 0.759314239025116
+      },
+      "teacher_forced": 0.923728813559322,
+      "success": 0.8833333333333333,
+      "errors": {
+        "chave errada ou não segurada": 5,
+        "recipiente já aberto": 1,
+        "ação fora da sequência": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.5,
+        "chain:cabinet>safe": 1.0,
+        "chain:door>cabinet": 1.0,
+        "chain:door>safe": 0.75,
+        "chain:drawer>cabinet": 1.0,
+        "fetch:box": 0.75,
+        "fetch:cabinet": 0.75,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.75,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 2084.7
+    },
+    "14000": {
+      "loss": {
+        "all": 0.6088033318519592,
+        "action": 0.16096481680870056,
+        "observation": 0.7576950192451477
+      },
+      "teacher_forced": 0.9322033898305084,
+      "success": 0.9,
+      "errors": {
+        "ação fora da sequência": 3,
+        "chave errada ou não segurada": 3
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.75,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 1.0,
+        "chain:drawer>cabinet": 1.0,
+        "fetch:box": 0.75,
+        "fetch:cabinet": 1.0,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.75,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 2218.2
+    },
+    "15000": {
+      "loss": {
+        "all": 0.6041775941848755,
+        "action": 0.16619110107421875,
+        "observation": 0.7497938275337219
+      },
+      "teacher_forced": 0.9491525423728814,
+      "success": 0.8833333333333333,
+      "errors": {
+        "chave errada ou não segurada": 4,
+        "recipiente já aberto": 2,
+        "ação fora da sequência": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.75,
+        "chain:door>cabinet": 0.75,
+        "chain:door>safe": 0.75,
+        "chain:drawer>cabinet": 1.0,
+        "fetch:box": 1.0,
+        "fetch:cabinet": 1.0,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.5,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 2348.9
+    },
+    "16000": {
+      "loss": {
+        "all": 0.6167864203453064,
+        "action": 0.174381822347641,
+        "observation": 0.7638715505599976
+      },
+      "teacher_forced": 0.9322033898305084,
+      "success": 0.8666666666666667,
+      "errors": {
+        "chave errada ou não segurada": 5,
+        "ação fora da sequência": 2,
+        "recipiente já aberto": 1
+      },
+      "by_family": {
+        "chain:box>safe": 0.75,
+        "chain:cabinet>safe": 0.75,
+        "chain:door>cabinet": 1.0,
+        "chain:door>safe": 0.5,
+        "chain:drawer>cabinet": 0.75,
+        "fetch:box": 1.0,
+        "fetch:cabinet": 1.0,
+        "fetch:door": 1.0,
+        "fetch:drawer": 1.0,
+        "fetch:safe": 0.5,
+        "open:box": 1.0,
+        "open:cabinet": 1.0,
+        "open:door": 1.0,
+        "open:drawer": 0.75,
+        "open:safe": 1.0
+      },
+      "elapsed_s": 2480.5
+    }
+  },
+  "ui_open": true,
+  "patterns": {
+    "train": 0.8518518518518519,
+    "new_pairing": 0.8148148148148148,
+    "new_pattern": 0.6666666666666666
+  },
+  "counterfactual": {
+    "pairs": 33,
+    "both": 0.8181818181818182
+  },
+  "rule_change": {
+    "0": 0.0,
+    "4": 0.0,
+    "16": 0.4166666666666667,
+    "64": 0.6666666666666666
+  },
+  "retention": 0.8787878787878788,
+  "duration_s": 2503.8,
+  "corrections_received": 149016,
+  "peak_ram_bytes": 1080717312,
+  "peak_vram_bytes": {
+    "allocated": 443926528,
+    "reserved": 532676608
+  }
+}

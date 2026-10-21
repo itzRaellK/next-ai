@@ -19,6 +19,12 @@ class LiveRunTests(unittest.TestCase):
     def setUp(self):
         self.directory = Path(tempfile.mkdtemp(prefix="next-live-"))
 
+    def test_run_keeps_the_pc_awake_only_while_open(self):
+        with mock.patch.object(live, "keep_awake") as awake:
+            with LiveRun("teste", ui=False, directory=self.directory):
+                awake.assert_called_once_with(True)
+            awake.assert_called_with(False)
+
     def test_events_follow_the_run_and_progress_is_spaced(self):
         run = LiveRun("teste", total=10, stages=["A", "B"], ui=False, min_interval_s=60, directory=self.directory)
         run.stage(1)

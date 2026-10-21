@@ -36,6 +36,20 @@ def open_viewer() -> bool:
     return True
 
 
+def keep_awake(active: bool) -> bool:
+    """Impede que o Windows suspenda o PC durante a execução; a tela ainda pode apagar.
+
+    Uma suspensão no meio de um treino congela o processo e estoura a trava de tempo
+    (ocorreu em 21/10/2026). Vale só para a thread que chamou, até ser desligado.
+    """
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    es_continuous, es_system_required = 0x80000000, 0x00000001
+    flags = es_continuous | (es_system_required if active else 0)
+    return bool(ctypes.windll.kernel32.SetThreadExecutionState(flags))
+
+
 class LiveRun:
     """Escreve eventos de uma execução. Atualizações frequentes são espaçadas."""
 
@@ -80,9 +94,11 @@ class LiveRun:
         self.emit("end", status=status, **summary)
 
     def __enter__(self) -> "LiveRun":
+        keep_awake(True)
         return self
 
     def __exit__(self, kind, error, _traceback) -> bool:
+        keep_awake(False)
         if error is not None:
             self.end("erro", message=f"{kind.__name__}: {error}")
         return False

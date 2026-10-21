@@ -272,3 +272,26 @@ Configuração inicial: 4 blocos, largura 128, 4 cabeças, contexto 512, 810.112
 - **RoPE e RMSNorm reescritos** em formas equivalentes com menos operações (pares por metades em vez de intercalados; normalização fundida).
 - **Treinar na GPU e agir na CPU:** agir com um token por vez custou 5,4 ms na CPU contra 15,4 ms na GPU; treinar com lotes custou 61 ms na GPU contra 168 ms na CPU. A cópia da CPU é sincronizada após cada aprendizado. A execução reduzida caiu de 516 s para 234 s.
 - Lição para a pesquisa: em redes pequenas, o custo é dominado pela organização do cálculo, não pelo número de pesos. Comparações de eficiência precisam medir tempo real no hardware, não só contar parâmetros ou operações.
+
+## 10. Orientações da revisão de 21/10/2026
+
+Origem: discussão arquitetural do usuário com o agente revisor, trazida pelo usuário em 21/10/2026. O documento completo está em [contexto-formacao-abstracoes-2026-10-21.md](contexto-formacao-abstracoes-2026-10-21.md); abaixo fica o resumo. Tudo aqui é orientação e proposta, não decisão confirmada nem resultado.
+
+### Direção
+
+- Investigar **uma única instância** de IA que aprende continuamente, cria abstrações, revisa conhecimentos e preserva a capacidade de adquirir novas competências.
+- Ideia central: não basta uma rede que nunca para de atualizar os pesos. A arquitetura deve aprender **o que precisa mudar, o que deve permanecer estável e quando um conhecimento novo justifica mudar a própria estrutura**. É a diferença entre treinamento contínuo e desenvolvimento cognitivo contínuo.
+- Objetivo científico: verificar se criar, verificar, revisar e reutilizar abstrações explícitas torna o aprendizado de competências inéditas progressivamente mais eficiente, sem perda excessiva das anteriores e com custo computacional competitivo.
+
+### Conclusões conceituais
+
+- Pesos, gradientes e representações neurais continuam fundamentais, mas atualizações convencionais podem causar interferência entre competências.
+- **Esquecimento catastrófico** (perder o que já sabia) e **perda de plasticidade** (perder a capacidade de aprender coisas novas) são problemas distintos e devem ser medidos separadamente.
+- A arquitetura de longo prazo considera três tipos de plasticidade: **paramétrica** (pesos), **conceitual** (unidades e conceitos) e **estrutural** (a própria organização).
+- O motor de abstrações usa as unidades de três faces (neural, estrutural e experimental) da seção 3.1.
+- Possibilidade futura: um **controlador de plasticidade** que decide quando registrar experiências, revisar conceitos, atualizar pesos ou alterar estruturas.
+- A especialização em domínios (medicina, programação, finanças etc.) deve **surgir da aprendizagem**, sem exigir arquiteturas diferentes desde o início.
+
+### Fora do escopo atual
+
+Múltiplas instâncias, fusão de conhecimentos entre modelos e arquitetura distribuída. Também não se antecipam controladores complexos nem mecanismos estruturais antes de evidência experimental (decisão 016).

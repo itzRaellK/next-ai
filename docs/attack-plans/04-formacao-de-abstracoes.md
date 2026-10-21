@@ -251,3 +251,113 @@ Leitura (interpretação, não conclusão):
 - Com chave, padrões nunca vistos rendem bem menos que pares novos de padrões conhecidos (por exemplo, `chain:box>safe` 0,34 contra 0,80). A rede usa parcialmente a identidade aprendida dos padrões, e não só a igualdade.
 - As curvas de poucos exemplos quase não sobem nas famílias com chave: a referência não aprende rápido com poucas demonstrações. É o que H1 espera de um aprendiz com unidades fixas, mas ela ainda não cumpre a condição mínima de 0,90 para servir de comparação.
 - A validação oscila no fim do treino (0,87 → 0,77). Antes de mexer no tamanho da rede, o próximo passo é calibrar a quantidade e a seleção das experiências (pendência acima), usando os 23 minutos de folga do orçamento.
+
+### 21/10/2026 — Plano da calibração do DAgger
+
+Autorização do usuário: uma sessão de testes de até 4 horas, com o computador ligado. É uma exceção para calibração; o orçamento de 60 minutos do protocolo (decisão 016) continua valendo para as execuções comparadas.
+
+Só diagnósticos, decididos pela validação (decisão 017); a origem externa não é usada. Configuração base: C + DAgger, como na execução acima.
+
+- **Experimento 1, quantidade:** sementes 0, 1 e 2 em paralelo, 16.000 experiências, validação a cada 1.000. Com taxa de aprendizado constante, a curva de uma execução longa equivale às execuções curtas de 4, 8, 12 e 16 mil. Em paralelo, os tempos servem só de referência, não de custo formal. A memória de correções guarda as 100.000 mais recentes (~6.000 experiências).
+  - Critério: menor quantidade em que a média das 3 sementes fica em pelo menos 0,90 de acerto sozinho em dois pontos seguidos. Se nenhuma chegar lá, registrar o platô e não aumentar a quantidade às cegas.
+  - Consequência para o protocolo: hoje o treino principal leva 12,6 min para 4.000 experiências e a fase de poucos exemplos, 22 min. Mais de ~7.000 experiências estoura 60 min. Mudar `train_experiences` ou o orçamento é decisão do usuário, e a mudança vale para todos os aprendizes.
+- **Experimento 2, seleção:** na quantidade escolhida, variar só a proporção de correções no lote (`correction_fraction` 0,25 e 0,75, contra 0,5). Planejado depois do resultado do experimento 1.
+
+### 21/10/2026 — Calibração, experimento 1: quantidade de experiências
+
+C + DAgger, sementes 0, 1 e 2 em paralelo, 16.000 experiências, validação da v2 ([registros](../../experiments/v2/diagnostics/), `v2-C-dagger-16k`). Cerca de 42 min por semente, rodando as três juntas.
+
+| Experiências | 1k | 2k | 3k | 4k | 6k | 8k | 9k | 10k | 12k | 13k | 14k | 15k | 16k |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Acerto sozinho (média) | 0,57 | 0,63 | 0,75 | 0,72 | 0,76 | 0,81 | 0,87 | 0,83 | 0,85 | 0,89 | **0,91** | **0,90** | 0,88 |
+| Acerto com histórico do professor | 0,77 | 0,80 | 0,85 | 0,84 | 0,86 | 0,88 | 0,90 | 0,90 | 0,92 | 0,91 | 0,93 | 0,94 | 0,92 |
+
+Medidas ao final das 16.000 (sementes 0 · 1 · 2):
+
+| Medida | Resultado | Antes, 4.000 experiências (PC do trabalho, mesma validação) |
+|---|---|---|
+| Contrafactual (tarefa e gêmeo) | 0,77 · 0,82 · 0,74 (~35 pares cada) | 0,36 |
+| Pares novos de padrões conhecidos | 0,89 · 0,81 · 0,81 | 0,63 |
+| Padrões nunca vistos | 0,19 · 0,67 · 0,30 | 0,56 |
+| Mudança de regra, 64 demonstrações | 0,58 · 0,67 · 0,83 | 0,64 |
+| Retenção | 0,79 · 0,88 · 0,97 | 0,72 |
+| Correções recebidas | ~150.000 a 162.000 | — |
+| Pico de VRAM reservada | ~510 MB por processo | — |
+
+- **Critério atingido em 14.000 experiências**, mas sem folga: a média oscila entre 0,85 e 0,91 a partir de 9.000, e voltou a 0,88 em 16.000. A validação tem 60 tarefas por semente, então cada ponto oscila uns ±0,05.
+- Treinar mais melhorou muito a relação de igualdade nos padrões conhecidos (contrafactual de 0,36 para ~0,78), mas **não** a generalização para padrões nunca vistos, que ficou instável entre sementes. A interpretação é que a rede aprendeu a comparar padrões que conhece, sem uma regra que valha para identificadores novos. É uma hipótese que os testes causais podem verificar.
+- **Consequência para o protocolo (decisão do usuário):** chegar a 0,90 exige ~14.000 experiências. Pelas medições de ontem, o treino principal sozinho levaria uns 30 a 40 min, e a fase de poucos exemplos, outros 22. Isso passa de 60 min. Opções: ampliar o orçamento por execução, reduzir o custo da fase de poucos exemplos ou aceitar a referência abaixo do mínimo, o que contraria a regra registrada.
+
+### 21/10/2026 — Calibração, experimento 2: proporção de correções no lote
+
+Mesma base do experimento 1, variando só `correction_fraction` (`--correction-fraction`, opção nova do diagnóstico). Sementes 0, 1 e 2; 0,25 e 0,75 rodaram em 6 processos paralelos (~60 min cada); 0,5 é o experimento 1.
+
+| Correções no lote | Acerto sozinho, média da curva (s0 · s1 · s2) | Média dos 3 últimos pontos | Média em 4k | Primeiro par de pontos ≥ 0,90 |
+|---|---|---|---|---|
+| 0,25 | 0,76 · 0,72 · 0,74 | 0,86 · 0,82 · 0,87 | 0,66 | não atingido |
+| 0,50 | 0,80 · 0,80 · 0,79 | 0,90 · 0,88 · 0,91 | 0,72 | 14k–15k |
+| **0,75** | **0,84 · 0,82 · 0,85** | **0,92 · 0,89 · 0,95** | **0,80** | 14k–15k (0,92 já em 12k) |
+
+| Medida ao final (s0 · s1 · s2) | 0,25 | 0,50 | 0,75 |
+|---|---|---|---|
+| Contrafactual | 0,77 · 0,61 · 0,61 | 0,77 · 0,82 · 0,74 | 0,80 · 0,76 · 0,87 |
+| Pares novos de padrões conhecidos | 0,78 · 0,81 · 0,78 | 0,89 · 0,81 · 0,81 | 0,63 · 0,81 · 0,93 |
+| Padrões nunca vistos | 0,70 · 0,30 · 0,52 | 0,19 · 0,67 · 0,30 | 0,37 · 0,41 · 0,37 |
+| Mudança de regra, 64 demonstrações | 1,00 · 0,83 · 0,42 | 0,58 · 0,67 · 0,83 | 0,58 · 0,33 · 0,75 |
+| Retenção | 0,88 · 0,79 · 0,91 | 0,79 · 0,88 · 0,97 | 0,94 · 0,85 · 0,97 |
+| Correções recebidas (mil) | 169 · 166 · 178 | 162 · 149 · 152 | 142 · 144 · 129 |
+
+- Efeito de dose no acerto sozinho: em cada semente, 0,25 < 0,50 < 0,75 na média da curva. Com 0,75, a rede aprende mais cedo e erra menos, então as tentativas ficam mais curtas e recebem menos correções.
+- As medidas explicativas (padrões, mudança de regra) variam muito entre sementes, com 12 a 35 tarefas por medida, e não mostram efeito claro. A mudança de regra com 0,75 ficou abaixo da média de 0,50 (0,55 contra 0,69); é ruído possível, não conclusão.
+- Como a tendência continua, a proporção 0,9 foi testada em seguida.
+
+### 21/10/2026 — Parecer da calibração e orientação do revisor
+
+**Parecer do agente local** (com os experimentos concluídos até aqui, sem o 0,9):
+
+- O ambiente de casa é confiável: execuções reproduzíveis e ~500 MB de VRAM por processo.
+- A referência atinge a condição mínima de 0,90 com ~14.000 experiências, cerca de 3,5× o protocolo atual. Mais correções no lote (0,75) ajudam em todas as sementes, mas o acerto oscila ±0,05 entre pontos.
+- Aprendeu a relação de igualdade nos padrões conhecidos (contrafactual ~0,78), mas não generaliza para padrões nunca vistos (0,19 a 0,70). Hipótese: compara padrões que conhece, sem uma regra de igualdade geral; os testes causais podem verificar.
+- No protocolo com o treino curto, não dominou nenhuma família nova com até 64 demonstrações; falta repetir com a configuração calibrada.
+- Com ~14.000 experiências, o protocolo passa de 60 min. Opções apresentadas: A, orçamento de ~90 min; B, fase de poucos exemplos mais barata; C, aceitar a referência abaixo de 0,90. Recomendação: A.
+
+**Orientação do agente revisor** (trazida pelo usuário):
+
+- Leitura: a referência tem capacidade para aprender o ambiente; o contrafactual indica aprendizado relacional no domínio conhecido; a generalização para padrões novos é inconsistente; a margem de VRAM não implica margem de tempo. O ponto central é a diferença entre **dominar o ambiente** e **aprender rapidamente algo novo**: H1 pergunta se abstrações deixam os desafios seguintes mais baratos, não se o modelo chega lá com 14 mil experiências.
+- Também recomenda a **opção A**, com condições:
+  1. o limite de 90 min vale igualmente para os dois aprendizes;
+  2. a mudança de 4.000 para ~14.000 experiências é registrada como **emenda formal ao protocolo**;
+  3. orçamento de tempo e orçamento de aprendizagem são coisas diferentes: um aprendiz que domina com 5.000 experiências não deve ser obrigado a consumir 14.000. Registrar as curvas e comparar também o **custo até atingir a competência**;
+  4. não escolher entre 0,75 e 0,90 de correções antes do resultado do 0,9;
+  5. 3 sementes na calibração e **pelo menos 5** na comparação formal.
+- Ordem de prioridade proposta: concluir a calibração e preservar os resultados → testes causais dos padrões → controle com memória consultável (decisão 017) → motor mínimo de abstrações. Não ampliar o escopo com controladores complexos, múltiplas instâncias ou mecanismos estruturais sem evidência.
+- Estado das hipóteses: nenhuma de H1 a H5 foi confirmada ou refutada; a formação dinâmica de abstrações ainda não foi comparada.
+
+**Pendente com o usuário:** confirmar a emenda (orçamento de 90 min e quantidade de experiências) antes de rodar o protocolo calibrado. Conceitos da discussão arquitetural na [seção 10 do protocolo](../plans/formacao-de-abstracoes.md#10-orientações-da-revisão-de-21102026); documento completo do revisor em [contexto-formacao-abstracoes-2026-10-21.md](../plans/contexto-formacao-abstracoes-2026-10-21.md).
+
+**Resposta do agente local a um ponto do revisor:** os ~500 MB são o pico do alocador do PyTorch (`max_memory_reserved`), sem o contexto da GPU (o runtime do ROCm, normalmente algumas centenas de MB). O consumo total do processo ainda não foi medido.
+
+### 21/10/2026 — Calibração, experimento 2b: proporção 0,9 e fechamento
+
+`correction_fraction = 0,9`, sementes 0, 1 e 2 em paralelo, 16.000 experiências (~48 a 52 min cada). A primeira tentativa foi interrompida por uma suspensão do Windows ([incidente](../incidents/2026-10-21-suspensao-durante-calibracao.md)); os registros parciais ficaram em `experiments/v2/diagnostics/interrompidos/` e não entram aqui.
+
+| Medida (s0 · s1 · s2) | 0,50 | 0,75 | 0,90 |
+|---|---|---|---|
+| Acerto sozinho, média da curva | 0,80 · 0,80 · 0,79 | 0,84 · 0,82 · 0,85 | 0,82 · 0,82 · 0,85 |
+| Média dos 3 últimos pontos | 0,90 · 0,88 · 0,91 | 0,92 · 0,89 · 0,95 | 0,90 · 0,93 · 0,95 |
+| Média das sementes ≥ 0,90 | 14k–15k; 0,88 em 16k | 12k; 0,89 em 13k; 14k–16k | **13k a 16k sem queda** (0,91 · 0,92 · 0,93 · 0,93) |
+| Contrafactual | 0,77 · 0,82 · 0,74 | 0,80 · 0,76 · 0,87 | 0,83 · 0,88 · 0,87 |
+| Pares novos de padrões conhecidos | 0,89 · 0,81 · 0,81 | 0,63 · 0,81 · 0,93 | 0,96 · 0,81 · 0,96 |
+| Padrões nunca vistos | 0,19 · 0,67 · 0,30 | 0,37 · 0,41 · 0,37 | 0,74 · 0,56 · 0,37 |
+| Mudança de regra, 64 demonstrações | 0,58 · 0,67 · 0,83 | 0,58 · 0,33 · 0,75 | 0,42 · 0,58 · 1,00 |
+| Retenção | 0,79 · 0,88 · 0,97 | 0,94 · 0,85 · 0,97 | 0,91 · 0,97 · 0,94 |
+| Correções recebidas (mil) | 162 · 149 · 152 | 142 · 143 · 129 | 150 · 139 · 128 |
+
+**Fechamento (escolha técnica do agente pela validação, decisão 017):**
+
+- No critério principal, 0,75 e 0,9 empatam: a mesma média da curva e diferenças de até 0,04 entre sementes. Ambos superam 0,5 e 0,25.
+- Desempate pela estabilidade: com 0,9, a média das sementes chega a 0,90 em 13.000 experiências e não volta a cair até 16.000; com 0,75 e 0,5, ela oscila em torno do limiar.
+- As medidas explicativas também favorecem 0,9 (contrafactual e pares novos), mas não decidem a escolha (decisão 017), e as de padrões nunca vistos e de mudança de regra seguem muito variáveis entre sementes.
+- **Configuração candidata:** C + DAgger com `correction_fraction = 0,9`.
+- **Quantidade proposta:** 16.000 experiências, em vez das ~14.000 da proposta anterior. Em 14.000, a semente 0 ainda estava abaixo de 0,90 (0,88); 16.000 dá margem dentro dos dados medidos. Proposta, não decisão: depende da emenda e do tempo real no piloto. Estimativa não medida: com um processo só, o treino principal levaria ~35 a 45 min, e com a fase de poucos exemplos (22 min com a referência antiga) o total ficaria em ~60 a 70 min, dentro dos 90 propostos.
+- Limitações: 3 sementes; validação de 60 tarefas por semente (±0,05 por ponto); tempos medidos com processos em paralelo, que não valem como custo formal.

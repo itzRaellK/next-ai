@@ -19,6 +19,7 @@ Aqui registramos ideias, decisões, planos, experimentos, resultados e incidente
 - [Plano de ataque 04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md): primeiro experimento da arquitetura própria; ambiente v2 e protocolo concluídos; referência com unidades fixas em calibração.
 - [Plano de ataque 05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md): interface só com o cubo em three.js, abrindo sozinha para mostrar o progresso das execuções; concluída: cubo translúcido com painel de progresso ao lado.
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): proposta de arquitetura própria, princípios, hipóteses, precedentes e questões em aberto.
+- [Contexto da revisão de 21/10/2026](plans/contexto-formacao-abstracoes-2026-10-21.md): documento do agente revisor sobre direção, plasticidade, comparação justa e próximos passos do plano 04; orientação, não decisão.
 - [Laboratório desktop: cubo ao vivo](plans/desktop-lab.md): como as execuções publicam progresso e o cubo em three.js as acompanha; verificação e limites.
 - [Plano de ataque 06 — Ambiente no PC de casa](attack-plans/06-ambiente-pc-de-casa.md): migração para a Radeon RX 7600 com ROCm; concluído, com testes e custo medido.
 - [Ambiente local](plans/ambiente-local.md): PC de casa (ativo) e PC do trabalho (histórico), com verificações e receita de recriação.

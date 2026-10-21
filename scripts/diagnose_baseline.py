@@ -112,6 +112,8 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--recent-fraction", type=float, default=0.0)
     parser.add_argument("--dagger", action="store_true", help="aprender também com as correções do professor")
+    parser.add_argument("--correction-fraction", type=float, default=BaselineConfig().correction_fraction,
+                        help="parte do lote vinda das correções, com --dagger")
     parser.add_argument("--time-limit", type=float, default=ProtocolConfig().time_limit_s,
                         help="orçamento em segundos (decisão 016)")
     parser.add_argument("--margin", type=float, default=120.0, help="segundos reservados para gravar o resultado")
@@ -123,7 +125,8 @@ def main():
 def diagnose(args, live):
 
     config = replace(BaselineConfig(), steps_per_experience=args.steps_per_experience, lr=args.lr,
-                     recent_fraction=args.recent_fraction, use_corrections=args.dagger)
+                     recent_fraction=args.recent_fraction, use_corrections=args.dagger,
+                     correction_fraction=args.correction_fraction)
     vocab = Vocabulary(0)
     rules = Rules.default()
     learner = TransformerLearner(vocab, config, args.seed)
