@@ -482,3 +482,24 @@ Registrado **antes** de qualquer execução. O motor fica congelado na tag `moto
 - Os mesmos números são registrados para o Transformer e para o motor acoplado, sem critério de vitória: o objetivo é saber se o motor generaliza além do que foi desenhado, não comparar.
 
 **O que não vale:** mudar o motor, os limites de aceitação ou a percepção depois de ver os resultados. Se isso acontecer, a rodada vira exploratória e precisa de um teste novo.
+
+### 22/10/2026 — Resultado do teste de nível 2: motor congelado
+
+Motor na tag `motor-piloto-1`, sem alteração (conferido com `git diff`). Mundo v3 no commit seguinte ao registro prévio; protocolo com a emenda da decisão 023. Registros em [experiments/v3/runs/](../../experiments/v3/runs/).
+
+| Semente | Experiências até dominar o treino | Acerto externo no treino | E90 `label:box` · `label:drawer` · `label:door` | Famílias com E90 ≤ 16 |
+|---|---|---|---|---|
+| 0 | 1.194 (parou ao dominar) | 0,96 | 16 · 16 · 8 | 3 |
+| 1 | 1.133 | 0,98 | 16 · 64 · 16 | 2 |
+| 2 | 2.219 | 0,99 | não domina · não domina · 16 | 1 |
+
+**Inspeção da biblioteca**, reproduzindo o protocolo de cada semente com o motor congelado: antes das demonstrações de etiqueta, **nenhuma** unidade de abrir recipiente tinha condição de igualdade. Depois de 16 demonstrações de cada família, em todas as sementes, a unidade de abrir daquele tipo foi **revisada** e ganhou a condição *existe um parceiro com o atributo 1 igual ao do alvo*. Exemplo (semente 0): *lift(alvo) se o alvo é uma caixa, sem ação anterior, ainda fechada, e existe um parceiro com o atributo 1 igual ao do alvo*. Na semente 2, as unidades de caixa e gaveta ficaram com um padrão constante junto da relação (`pattern:10`, `pattern:1`), o que explica por que não dominou essas famílias.
+
+**Veredito pelos critérios registrados: formou a abstração.** Duas das três sementes dominaram pelo menos 2 famílias com até 16 demonstrações, e a biblioteca contém a unidade que relaciona o recipiente à etiqueta pela igualdade.
+
+Ressalvas:
+- A unidade não cita o tipo "etiqueta": a condição é "algum parceiro com o mesmo padrão". Neste mundo, só a etiqueta compartilha o padrão do recipiente, então as duas regras são equivalentes aqui, mas não necessariamente num mundo com mais coincidências.
+- A relação foi formada por revisão, reaproveitando a igualdade que o motor já sabia usar. É o nível 2 por definição; não diz nada sobre o nível 3 (relações que a linguagem não expressa).
+- 3 sementes, piloto; uma semente ficou presa a padrões decorados.
+
+Referências (motor acoplado e Transformer) em andamento.

@@ -1,5 +1,6 @@
 """Verifica a referência com unidades fixas antes do treino real."""
 
+from dataclasses import replace
 import math
 import unittest
 
@@ -8,10 +9,10 @@ import torch
 from next_ai.abstraction.baseline import BaselineConfig, TransformerLearner
 from next_ai.abstraction.protocol import decode_action, demonstration
 from next_ai.abstraction.transformer import IGNORE_INDEX, Transformer, TransformerConfig, parameter_breakdown
-from next_ai.abstraction.world import Rules, Vocabulary, make_task
+from next_ai.abstraction.world import SYMBOLS, Rules, Vocabulary, make_task
 
 
-TINY = TransformerConfig(context_length=128, d_model=32, n_layers=2, n_heads=4, ffn_hidden=64)
+TINY = TransformerConfig(vocab_size=len(SYMBOLS), context_length=128, d_model=32, n_layers=2, n_heads=4, ffn_hidden=64)
 
 
 class TransformerTests(unittest.TestCase):
@@ -73,6 +74,12 @@ class LearnerTests(unittest.TestCase):
         self.learner = TransformerLearner(self.vocab, config, seed=0)
         self.task = make_task("open:door", 0)
         self.demo = demonstration(self.task, self.vocab, Rules.default())
+
+    def test_default_network_covers_every_symbol_of_the_world(self):
+        learner = TransformerLearner(self.vocab, BaselineConfig(device="cpu"), seed=0)
+        self.assertGreaterEqual(learner.model.embed.num_embeddings, self.vocab.size)
+        with self.assertRaises(ValueError):
+            TransformerLearner(self.vocab, BaselineConfig(model=replace(TINY, vocab_size=self.vocab.size - 1), device="cpu"))
 
     def test_actions_are_always_well_formed(self):
         observed = self.demo[:6]

@@ -12,12 +12,13 @@ import random
 import torch
 
 from next_ai.abstraction.transformer import IGNORE_INDEX, Transformer, TransformerConfig, parameter_breakdown
-from next_ai.abstraction.world import ACTIONS, MAX_OBJECTS, Vocabulary, obj_symbol
+from next_ai.abstraction.world import ACTIONS, MAX_OBJECTS, SYMBOLS, Vocabulary, obj_symbol
 
 
 @dataclass(frozen=True)
 class BaselineConfig:
-    model: TransformerConfig = field(default_factory=TransformerConfig)
+    # O vocabulário acompanha a versão do mundo (a v3 tem um símbolo a mais que a v2).
+    model: TransformerConfig = field(default_factory=lambda: TransformerConfig(vocab_size=len(SYMBOLS)))
     lr: float = 1e-3
     weight_decay: float = 0.01
     batch_size: int = 32
@@ -50,6 +51,8 @@ class TransformerLearner:
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = torch.device(device)
+        if config.model.vocab_size < vocab.size:
+            raise ValueError(f"A rede tem {config.model.vocab_size} IDs, mas o mundo usa {vocab.size}.")
         self.model = Transformer(config.model).to(self.device)
         self.act_device = torch.device(config.act_device)
         # Cópia usada para agir; é sincronizada com a de treino quando os pesos mudam.
