@@ -25,11 +25,13 @@ def main():
     parser.add_argument("--steps-per-experience", type=int, default=BaselineConfig().steps_per_experience)
     parser.add_argument("--recent-fraction", type=float, default=BaselineConfig().recent_fraction)
     parser.add_argument("--dagger", action="store_true", help="aprender também com as correções do professor")
+    parser.add_argument("--correction-fraction", type=float, default=BaselineConfig().correction_fraction)
     args = parser.parse_args()
 
     protocol = QUICK if args.quick else ProtocolConfig()
     config = replace(BaselineConfig(), steps_per_experience=args.steps_per_experience,
-                     recent_fraction=args.recent_fraction, use_corrections=args.dagger)
+                     recent_fraction=args.recent_fraction, use_corrections=args.dagger,
+                     correction_fraction=args.correction_fraction)
     vocab = Vocabulary(protocol.vocab_seed)
     learner_config = config.to_dict()
     learner_config["parameters"] = TransformerLearner(vocab, config, 0).parameters()

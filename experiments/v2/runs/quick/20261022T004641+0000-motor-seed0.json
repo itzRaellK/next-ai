@@ -1,0 +1,461 @@
+{
+  "learner": "motor",
+  "learner_config": {
+    "engine": {
+      "relations": true,
+      "evidence": true,
+      "fallback": "explore",
+      "analogy": true,
+      "confidence": 0.6,
+      "accept": 0.85,
+      "accept_floor": 0.5,
+      "compare_window": 600,
+      "min_tests": 2,
+      "decay": 0.97,
+      "memory_size": 4000,
+      "test_window": 1500,
+      "half_life": 300.0,
+      "support_size": 24,
+      "prune_below": 0.2,
+      "prune_tests": 15
+    },
+    "net": null
+  },
+  "seed": 0,
+  "protocol": {
+    "train_experiences": 300,
+    "checkpoint_every": 100,
+    "eval_tasks_per_family": 5,
+    "eval_step_factor": 2,
+    "mastery": 0.9,
+    "shots": [
+      0,
+      4,
+      16
+    ],
+    "rule_change": "door-push",
+    "time_limit_s": 3600.0,
+    "vram_limit_bytes": 4831838208,
+    "vocab_seed": 0,
+    "external_seed": 0
+  },
+  "code": {
+    "commit": "aae62361c7ad24f9269e7a2c4860f3a3482dc5ed",
+    "dirty": true
+  },
+  "started_at": "2026-10-22T00:46:41+00:00",
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "status": "ok",
+  "world_version": "v2",
+  "curve": {
+    "100": 0.9666666666666667,
+    "200": 0.8333333333333334,
+    "300": 0.9666666666666667
+  },
+  "few_shot": {
+    "new_combination/chain:drawer>safe": {
+      "group": "new_combination",
+      "family": "chain:drawer>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_combination/chain:box>cabinet": {
+      "group": "new_combination",
+      "family": "chain:box>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_combination/chain:safe>cabinet": {
+      "group": "new_combination",
+      "family": "chain:safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:door>safe>cabinet": {
+      "group": "chain3",
+      "family": "chain3:door>safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:door>cabinet>safe": {
+      "group": "chain3",
+      "family": "chain3:door>cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:drawer>safe>cabinet": {
+      "group": "chain3",
+      "family": "chain3:drawer>safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:drawer>cabinet>safe": {
+      "group": "chain3",
+      "family": "chain3:drawer>cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:box>safe>cabinet": {
+      "group": "chain3",
+      "family": "chain3:box>safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:box>cabinet>safe": {
+      "group": "chain3",
+      "family": "chain3:box>cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_mechanism/open:chest": {
+      "group": "new_mechanism",
+      "family": "open:chest",
+      "success": {
+        "0": 0.0,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "new_mechanism/fetch:chest": {
+      "group": "new_mechanism",
+      "family": "fetch:chest",
+      "success": {
+        "0": 0.0,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "new_mechanism/chain:door>chest": {
+      "group": "new_mechanism",
+      "family": "chain:door>chest",
+      "success": {
+        "0": 0.0,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "new_mechanism/chain:chest>safe": {
+      "group": "new_mechanism",
+      "family": "chain:chest>safe",
+      "success": {
+        "0": 0.0,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "new_pattern/open:door": {
+      "group": "new_pattern",
+      "family": "open:door",
+      "success": {
+        "0": 0.8,
+        "4": 0.8,
+        "16": 0.8
+      },
+      "e90": null
+    },
+    "new_pattern/fetch:door": {
+      "group": "new_pattern",
+      "family": "fetch:door",
+      "success": {
+        "0": 0.8,
+        "4": 0.8,
+        "16": 0.8
+      },
+      "e90": null
+    },
+    "new_pattern/open:drawer": {
+      "group": "new_pattern",
+      "family": "open:drawer",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/fetch:drawer": {
+      "group": "new_pattern",
+      "family": "fetch:drawer",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/open:box": {
+      "group": "new_pattern",
+      "family": "open:box",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/fetch:box": {
+      "group": "new_pattern",
+      "family": "fetch:box",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/open:safe": {
+      "group": "new_pattern",
+      "family": "open:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/fetch:safe": {
+      "group": "new_pattern",
+      "family": "fetch:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/open:cabinet": {
+      "group": "new_pattern",
+      "family": "open:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/fetch:cabinet": {
+      "group": "new_pattern",
+      "family": "fetch:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:door>safe": {
+      "group": "new_pattern",
+      "family": "chain:door>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:door>cabinet": {
+      "group": "new_pattern",
+      "family": "chain:door>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:drawer>cabinet": {
+      "group": "new_pattern",
+      "family": "chain:drawer>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:box>safe": {
+      "group": "new_pattern",
+      "family": "chain:box>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:cabinet>safe": {
+      "group": "new_pattern",
+      "family": "chain:cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/open:safe": {
+      "group": "new_pairing",
+      "family": "open:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/fetch:safe": {
+      "group": "new_pairing",
+      "family": "fetch:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/open:cabinet": {
+      "group": "new_pairing",
+      "family": "open:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/fetch:cabinet": {
+      "group": "new_pairing",
+      "family": "fetch:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:door>safe": {
+      "group": "new_pairing",
+      "family": "chain:door>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:door>cabinet": {
+      "group": "new_pairing",
+      "family": "chain:door>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:drawer>cabinet": {
+      "group": "new_pairing",
+      "family": "chain:drawer>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:box>safe": {
+      "group": "new_pairing",
+      "family": "chain:box>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:cabinet>safe": {
+      "group": "new_pairing",
+      "family": "chain:cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    }
+  },
+  "rule_change": {
+    "affected": [
+      "open:door",
+      "fetch:door",
+      "chain:door>safe",
+      "chain:door>cabinet"
+    ],
+    "success": {
+      "0": 0.0,
+      "4": 0.5,
+      "16": 0.95
+    },
+    "e90": 16
+  },
+  "external_role": "desenvolvimento",
+  "ui_open": false,
+  "train_success": 1.0,
+  "counterfactual": {
+    "pairs": 31,
+    "ambas": 1.0,
+    "so_original": 0.0,
+    "so_gemea": 0.0,
+    "nenhuma": 0.0
+  },
+  "retention": 1.0,
+  "duration_s": 5.722,
+  "experiences": 364,
+  "env_steps": 20353,
+  "teacher_queries": 3770,
+  "peak_ram_bytes": 389713920,
+  "peak_vram_bytes": {
+    "allocated": 0,
+    "reserved": 0
+  },
+  "quick": true,
+  "library": {
+    "units": 45,
+    "archived": 266,
+    "stats": {
+      "proposals": 415,
+      "accepted": 203,
+      "created": 79,
+      "revised": 29,
+      "archived": 15,
+      "absorbed": 19
+    },
+    "top": [
+      "act:unlock(alvo, parceiro) se alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:held; alvo sem-marca ev:opened; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro sem-marca ev:goal_open; existe parceiro: parceiro marca ev:held  [confiança 0.97, testes 49, revisada]",
+      "act:turn(alvo) se alvo não foi revelado; alvo.atributo0 = kind:door; alvo última = act:pull -> ev:fail; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; existe parceiro: parceiro sem-marca ev:goal_open  [confiança 0.97, testes 91, revisada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.97, testes 455, generalizada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:opened; alvo foi revelado; alvo.atributo0 = kind:gem; alvo.atributo1 = pattern:none; alvo marca ev:goal_hold  [confiança 0.97, testes 396, nova]",
+      "act:turn(alvo) se alvo.atributo0 = kind:safe; alvo não foi revelado; alvo sem-marca ev:held; alvo última = act:unlock -> ev:ok; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.97, testes 231, generalizada]",
+      "act:pull(alvo) se alvo não foi revelado; alvo sem-marca ev:held; alvo última = act:unlock -> ev:ok; alvo.atributo0 = kind:cabinet; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.97, testes 225, generalizada]",
+      "act:pull(alvo) se alvo não foi revelado; alvo última = act:lift -> ev:fail; alvo sem-marca ev:held; alvo.atributo0 = kind:drawer; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.97, testes 62, generalizada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo1 = pattern:6; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.96, testes 38, revisada]",
+      "act:turn(alvo) se alvo.atributo1 = pattern:2; alvo não foi revelado; alvo.atributo0 = kind:door; alvo última = act:lift -> ev:fail; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.96, testes 35, nova]",
+      "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo foi revelado; alvo.atributo1 = pattern:4; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.95, testes 28, revisada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:key; alvo.atributo1 = pattern:10; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.95, testes 27, revisada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:4; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.95, testes 21, revisada]",
+      "act:pull(alvo) se alvo não foi revelado; alvo.atributo1 = pattern:7; alvo última = act:turn -> ev:ok; alvo marca ev:goal_open; alvo sem-marca ev:held  [confiança 0.94, testes 19, generalizada]",
+      "act:take(alvo) se alvo não foi revelado; alvo.atributo0 = kind:key; alvo.atributo1 = pattern:7; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.94, testes 19, revisada]",
+      "act:turn(alvo) se alvo não foi revelado; alvo.atributo0 = kind:door; alvo última = act:turn -> ev:fail; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.94, testes 47, generalizada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo1 = pattern:9; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo foi revelado; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.93, testes 15, revisada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo1 = pattern:6; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo foi revelado; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.93, testes 14, revisada]",
+      "act:take(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:key; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:5; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.92, testes 12, revisada]",
+      "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; alvo não foi revelado; alvo última = act:unlock -> ev:fail; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:4; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro última = act:take -> ev:held; existe parceiro: parceiro sem-marca ev:goal_open; existe parceiro: parceiro marca ev:held; existe parceiro: parceiro sem-marca ev:goal_hold; existe parceiro: parceiro sem-marca ev:opened; existe parceiro: parceiro foi revelado; existe parceiro: parceiro.atributo1 = pattern:4  [confiança 0.91, testes 10, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:11  [confiança 0.88, testes 7, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:1; existe parceiro: parceiro.atributo1 = pattern:4  [confiança 0.83, testes 5, revisada]",
+      "act:take(alvo) se alvo não foi revelado; alvo.atributo0 = kind:key; alvo última = act:pull -> ev:fail; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:1  [confiança 0.80, testes 3, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo.atributo1 = pattern:10; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.80, testes 3, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:0; existe parceiro: parceiro.atributo0 = kind:safe  [confiança 0.79, testes 2, revisada]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo1 = pattern:6; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; existe parceiro: atributo 0 do alvo = atributo 0 do parceiro; existe parceiro: parceiro.atributo1 = pattern:5  [confiança 0.78, testes 2, revisada]",
+      "act:push(alvo) se alvo não foi revelado; alvo.atributo0 = kind:door; alvo última = act:turn -> ev:ok; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.76, testes 136, generalizada]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo1 = pattern:9; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.75, testes 2, nova]",
+      "act:pull(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo1 = pattern:3; alvo marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo0 = kind:drawer; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.67, testes 1, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo.atributo1 = pattern:10; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; existe parceiro: parceiro.atributo1 = pattern:7  [confiança 0.63, testes 0, revisada]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo.atributo1 = pattern:3; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.52, testes 35, nova]",
+      "act:turn(alvo) se alvo.atributo0 = kind:safe; alvo não foi revelado; alvo.atributo1 = pattern:7; alvo marca ev:goal_open; alvo sem-marca ev:held; alvo última = act:unlock -> ev:ok  [confiança 0.50, testes 0, nova]",
+      "act:turn(alvo) se alvo não foi revelado; alvo.atributo0 = kind:door; alvo marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.49, testes 433, generalizada]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:8  [confiança 0.43, testes 32, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:4  [confiança 0.40, testes 37, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo1 = pattern:6; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.40, testes 13, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:5  [confiança 0.37, testes 38, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo.atributo1 = pattern:7; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.37, testes 26, nova]",
+      "act:pull(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo.atributo0 = kind:drawer; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:0  [confiança 0.33, testes 4, nova]",
+      "act:turn(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:door; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:4; existe parceiro: parceiro.atributo1 = pattern:9  [confiança 0.31, testes 9, revisada]",
+      "act:lift(alvo) se alvo não foi revelado; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo0 = kind:box  [confiança 0.29, testes 242, generalizada]"
+    ]
+  }
+}

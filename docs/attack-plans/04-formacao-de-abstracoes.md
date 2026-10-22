@@ -110,7 +110,7 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 
 ## Passo 4 — Unidade de três faces e motor de formação (versão mínima)
 
-- [ ] O aprendiz propõe, testa, integra, revisa e rejeita unidades durante o aprendizado.
+- [x] O aprendiz propõe, testa, integra, revisa e rejeita unidades durante o aprendizado. Implementado em [engine.py](../../next_ai/abstraction/engine.py), com testes em [test_engine.py](../../tests/test_engine.py) (21/10/2026; registro abaixo).
 
 **Por quê:** é a ideia central a ser testada.
 
@@ -124,6 +124,45 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 - **Ablações:** sem face experimental; aceitação apenas por compressão.
 
 **Concluído quando:** o motor funcionar com testes em casos controlados, por exemplo recuperando um procedimento composto conhecido, e a biblioteca resultante puder ser inspecionada.
+
+### Desenho adotado em 21/10/2026 (escolha técnica do agente, reversível)
+
+Autorização do usuário: desenvolver o motor, acoplá-lo à estrutura existente e, ao final do bloco, rodar os testes para ver se ele ajuda.
+
+**Ideia:** a referência aprende uma política implícita nos pesos. O motor aprende **unidades explícitas**: regras do tipo "nesta situação, faça esta ação neste objeto", com variáveis no lugar de objetos concretos e condições que podem relacionar dois objetos (por exemplo, "o atributo 2 da chave é igual ao atributo 2 da fechadura"). Uma regra que vale para qualquer padrão, e não para o padrão 5 especificamente, é uma abstração reutilizável.
+
+| Parte | Como funciona |
+|---|---|
+| Percepção | Transforma o fluxo de IDs em uma cena de objetos: atributos de cada objeto, marcas recebidas (eventos com um objeto), última ação sobre ele e o resultado dela, e quem o revelou ao ser aberto. Não sabe o que cada ID significa |
+| Face estrutural | A regra: ação, condições sobre o alvo e, se preciso, sobre um parceiro (para destrancar, a chave usada; para as outras ações, "existe um objeto tal que..."), incluindo igualdade entre atributos |
+| Face experimental | Confirmações e refutações de cada regra, medidas toda vez que ela se aplica e o professor faz outra coisa ou a mesma coisa; com decaimento, para as evidências recentes pesarem mais |
+| Formação | Erro → propõe: generaliza a regra mais parecida (mantém só as condições comuns aos casos, ou seja, troca constantes por variáveis) ou cria uma regra específica. Testa a proposta contra a memória de episódios; aceita se a precisão passar do limite. Contradição → revisa a regra acrescentando uma condição que separe os casos certos do errado |
+| Escolha da ação | Entre as regras aplicáveis, a de maior confiança (evidência) e, no empate, a mais específica |
+| Face neural (mínima) | Quando nenhuma regra confiável se aplica: na versão **acoplada**, decide o Transformer de referência, treinado com as mesmas experiências; na versão **isolada**, uma exploração aleatória entre ações bem formadas. Vetores por unidade ficam para depois |
+| Biblioteca | Inspecionável: cada regra traduzida em símbolos legíveis só para depuração |
+
+**Informação e premissas (registradas para a comparação justa):**
+- Recebe exatamente o que a referência recebe: tentativa, demonstração e correções do professor. Não acessa o planejador nem os nomes dos símbolos.
+- **Premissa de percepção, que a referência não tem explícita:** o motor sabe quais IDs iniciam eventos (os tipos de evento e as ações, sem saber qual é qual), quais são objetos e a aridade das ações. Corresponde à limitação já registrada de que "eventos são primitivas fornecidas, com tipo de evento explícito".
+- **Premissa de linguagem:** as condições possíveis são sobre objetos e relações de igualdade entre atributos. É o viés indutivo da arquitetura; a ablação sem relações mede o quanto ele pesa.
+
+**Variantes do piloto:** motor isolado; motor acoplado ao Transformer; ablação sem relações; ablação sem face experimental (aceita generalizações sem testar e escolhe só pela especificidade, ou seja, aceitação apenas por compressão). Referência: Transformer com DAgger 0,9.
+
+**Precedentes, do conhecimento do agente e não conferidos nesta sessão:** DreamCoder (bibliotecas de programas que crescem por compressão, com um modelo neural que guia a busca) inspira o ciclo propor-testar-integrar e a face neural, mas trabalha com programas inteiros e uma linguagem fixa de primitivas. A programação lógica indutiva (cláusula mais específica e generalização mínima de Plotkin, como no Progol) é a base da formação por generalização. O aprendizado por reforço relacional (Džeroski e colegas) aprende políticas com regras sobre objetos. A diferença aqui é a face experimental com revisão por condições, combinada com uma rede de apoio.
+
+### Conceitos do documento do revisor que viram algoritmo
+
+| Conceito | No motor agora | Por quê |
+|---|---|---|
+| Memória episódica (registro rápido com contexto) | Sim: cada cena e a ação do professor, com limite e amostragem | Base para testar propostas sem reprocessar tudo |
+| Memória de evidências (confirmações, refutações, condições) | Sim: é a face experimental | Separa regra útil de coincidência e permite revisar |
+| Velocidades de integração | Sim: registrar sempre; criar ou generalizar regra só em erro; revisar só com evidência suficiente | Evita reagir a ruído e mantém o custo baixo |
+| Arquivar não é apagar | Sim: regras rejeitadas ou substituídas vão para um arquivo com o motivo | Permite inspecionar e, no futuro, reviver |
+| Revisão por condições diante de contradição | Sim: especialização | Mudança de regra e exceções sem descartar o conceito |
+| Metaplasticidade | Parcial: decaimento das evidências; confiança acumulada torna a regra mais estável | Versão simples; a completa exige medir antes |
+| Plasticidade regulada dos pesos (máscara m(t)) | Não | Ainda não há rede no motor isolado; avaliar depois, com a rede acoplada |
+| Controlador de plasticidade | Não, além das heurísticas acima | O revisor pediu para não antecipar |
+| Crescimento estrutural, várias instâncias, fusão | Não | Fora do escopo (decisão 022 e documento do revisor) |
 
 ## Passo 5 — Comparação e conclusão
 
@@ -361,3 +400,59 @@ Mesma base do experimento 1, variando só `correction_fraction` (`--correction-f
 - **Configuração candidata:** C + DAgger com `correction_fraction = 0,9`.
 - **Quantidade proposta:** 16.000 experiências, em vez das ~14.000 da proposta anterior. Em 14.000, a semente 0 ainda estava abaixo de 0,90 (0,88); 16.000 dá margem dentro dos dados medidos. Proposta, não decisão: depende da emenda e do tempo real no piloto. Estimativa não medida: com um processo só, o treino principal levaria ~35 a 45 min, e com a fase de poucos exemplos (22 min com a referência antiga) o total ficaria em ~60 a 70 min, dentro dos 90 propostos.
 - Limitações: 3 sementes; validação de 60 tarefas por semente (±0,05 por ponto); tempos medidos com processos em paralelo, que não valem como custo formal.
+
+### 21/10/2026 — Passo 4: motor de formação de abstrações implementado
+
+[engine.py](../../next_ai/abstraction/engine.py) segue o desenho adotado acima, sem dependências novas e sem GPU na versão isolada. Condições guardadas como máscaras de bits: testar se uma unidade se aplica é uma operação.
+
+**Ajustes feitos durante a implementação, cada um motivado por um diagnóstico** (sondagens rápidas com 1.000 experiências, semente 0, validação e grupos reservados da origem `validation`; não são resultados do protocolo):
+
+| Versão | Validação | Combinações novas | Cadeias de 3 | Padrões nunca vistos | Pares novos | Problema encontrado |
+|---|---|---|---|---|---|---|
+| 1. Aceitação por precisão ≥ 0,85 | 0,97 | 1,00 | 0,94 | 0,76 | 1,00 | Com padrão novo, nenhuma unidade se aplicava: "abra a porta" é ambíguo quando há portas de distração (precisão ~0,7), foi rejeitada e sobraram unidades presas a padrões |
+| 2. + aplicação por analogia (unidade com menos condições violadas) | 0,98 | 1,00 | 0,94 | 0,73 | 1,00 | A analogia escolhia o objeto errado, porque as unidades certas continuavam específicas demais |
+| 3. + aceitação por ganho de previsão (aceita abaixo de 0,85 se acerta pelo menos tanto quanto a biblioteca nos mesmos casos) | 0,98 | 1,00 | 1,00 | 0,82 | 1,00 | Unidades que decoram casos venciam a comparação na própria memória |
+| 4. + compressão (a unidade geral absorve os seus casos particulares e eles saem da comparação) | 0,88 | 1,00 | 1,00 | 0,93 | 1,00 | Oscila no meio do treino; com 2.000 experiências: validação 0,97, padrões nunca vistos 0,98, 62 unidades |
+
+Ablações na versão 4 (1.000 experiências): **sem relações**, padrões nunca vistos 0,49 e pares novos 0,30, com o restante parecido; **sem face experimental**, o motor junta tudo em poucas unidades genéricas demais e a validação cai a 0,10.
+
+Exemplo de unidade formada (traduzida só para leitura): *pegar(alvo) se o alvo é do tipo chave, não está seguro, e existe um parceiro com o atributo 1 igual ao atributo 1 do alvo*, ou seja, "pegue a chave que combina com alguma fechadura", sem nenhum padrão decorado.
+
+Protocolo reduzido (`--quick`, 300 experiências, 5 tarefas externas por família): 6 s; acerto externo no treino 1,00; combinações novas e cadeias de 3 com E90 = 0; baú com E90 = 4; padrões nunca vistos com 13 de 15 famílias em E90 = 0; mudança de regra com E90 = 16; retenção 1,00.
+
+Testes: percepção (cenas, marcas, histórico e revelação), motor que **nunca lê nomes de símbolos** (vocabulário vendado), recuperação do procedimento da porta, transferência da igualdade para padrões nunca vistos (e queda sem relações), ações sempre bem formadas, snapshot e absorção. 53 testes na suíte.
+
+Limitações: a premissa de percepção e a linguagem de condições foram desenhadas com este tipo de mundo em mente (relacional, com objetos e atributos); a face neural é mínima (analogia por contagem de condições, ou a rede acoplada); as unidades são de um passo, e os procedimentos aparecem como cadeias de unidades ligadas pela "última ação", não como macros.
+
+### 21–22/10/2026 — Piloto do passo 5: motor contra a referência
+
+Protocolo registrado (4.000 experiências, 60 min, conjunto externo **de desenvolvimento**), sementes 0, 1 e 2, PC de casa. Registros em [experiments/v2/runs/](../../experiments/v2/runs/) (`20261022T0*`). As variantes do motor rodaram uma de cada vez; o Transformer e o motor acoplado, em lotes de 3 em paralelo, então os tempos deles valem como indicação, não como custo formal.
+
+| Medida (s0 · s1 · s2) | Transformer (DAgger 0,9) | Motor isolado | Motor + Transformer | Sem relações | Sem face experimental |
+|---|---|---|---|---|---|
+| Acerto externo no treino | 0,80 · 0,80 · 0,86 | 0,89 · 0,94 · 0,97 | 0,97 · 0,95 · 0,97 | 0,87 · 0,96 · 0,45 | 0,11 · 0,07 · 0,04 |
+| Contrafactual (ambas) | 0,51 · 0,51 · 0,61 | 0,94 · 1,00 · 0,98 | 0,98 · 0,90 · 0,95 | 0,90 · 0,98 · 0,31 | 0 |
+| Retenção | 0,76 · 0,80 · 0,84 | 0,89 · 0,70 · 0,95 | 0,96 · 0,97 · 0,95 | 0,35 · 0,89 · 0,00 | 0,15 · 0,09 · 0,06 |
+| Mudança de regra, E90 | não domina com 64 | 8 · 8 · 8 | 8 · 8 · 4 | 8 · 4 · 16 | não domina |
+| Combinações novas, dominadas | 0/3 em todas | 3/3 em todas | 3/3 em todas | 3/3 em todas | 0/3 |
+| Cadeias de 3, dominadas | 0/6 em todas | 6/6 em todas | 6 · 5 · 6 de 6 | 6/6 em todas | 0/6 |
+| Baú, dominadas | 0/4 em todas | 4/4 (E90 2 a 4) | 4/4 (E90 2 a 4) | 4 · 3 · 2 de 4 | 0/4 |
+| Padrões nunca vistos, dominadas | 8 · 8 · 11 de 15 | 13 · 13 · 15 de 15 | 15/15 em todas | 15/15 em todas | 1 · 1 · 0 |
+| Acerto sem demonstração, padrões nunca vistos | 0,69 · 0,63 · 0,70 | 0,87 · 0,93 · 0,91 | 0,95 · 0,90 · 0,97 | 0,50 · 0,64 · 0,29 | ~0,07 |
+| Tempo (min) | 48 · 48 · 43 | 1,0 · 0,7 · 0,8 | 8,5 · 14,5 · 8,9 | 1,9 · 1,8 · 2,5 | 3,6 · 3,6 · 3,9 |
+
+A regra de decisão aplicada ao motor isolado contra o Transformer, **relaxada** para 3 sementes e sem a exigência de referência competente, daria vantagem nos 4 grupos reservados (razão das demonstrações até dominar de 0,009 a 0,11; custo 0,02×). **Isso não é uma confirmação de H1.** Os motivos:
+
+1. A referência ficou abaixo da condição mínima de 0,90 (emenda de 16.000 experiências ainda pendente).
+2. A regra exige pelo menos 5 sementes e o conjunto externo final, escolhido por um avaliador separado depois de congelar as configurações (decisão 017).
+3. **Assimetria de desenvolvimento:** o motor foi ajustado (analogia, aceitação por ganho de previsão, compressão) olhando o acerto nos grupos reservados da origem `validation`; a referência foi calibrada só com as famílias de treino. Nenhum dos dois viu a origem `external`, mas o motor teve mais chances de se ajustar à transferência.
+4. **Premissas do motor:** a percepção de eventos e a linguagem de condições (objetos, atributos, igualdade) foram desenhadas conhecendo este mundo. As ablações mostram que a relação de igualdade responde pelos padrões novos, e a face experimental por quase todo o resto. Falta o controle com memória consultável (decisão 017).
+5. Os tempos do Transformer e do motor acoplado foram medidos em paralelo.
+
+Leitura (interpretação, não conclusão):
+- Neste mundo, unidades explícitas com relações e evidência aprendem tarefas inéditas com pouquíssimas demonstrações, ou nenhuma, onde o Transformer não aprende com 64.
+- O motor isolado oscila: a validação varia entre 0,87 e 0,97 durante o treino, e a retenção caiu a 0,70 numa semente. As regras continuam sendo trocadas depois de aprendidas.
+- O **acoplamento** resolve a instabilidade: a rede decide quando nenhuma unidade é confiável, e o resultado foi o melhor em quase tudo, com retenção de 0,95 a 0,97. As duas formas de aprender se complementam.
+- Sem relações, o motor ainda domina as famílias, mas precisa de mais demonstrações e fica instável (retenção 0,00 numa semente). Sem face experimental, não aprende.
+
+**Próximos passos propostos (decisão do usuário):** confirmar a emenda e rodar a referência calibrada (16.000 experiências); implementar o controle com memória consultável; congelar as configurações; avaliação formal com ≥ 5 sementes e a semente externa escolhida por um avaliador separado; e testar o motor num mundo com relações que ele não conhece (por exemplo, "maior que" em vez de "igual"), para medir o peso das premissas de linguagem.

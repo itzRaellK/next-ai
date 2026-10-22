@@ -11,8 +11,8 @@ A pergunta central: uma arquitetura que cria, revisa e reutiliza abstrações ex
 | Mundo sintético (recipientes, chaves, padrões e regras escondidas) | Versão 2, validada |
 | Protocolo de avaliação e regra de decisão da hipótese H1 | Registrados antes de qualquer treino |
 | Referência: Transformer pequeno (~810 mil pesos) com correções do professor (DAgger) | Calibrada: ~0,9 de acerto na validação com 16.000 experiências |
-| Motor de formação de abstrações | Ainda não iniciado |
-| Hipóteses H1 a H5 | Nenhuma testada |
+| Motor de formação de abstrações | Implementado; no piloto (3 sementes, sem validade formal), domina as tarefas inéditas com 0 a 4 demonstrações, onde o Transformer não domina com 64 |
+| Hipóteses H1 a H5 | H1 com piloto favorável (3 sementes, sem validade formal); nenhuma confirmada ou refutada |
 
 O trabalho ativo e os resultados de cada experimento estão no [plano 04](docs/attack-plans/04-formacao-de-abstracoes.md).
 
@@ -21,7 +21,7 @@ O trabalho ativo e os resultados de cada experimento estão no [plano 04](docs/a
 1. **Mundo sintético** ([world.py](next_ai/abstraction/world.py)): portas, cofres, gavetas e baús que se abrem com sequências de ações escondidas e chaves com o mesmo padrão da fechadura. O aprendiz só vê números, sem rótulos. Algumas famílias de tarefas ficam reservadas para medir se ele aprende coisas novas rápido.
 2. **Protocolo** ([protocol.py](next_ai/abstraction/protocol.py)): todo aprendiz passa pelas mesmas fases (treino, poucos exemplos em tarefas inéditas e mudança de regra), com a mesma informação e o mesmo orçamento, e é avaliado em tarefas que nunca usou para aprender.
 3. **Referência** ([transformer.py](next_ai/abstraction/transformer.py), [baseline.py](next_ai/abstraction/baseline.py)): um Transformer no padrão dos modelos abertos atuais, o grupo de controle.
-4. **Aprendiz com abstrações explícitas:** a próxima etapa da pesquisa.
+4. **Motor de abstrações** ([engine.py](next_ai/abstraction/engine.py)): forma regras explícitas com variáveis e relações, testa cada uma na memória e revisa as que falham; pode ser acoplado ao Transformer, que decide quando nenhuma regra é confiável.
 
 ## Ambiente
 
@@ -44,7 +44,8 @@ Se o `npm ci` não baixar o executável do Electron, rode `node desktop\node_mod
 | `.venv\Scripts\python.exe -m scripts.validate_world` | Revalida o mundo sintético |
 | `.venv\Scripts\python.exe -m scripts.inspect_world` | Mostra grupos, soluções e um episódio codificado |
 | `.venv\Scripts\python.exe -m scripts.diagnose_baseline --label <nome> --dagger --recent-fraction 0.5 --correction-fraction 0.9 --experiences 16000` | Diagnóstico da referência na validação |
-| `.venv\Scripts\python.exe -m scripts.run_baseline --dagger --recent-fraction 0.5` | Protocolo completo com a referência |
+| `.venv\Scripts\python.exe -m scripts.run_baseline --dagger --recent-fraction 0.5 --correction-fraction 0.9` | Protocolo completo com a referência |
+| `.venv\Scripts\python.exe -m scripts.run_engine [--acoplado] [--sem-relacoes] [--sem-evidencia]` | Protocolo completo com o motor de abstrações e suas variantes |
 | `cd desktop; npm test` | Testes do cubo ao vivo |
 
 Os scripts abrem sozinhos o **cubo ao vivo**, uma janela que mostra o progresso, e impedem a suspensão do Windows enquanto rodam. Com `NEXT_AI_NO_UI=1`, rodam sem janela. Os resultados ficam em `experiments/<versão do mundo>/`.
@@ -53,7 +54,7 @@ Os scripts abrem sozinhos o **cubo ao vivo**, uma janela que mostra o progresso,
 
 | Caminho | Conteúdo |
 |---|---|
-| `next_ai/abstraction/` | Mundo sintético, protocolo, Transformer e aprendiz de referência |
+| `next_ai/abstraction/` | Mundo sintético, protocolo, Transformer de referência e motor de abstrações |
 | `next_ai/live.py` | Publicação do progresso para o cubo ao vivo |
 | `scripts/` | Execuções, diagnósticos e verificações |
 | `tests/` | Testes Python |
