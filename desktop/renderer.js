@@ -283,7 +283,9 @@ function applyState(next) {
     const key = keys[index];
     if (!cards.has(key)) cards.set(key, createCard(key));
     const parts = cards.get(key);
-    $('#cards').append(parts.card);  // reanexar mantém a ordem das execuções
+    // Só move o card se estiver fora de lugar: mover elementos a cada atualização fazia a rolagem pular.
+    const slot = $('#cards').children[index];
+    if (slot !== parts.card) $('#cards').insertBefore(parts.card, slot ?? null);
     drawCard(parts, run);
     const before = previous.get(run.run?.file);
     if (run.checkpoints.length > (before?.checkpoints?.length || 0)) pulse = 1;
