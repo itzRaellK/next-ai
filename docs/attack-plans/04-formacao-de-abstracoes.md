@@ -502,4 +502,14 @@ Ressalvas:
 - A relação foi formada por revisão, reaproveitando a igualdade que o motor já sabia usar. É o nível 2 por definição; não diz nada sobre o nível 3 (relações que a linguagem não expressa).
 - 3 sementes, piloto; uma semente ficou presa a padrões decorados.
 
-Referências (motor acoplado e Transformer) em andamento.
+**Motor acoplado ao Transformer** (mesmo motor congelado; a rede decide quando nenhuma unidade é confiável). A primeira tentativa quebrou ao ver a etiqueta: a rede tinha o vocabulário fixo em 48 símbolos, e a v3 tem 49. Defeito corrigido (o tamanho agora vem do mundo, com checagem e teste), sem mexer no motor; os logs das tentativas falhas foram guardados.
+
+| Semente | E90 `label:box` · `label:drawer` · `label:door` | Famílias com E90 ≤ 16 | Acerto externo no treino | Tempo |
+|---|---|---|---|---|
+| 0 | 16 · 16 · 32 | 2 | 0,97 | 4,0 min |
+| 1 | 4 · 8 · 8 | 3 | 0,94 | 4,8 min |
+| 2 | 16 · 64 · 16 | 2 | 0,98 | 6,0 min |
+
+O acoplado domina as 3 famílias em todas as sementes, inclusive na semente 2, em que o motor isolado ficou preso a padrões decorados: a rede cobre os casos em que as unidades ainda não são confiáveis.
+
+Transformer sozinho: em andamento, uma semente por vez.
