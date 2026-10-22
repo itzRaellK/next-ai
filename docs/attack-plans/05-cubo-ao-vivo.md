@@ -4,7 +4,7 @@ Data de criação: 20/10/2026.
 
 Estado: concluído em 20/10/2026. O usuário rejeitou os logs nas faces; as informações ficam num painel ao lado do cubo, e o cubo é vidro translúcido de cerca de 70% de opacidade. Referência técnica em [desktop-lab.md](../plans/desktop-lab.md).
 
-Substitui a interface do [plano 03](03-desktop-lab.md) como forma principal de acompanhar o trabalho. A interface anterior fica preservada no histórico do Git.
+Substitui a interface do [plano 03](../arquivo/03-desktop-lab.md) como forma principal de acompanhar o trabalho. A interface anterior fica preservada no histórico do Git.
 
 ## Objetivo
 

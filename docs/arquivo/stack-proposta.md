@@ -2,9 +2,9 @@
 
 Data: 20/10/2026. Estado: Python, PyTorch e NumPy validados; tokenização inicial por bytes implementada; interface Electron com HTML, CSS e JavaScript implementada. As demais tecnologias desta página são possibilidades, não adoções confirmadas.
 
-As versões efetivamente instaladas estão em [ambiente-local.md](ambiente-local.md) e [requirements.txt](../../requirements.txt). Este documento mantém as possibilidades de evolução da stack; a arquitetura do modelo ainda será definida.
+As versões efetivamente instaladas estão em [ambiente-local.md](../plans/ambiente-local.md) e [requirements.txt](../../requirements.txt). Este documento mantém as possibilidades de evolução da stack; a arquitetura do modelo ainda será definida.
 
-Consulte também a [visão do projeto](../visao-do-projeto.md) e o [registro de decisões](../decisoes.md).
+Consulte também a [visão do projeto](visao-assistente-escritorio.md) e o [registro de decisões](../decisoes.md).
 
 ## Núcleo do primeiro experimento
 
@@ -46,7 +46,7 @@ Os agentes podem conduzir as execuções autorizadas e integrar novas rotinas ao
 
 ## Hardware e otimização
 
-O hardware do PC do trabalho e a configuração validada estão em [ambiente-local.md](ambiente-local.md). Usar essa referência para selecionar o orçamento dos experimentos, sem presumir que o ambiente de execução de um agente seja o mesmo computador.
+O hardware do PC do trabalho e a configuração validada estão em [ambiente-local.md](../plans/ambiente-local.md). Usar essa referência para selecionar o orçamento dos experimentos, sem presumir que o ambiente de execução de um agente seja o mesmo computador.
 
 O PyTorch oferece operações nativas otimizadas acessíveis pelo Python. A linguagem usada para coordenar o treinamento não determina, sozinha, o desempenho do modelo.
 

@@ -16,7 +16,7 @@ Preparar um ambiente local capaz de executar e treinar uma pequena rede neural a
 
 Ela prepara a base para desenvolver o modelo do escritório. A arquitetura, os dados e o primeiro treinamento do modelo serão tratados em planos seguintes.
 
-Referências: [visão do projeto](../visao-do-projeto.md), [decisões](../decisoes.md) e [stack proposta](../plans/stack-proposta.md).
+Referências: [visão do projeto](visao-assistente-escritorio.md), [decisões](../decisoes.md) e [stack proposta](stack-proposta.md).
 
 ## Como vamos trabalhar
 

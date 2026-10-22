@@ -19,6 +19,8 @@ Todos os caminhos abaixo são relativos à raiz do repositório.
 | Propostas técnicas, instruções de ambiente e protocolos de experimentos | `docs/plans/<assunto>.md` |
 | Falhas investigadas, impacto, causa e correções | `docs/incidents/<aaaa-mm-dd>-<assunto>.md` |
 | Histórico de progresso e passagem de trabalho | `docs/context/<mm-aaaa>.md` |
+| Material conceitual de estudo | `docs/estudo/<assunto>.md` |
+| Documentos de fases encerradas, sem atualização | `docs/arquivo/`, com o índice `docs/arquivo/README.md` |
 | Instruções reutilizáveis para agentes | `docs/guidelines/<skill>/SKILL.md` |
 | Navegação e estado geral da documentação | `docs/README.md` |
 

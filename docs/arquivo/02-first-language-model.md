@@ -2,7 +2,7 @@
 
 Data de criação: 20/10/2026.
 
-**Pausado em 20/10/2026 pela decisão 016.** O desenvolvimento ativo passou ao [plano 04](04-formacao-de-abstracoes.md). Código, dados e documentação ficam preservados para servir de aplicação real futura. O estado abaixo é o do momento da pausa.
+**Pausado em 20/10/2026 pela decisão 016.** O desenvolvimento ativo passou ao [plano 04](../attack-plans/04-formacao-de-abstracoes.md). Código, dados e documentação ficam preservados para servir de aplicação real futura. O estado abaixo é o do momento da pausa.
 
 Estado: representação numérica implementada e verificada. Próxima entrega técnica: definição e implementação da rede de referência. Revisão de conteúdo dos exemplos pendente antes do primeiro treino. Nesta atualização, somente documentação foi alterada.
 
@@ -14,7 +14,7 @@ O usuário substituiu o acompanhamento manual por desenvolvimento direto com pla
 
 Construir um modelo pequeno de linguagem, treinado do zero, e medir sua capacidade de responder a perguntas delimitadas sobre um escritório fictício. A primeira entrega deve permitir preparar dados, treinar, salvar os pesos e avaliar respostas de forma repetível.
 
-Este plano organiza as entregas da [proposta do primeiro experimento](../plans/primeiro-experimento.md). O [ambiente local](../plans/ambiente-local.md) já foi validado no [plano 01](01-prepare-environment.md).
+Este plano organiza as entregas da [proposta do primeiro experimento](primeiro-experimento.md). O [ambiente local](../plans/ambiente-local.md) já foi validado no [plano 01](01-prepare-environment.md).
 
 O tokenizador inicial por bytes está implementado. Tamanho da rede, arquitetura, contexto e metas numéricas ainda serão definidos. A referência deverá ajudar a compreender os componentes e medir custos, formando uma base de comparação para a pesquisa de uma arquitetura própria.
 
@@ -32,7 +32,7 @@ Em trabalho autorizado, os agentes planejam, implementam, verificam e avançam d
 
 **Tarefa definida a partir dos exemplos do usuário:** responder em português sobre setor de uma pessoa, suas tarefas e a pessoa responsável por uma tarefa, preservando a unidade quando essa informação existir. As respostas podem conter uma frase ou uma lista curta de atribuições.
 
-Os três exemplos fornecidos estão registrados no [protocolo do experimento](../plans/primeiro-experimento.md). O escopo inicial usa somente fatos explícitos de um escritório fictício. Contagens, salários, cálculos e respostas sobre informações não fornecidas não serão presumidos como capacidades já aprendidas.
+Os três exemplos fornecidos estão registrados no [protocolo do experimento](primeiro-experimento.md). O escopo inicial usa somente fatos explícitos de um escritório fictício. Contagens, salários, cálculos e respostas sobre informações não fornecidas não serão presumidos como capacidades já aprendidas.
 
 **Concluído quando:** houver uma tarefa inicial definida, exemplos de entrada e saída e uma delimitação explícita do que será avaliado nesta versão.
 
@@ -44,13 +44,13 @@ Os três exemplos fornecidos estão registrados no [protocolo do experimento](..
 
 **Execução prevista:** o agente confere os registros fictícios e as respostas geradas, preserva as formulações reservadas e separa recuperação de fatos conhecidos, informação ausente e eventuais relações novas. Consultar o usuário somente se houver ambiguidade de conteúdo não resolvida pela fonte e pelas decisões vigentes.
 
-A primeira versão dos fatos está em [data/office/seed.json](../../data/office/seed.json), transcrita dos exemplos do usuário. `null` significa informação não fornecida, não ausência comprovada de setor, tarefas ou unidade.
+A primeira versão dos fatos está em data/office/seed.json (removido; tag `arquivo/assistente-escritorio`), transcrita dos exemplos do usuário. `null` significa informação não fornecida, não ausência comprovada de setor, tarefas ou unidade.
 
 O usuário revisou e ampliou a base, incluindo nome completo, setores, unidades e tarefas compartilhadas. Também definiu que perguntas sem unidade devem listar todos os responsáveis conhecidos com suas unidades. Quando uma unidade for explícita, filtraremos por ela.
 
-Criado o gerador [prepare_office_data.py](../../scripts/prepare_office_data.py), sem dependências adicionais. A execução produziu 132 exemplos de treinamento, 44 de validação e 44 de teste em [data/office/prepared](../../data/office/prepared). Cada divisão usa formulações próprias dos mesmos fatos conhecidos.
+Criado o gerador prepare_office_data.py (removido; tag `arquivo/assistente-escritorio`), sem dependências adicionais. A execução produziu 132 exemplos de treinamento, 44 de validação e 44 de teste em data/office/prepared (removido; tag `arquivo/assistente-escritorio`). Cada divisão usa formulações próprias dos mesmos fatos conhecidos.
 
-**Pendência antes do treinamento:** revisão de conteúdo pelo agente, comparando as respostas de treino com a fonte e as regras definidas. A [prévia](../../data/office/prepared/preview.md) e a aba de dados continuam disponíveis para consulta opcional pelo usuário. O check permanece aberto até a revisão; não foi realizada nesta atualização documental. O hash do manifesto e a correspondência das três divisões com o gerador já foram verificados.
+**Pendência antes do treinamento:** revisão de conteúdo pelo agente, comparando as respostas de treino com a fonte e as regras definidas. A prévia (removido; tag `arquivo/assistente-escritorio`) e a aba de dados continuam disponíveis para consulta opcional pelo usuário. O check permanece aberto até a revisão; não foi realizada nesta atualização documental. O hash do manifesto e a correspondência das três divisões com o gerador já foram verificados.
 
 Após alterar os fatos em trabalho autorizado, regenerar os exemplos com o script existente ou a ação **Preparar dados** do laboratório. As tarefas do editor permanecem disponíveis. Não editar os arquivos gerados manualmente.
 
@@ -111,7 +111,7 @@ Um experimento de modelo de linguagem executado e documentado, com treinamento d
 
 O usuário forneceu três exemplos fictícios: setor da Ana, tarefas da Carla e responsável por solicitar documentos na unidade Governador Valadares. Definido o escopo inicial de consultas sobre pessoas e atribuições e marcado o passo 1.
 
-Criada a base de fatos em [seed.json](../../data/office/seed.json), sem completar campos ausentes por inferência. O passo 2 está em andamento, aguardando revisão da base. Nenhum conjunto de treino, validação ou teste foi gerado; arquitetura e treinamento ainda não foram iniciados.
+Criada a base de fatos em seed.json (removido; tag `arquivo/assistente-escritorio`), sem completar campos ausentes por inferência. O passo 2 está em andamento, aguardando revisão da base. Nenhum conjunto de treino, validação ou teste foi gerado; arquitetura e treinamento ainda não foram iniciados.
 
 ### 20/10/2026 — Base ampliada e dados de perguntas e respostas gerados
 
@@ -123,7 +123,7 @@ Gerados arquivos de treino, validação e teste, manifesto com hash da fonte e p
 
 ### 20/10/2026 — Retomada pela representação de texto
 
-O usuário autorizou começar o desenvolvimento das redes e informou não conhecer IA nem Python. Para manter uma única entrega compreensível, implementado somente o tokenizador UTF-8 por bytes em [next_ai/tokenizer.py](../../next_ai/tokenizer.py), com inspeção em [scripts/inspect_tokens.py](../../scripts/inspect_tokens.py) e botão **Texto em números**. O roteiro permanece no passo 3 até o usuário observar a demonstração.
+O usuário autorizou começar o desenvolvimento das redes e informou não conhecer IA nem Python. Para manter uma única entrega compreensível, implementado somente o tokenizador UTF-8 por bytes em next_ai/tokenizer.py (removido; tag `arquivo/assistente-escritorio`), com inspeção em scripts/inspect_tokens.py (removido; tag `arquivo/assistente-escritorio`) e botão **Texto em números**. O roteiro permanece no passo 3 até o usuário observar a demonstração.
 
 Antes da implementação, verificados o hash da fonte e a correspondência das três divisões com o gerador, sem modificar os arquivos. A revisão editorial do passo 2 continua pendente antes de treinar; não foi marcada como feita pelo usuário.
 

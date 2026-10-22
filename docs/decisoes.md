@@ -8,6 +8,8 @@ O projeto seguirá com desenvolvimento e treinamento do zero. Fine-tuning de um 
 
 O objetivo combina construir um assistente para o escritório e investigar o funcionamento de modelos, incluindo a possibilidade de uma arquitetura própria.
 
+> O treino do zero continua valendo; o objetivo foi redefinido pela decisão 022.
+
 Consequência: será necessário investigar tanto o aprendizado da linguagem quanto o aprendizado dos fatos. A capacidade de um assistente pronto não deve ser pressuposta no primeiro experimento.
 
 ## 002 — Conhecimento inicial centrado no escritório
@@ -17,6 +19,8 @@ Data: 20/10/2026. Estado: confirmado pelo usuário.
 O assistente deverá trabalhar com informações objetivas sobre clientes, tipos de processos, pessoas, setores, cargos, salários e outros fatos da organização.
 
 Consequência: recuperação de fatos, listas, contagens, relações e cálculos precisam ser tratados como capacidades distintas na avaliação.
+
+> Substituída pela decisão 022: o escritório deixou de ser o objetivo e ficou como possível aplicação futura.
 
 ## 003 — Começar pela documentação em docs
 
@@ -70,7 +74,7 @@ Usar Windows 11 Pro nativo, Python 3.11.9 de 64 bits e PyTorch 2.12.1 com CUDA 1
 
 A seleção aproveita ferramentas existentes e fixa uma referência reproduzível. A versão é uma escolha inicial de trabalho; não constitui garantia de desempenho ou de operação na GPU antes dos testes previstos. A arquitetura e as tecnologias adicionais continuam em aberto.
 
-Atualização de implementação em 20/10/2026: a instalação, o cálculo em CUDA, a integração com NumPy e um ciclo de aprendizado de um peso foram confirmados. O [plano 01](attack-plans/01-prepare-environment.md) foi encerrado; as dependências foram registradas em [requirements.txt](../requirements.txt) e a consistência verificada por `pip check`. Isso valida o ambiente inicial, sem estabelecer desempenho ou qualidade de uma LLM.
+Atualização de implementação em 20/10/2026: a instalação, o cálculo em CUDA, a integração com NumPy e um ciclo de aprendizado de um peso foram confirmados. O [plano 01](arquivo/01-prepare-environment.md) foi encerrado; as dependências foram registradas em [requirements.txt](../requirements.txt) e a consistência verificada por `pip check`. Isso valida o ambiente inicial, sem estabelecer desempenho ou qualidade de uma LLM.
 
 ## 009 — Listar responsáveis com suas unidades
 
@@ -86,7 +90,7 @@ Data: 20/10/2026. Estado: interface desktop solicitada pelo usuário; Electron c
 
 O usuário pediu uma UI independente do terminal e do chat, sugerindo Electron para executar os scripts Python. A primeira versão usa Electron 44.9.1 com HTML, CSS e JavaScript, acionando o Python da `.venv` e recebendo a saída em tempo real.
 
-Consequência: os testes passam a ter botões, estado, saída e controle de interrupção. As rotinas continuam nos scripts existentes; abrir o painel não inicia aprendizado. O [plano 03](attack-plans/03-desktop-lab.md) trata da interface, enquanto o [plano 02](attack-plans/02-first-language-model.md) mantém pendente a revisão dos exemplos e o desenvolvimento do modelo. O custo de memória da UI ainda precisa ser medido.
+Consequência: os testes passam a ter botões, estado, saída e controle de interrupção. As rotinas continuam nos scripts existentes; abrir o painel não inicia aprendizado. O [plano 03](arquivo/03-desktop-lab.md) trata da interface, enquanto o [plano 02](arquivo/02-first-language-model.md) mantém pendente a revisão dos exemplos e o desenvolvimento do modelo. O custo de memória da UI ainda precisa ser medido.
 
 ## 011 — Cubo 3D como presença visual do assistente
 
@@ -94,7 +98,7 @@ Data: 20/10/2026. Estado: direção visual solicitada explicitamente pelo usuár
 
 O usuário esclareceu que deseja um cubo negro translúcido em 3D, com rotação e emissão de luz durante treinamentos e respostas, e texto apresentado em balões inspirados em HQ. Essa orientação substitui o painel de cartões como tela principal da decisão 010; o laboratório e seus scripts continuam acessíveis em um painel secundário.
 
-A implementação inicial usa CSS 3D no Electron, sem novas dependências. Estados dos processos controlam luz e movimento. Falas de exemplo exercitam a apresentação e são identificadas como respostas cadastradas; a LLM ainda não foi implementada. A aprovação da aparência final e a medição de recursos continuam pendentes no [plano 03](attack-plans/03-desktop-lab.md).
+A implementação inicial usa CSS 3D no Electron, sem novas dependências. Estados dos processos controlam luz e movimento. Falas de exemplo exercitam a apresentação e são identificadas como respostas cadastradas; a LLM ainda não foi implementada. A aprovação da aparência final e a medição de recursos continuam pendentes no [plano 03](arquivo/03-desktop-lab.md).
 
 ## 012 — Manter o cubo e usar uma barra de janela própria
 
@@ -102,7 +106,7 @@ Data: 20/10/2026. Estado: confirmado pelo usuário; barra implementada e verific
 
 O usuário aprovou manter o visual do cubo por enquanto e pediu uma moldura superior própria, incluindo fechar, maximizar e minimizar. Isso confirma a direção visual da decisão 011 para a etapa atual, sem congelar futuros ajustes.
 
-A janela usa controles desenhados no aplicativo e encaminha suas ações ao processo principal do Electron. O painel de laboratório mantém esses controles acessíveis. A implementação de treinamento continua separada; o usuário também pediu compreender seu funcionamento, registrado no [protocolo do primeiro experimento](plans/primeiro-experimento.md).
+A janela usa controles desenhados no aplicativo e encaminha suas ações ao processo principal do Electron. O painel de laboratório mantém esses controles acessíveis. A implementação de treinamento continua separada; o usuário também pediu compreender seu funcionamento, registrado no [protocolo do primeiro experimento](arquivo/primeiro-experimento.md).
 
 ## 013 — Representação inicial por bytes UTF-8
 
@@ -112,7 +116,7 @@ Adotado um tokenizador fixo de bytes UTF-8, com 256 valores de byte e três marc
 
 A escolha favorece implementação pequena, ausência de caracteres desconhecidos e nenhuma dependência adicional. Pode alongar sequências, especialmente com acentos e outros caracteres multibyte. O orçamento de contexto e a arquitetura deverão considerar esse custo. Não foi medida superioridade sobre outras tokenizações.
 
-Consequência: o passo ativo é o 3 do [plano 02](attack-plans/02-first-language-model.md), com **Texto em números** no laboratório. A revisão editorial dos dados do passo 2 continua pendente antes de treinar; não foi tratada como aprovação do usuário. O tokenizador não contém pesos, não aprende fatos e não define a arquitetura da rede.
+Consequência: o passo ativo é o 3 do [plano 02](arquivo/02-first-language-model.md), com **Texto em números** no laboratório. A revisão editorial dos dados do passo 2 continua pendente antes de treinar; não foi tratada como aprovação do usuário. O tokenizador não contém pesos, não aprende fatos e não define a arquitetura da rede.
 
 Atualização pela decisão 014: a observação manual da demonstração é opcional. O passo 3 foi marcado como tecnicamente concluído pelas verificações já registradas, sem atribuir essa observação ao usuário. A próxima entrega prevista é a rede de referência, ainda não implementada.
 
@@ -134,7 +138,7 @@ Data: 20/10/2026. Estado: direção confirmada pelo usuário para desenvolviment
 
 Após discussão sem as restrições do assistente do escritório, o usuário pediu documentar a proposta e uma estrutura inicial para começar a desenvolver. A linha central é investigar como unidades de pensamento podem surgir da experiência: um motor que propõe, testa, integra e revisa unidades com faces neural, estrutural e experimental, avaliado pela eficiência de aprender tarefas inéditas. A fundamentação está em [formacao-de-abstracoes.md](plans/formacao-de-abstracoes.md), e a execução, no [plano 04](attack-plans/04-formacao-de-abstracoes.md).
 
-Consequência: o próximo desenvolvimento previsto é o ambiente sintético do plano 04. A relação com o [plano 02](attack-plans/02-first-language-model.md) (assistente do escritório) aguarda definição do usuário. Nenhum código, treino ou medição foi realizado nesta atualização, e nenhum ganho foi demonstrado.
+Consequência: o próximo desenvolvimento previsto é o ambiente sintético do plano 04. A relação com o [plano 02](arquivo/02-first-language-model.md) (assistente do escritório) aguarda definição do usuário. Nenhum código, treino ou medição foi realizado nesta atualização, e nenhum ganho foi demonstrado.
 
 ## 016 — Plano 02 pausado, plano 04 prioritário e orçamento experimental
 
@@ -208,11 +212,16 @@ Data: 20/10/2026. Estado: confirmado pelo usuário.
 - **Comparabilidade:** tempos de máquinas diferentes não se comparam. Cada registro anota a máquina (`machine`), e as comparações formais rodam todos os aprendizes no PC de casa. Os resultados de qualidade do PC do trabalho (acertos, contrafactual etc.) servem de orientação; para entrar numa comparação, precisam ser repetidos aqui.
 - O orçamento da decisão 016 (60 minutos e 4,5 GB de pico) continua valendo; a RX 7600 tem 8 GB, e uma eventual ampliação depende de decisão do usuário.
 
+## 022 — Pesquisa primeiro: redefinição do objetivo e reorganização do repositório
+
+Data: 21/10/2026. Estado: confirmado pelo usuário.
+
+- O objetivo oficial passa a ser a **pesquisa de uma IA de aprendizado contínuo que forma abstrações** (plano 04), descrita na nova [visão do projeto](visao-do-projeto.md). O assistente do escritório deixa de ser o objetivo e fica como possível aplicação futura. Substitui a decisão 002 e a parte de objetivo da decisão 001; o treino do zero continua valendo.
+- O código e os dados do assistente (dados fictícios, tokenizador por bytes da decisão 013, preparo dos dados e testes) saem da árvore e ficam na tag `arquivo/assistente-escritorio`. O plano 02 deixa de estar pausado e passa a encerrado.
+- Os documentos de fases encerradas vão para [docs/arquivo/](arquivo/README.md); o material conceitual vai para `docs/estudo/`. Execução no [plano 07](attack-plans/07-reorganizacao-do-repositorio.md).
+
 ## Propostas aguardando definição
 
-- Começar com dados fictícios em um experimento de escopo reduzido.
-- Usar uma arquitetura conhecida como referência para avaliar modificações próprias.
-- Definir tamanho do modelo e orçamento de treinamento após levantar o hardware.
 - **Emenda ao protocolo do plano 04 (21/10/2026), proposta pelo agente local e pelo revisor, aguardando confirmação do usuário:** orçamento de até 90 minutos por execução, igual para todos os aprendizes; treino principal de 16.000 experiências em vez de 4.000 (atualizado após a calibração; antes, ~14.000), com curvas registradas e custo até a competência comparado à parte; configuração candidata da referência: C + DAgger com 0,9 de correções no lote; 3 sementes na calibração e pelo menos 5 na comparação formal. Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md).
 
-Essas propostas não constituem decisões sobre a implementação. O núcleo inicial de Python e PyTorch foi definido na decisão 008; a tokenização inicial, na decisão 013. Arquitetura, bibliotecas adicionais, quantidade de parâmetros e orçamento de treinamento continuam em aberto. A base fictícia atual está preparada, com revisão editorial pendente antes do primeiro treino.
+As três propostas iniciais da fase do escritório (dados fictícios, referência conhecida e orçamento após levantar o hardware) foram absorvidas pelo plano 04 e pelas decisões 016 a 021, e saíram desta lista em 21/10/2026.

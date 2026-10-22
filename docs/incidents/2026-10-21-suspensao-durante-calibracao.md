@@ -8,7 +8,7 @@ As três execuções de diagnóstico com `correction_fraction = 0,9` (plano 04, 
 
 ## Impacto
 
-- Nenhum dado perdido nem corrompido. Os registros parciais estão em [experiments/v2/diagnostics/interrompidos/](../../experiments/v2/diagnostics/interrompidos/) e não entram na calibração.
+- Nenhum dado perdido nem corrompido. Os registros parciais estão em [experiments/v2/diagnostics/interrompidos/](../../experiments/v2/diagnostics/interrompidos) e não entram na calibração.
 - Cerca de 45 minutos de execução foram refeitos.
 - As execuções anteriores do dia (experimentos 1 e 2) não tiveram lacunas de tempo nos eventos.
 

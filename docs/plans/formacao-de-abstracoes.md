@@ -10,7 +10,7 @@ Registro de 20/10/2026. Direção confirmada pelo usuário para desenvolvimento 
 | Motor de formação de abstrações (seção 3) | **Proposta**: não implementado, não autorizado nesta etapa |
 | Hipóteses H1–H5 | Nenhuma testada |
 
-Este documento consolida a discussão sobre uma nova forma de IA, conduzida sem as restrições do assistente do escritório. Contribuições de outros agentes trazidas pelo usuário foram incorporadas. O plano de execução fica no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
+Este documento consolida a discussão sobre uma nova forma de IA, que começou como um desvio do assistente do escritório e virou o objetivo do projeto (decisão 022). Contribuições de outros agentes trazidas pelo usuário foram incorporadas. O plano de execução fica no [plano de ataque 04](../attack-plans/04-formacao-de-abstracoes.md).
 
 ## Pergunta central
 

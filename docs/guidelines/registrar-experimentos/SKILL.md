@@ -1,11 +1,11 @@
 ---
 name: registrar-experimentos
-description: Planejar ou registrar experimentos do modelo NEXT AI com condições reproduzíveis e medidas de qualidade, memória, velocidade e robustez. Use para trabalho experimental solicitado, sem iniciar treinamentos apenas para documentar uma ideia.
+description: Planejar ou registrar experimentos do NEXT AI com condições reproduzíveis, regra de decisão prévia e medidas de qualidade, custo, generalização e eficiência amostral. Use para trabalho experimental solicitado, sem iniciar treinamentos apenas para documentar uma ideia.
 ---
 
 # Registrar experimentos do modelo
 
-Consulte a [visão](../../visao-do-projeto.md), as [decisões](../../decisoes.md) e o [primeiro experimento](../../plans/primeiro-experimento.md). Preserve a escolha de treinar do zero; a arquitetura e a stack devem refletir o estado atual das decisões.
+Consulte a [visão](../../visao-do-projeto.md), as [decisões](../../decisoes.md), o [protocolo de formação de abstrações](../../plans/formacao-de-abstracoes.md) e o plano ativo. Preserve a escolha de treinar do zero.
 
 ## Planejamento
 
@@ -17,9 +17,9 @@ Cada experimento precisa poder refutar sua hipótese. Defina antes de executar a
 
 Para investigar uma arquitetura própria, parta de uma referência reproduzível e formule hipóteses específicas sobre os problemas a resolver. Registre onde medir memória, tempo, qualidade e robustez, e diferencie causas suspeitas de gargalos confirmados. Separe mudanças na arquitetura de mudanças em precisão numérica, executor, tokenização ou dados, para não atribuir ganhos à causa errada. Agentes podem apoiar análise e implementação; suas sugestões exigem verificação e comparação.
 
-Separe treinamento, validação e teste conforme a capacidade investigada. Para recuperação de fatos aprendidos, reserve formulações de perguntas, sem confundir isso com cobrar fatos nunca apresentados ao modelo. Para relações novas, registre quais combinações foram reservadas.
+Separe treinamento, validação, adaptação e avaliação externa conforme a capacidade investigada, e registre quais famílias, combinações e padrões foram reservados. A calibração usa só a validação; a avaliação externa final fica isolada de quem desenvolve (decisão 017).
 
-Use dados fictícios nos experimentos iniciais. A inclusão de dados reais deve corresponder a uma etapa explicitamente definida do projeto.
+Use ambientes sintéticos e dados fictícios. A inclusão de dados reais deve corresponder a uma etapa explicitamente definida do projeto.
 
 ## Resultados
 
@@ -27,12 +27,12 @@ Acrescente as execuções e conclusões ao documento do experimento, com referê
 
 Registre o necessário para interpretar e reproduzir a execução:
 
-- Versão do código e dos dados, divisões de avaliação, configuração e semente.
-- Arquitetura, quantidade de parâmetros, tokenização e configuração de geração.
-- Hardware, ambiente, duração e pico de RAM/VRAM no treinamento e na execução.
-- Qualidade por tarefa, respostas inventadas, recusas indevidas e casos de erro.
-- Tamanho dos pesos, latência e velocidade, com comprimentos de entrada e saída e condições de medição.
+- Versão do código e do ambiente sintético, divisões de avaliação, configuração e semente.
+- Arquitetura e quantidade de parâmetros.
+- Máquina (campo `machine`), duração e pico de RAM/VRAM; se houve processos em paralelo ou a janela do cubo aberta.
+- Experiências, passos e consultas ao professor usados.
+- Qualidade por família de tarefas, curvas de aprendizado, generalização, retenção e readaptação, com os erros mais comuns.
 
-Compare variantes em condições equivalentes e explicite diferenças de orçamento. Uma redução no tamanho só atende ao objetivo do projeto se preservar a qualidade necessária; uma melhora em um conjunto pequeno não demonstra robustez geral.
+Compare variantes em condições equivalentes e explicite diferenças de orçamento. Uma melhora em poucas sementes ou num conjunto pequeno não demonstra robustez geral.
 
 Documente execuções malsucedidas com suas evidências. Se houver um incidente que exija investigação e correção, registre-o em `docs/incidents` e vincule-o ao experimento. Atualize o contexto com a conclusão relevante e o próximo passo proposto.

@@ -1,6 +1,6 @@
 # Laboratório desktop: cubo ao vivo
 
-Atualizado em 20/10/2026 pelo [plano 05](../attack-plans/05-cubo-ao-vivo.md) e pela decisão 020. A interface anterior (painel, ações e balões, do [plano 03](../attack-plans/03-desktop-lab.md)) foi substituída e fica no histórico do Git.
+Atualizado em 20/10/2026 pelo [plano 05](../attack-plans/05-cubo-ao-vivo.md) e pela decisão 020. A interface anterior (painel, ações e balões, do [plano 03](../arquivo/03-desktop-lab.md)) foi substituída e fica no histórico do Git.
 
 ## Finalidade
 

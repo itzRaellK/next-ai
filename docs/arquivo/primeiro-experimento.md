@@ -2,9 +2,9 @@
 
 Estado: dados preparados e tokenização inicial tecnicamente concluída. Revisão de conteúdo pelo agente pendente antes do primeiro treino; rede e treinamento ainda não implementados. A observação manual da demonstração é opcional.
 
-As entregas estão no [plano de ataque 02](../attack-plans/02-first-language-model.md), com próxima parte técnica dedicada à rede de referência, ainda não iniciada. O fluxo atual permite ao agente planejar, implementar, verificar e avançar no escopo autorizado, explicando os componentes e suas justificativas sem depender de execução manual pelo usuário. Esta atualização trata somente de documentação. As capacidades adicionais listadas neste documento são possibilidades de investigação; o primeiro treino não precisa abranger todas elas.
+As entregas estão no [plano de ataque 02](02-first-language-model.md), com próxima parte técnica dedicada à rede de referência, ainda não iniciada. O fluxo atual permite ao agente planejar, implementar, verificar e avançar no escopo autorizado, explicando os componentes e suas justificativas sem depender de execução manual pelo usuário. Esta atualização trata somente de documentação. As capacidades adicionais listadas neste documento são possibilidades de investigação; o primeiro treino não precisa abranger todas elas.
 
-Consulte também a [visão do projeto](../visao-do-projeto.md) e o [registro de decisões](../decisoes.md).
+Consulte também a [visão do projeto](visao-assistente-escritorio.md) e o [registro de decisões](../decisoes.md).
 
 ## Pergunta experimental
 
@@ -32,7 +32,7 @@ As respostas são referências de conteúdo; na avaliação, setor, tarefas, pes
 
 ### Base inicial de fatos
 
-A fonte estruturada está em [data/office/seed.json](../../data/office/seed.json), com data de referência 20/10/2026. Ela foi revisada e ampliada pelo usuário e permanece marcada como fictícia. A versão atual tem 3 pessoas, 3 unidades, 13 atribuições de tarefas e 9 rótulos de tarefa distintos.
+A fonte estruturada está em data/office/seed.json (removido; tag `arquivo/assistente-escritorio`), com data de referência 20/10/2026. Ela foi revisada e ampliada pelo usuário e permanece marcada como fictícia. A versão atual tem 3 pessoas, 3 unidades, 13 atribuições de tarefas e 9 rótulos de tarefa distintos.
 
 | Pessoa | Setor informado | Tarefas informadas | Unidade informada |
 |---|---|---|---|
@@ -52,15 +52,15 @@ Exemplo atual: “Quem é responsável por solicitar documentos?” deve listar 
 
 ### Geração e divisões dos exemplos
 
-O gerador [prepare_office_data.py](../../scripts/prepare_office_data.py) produz os seguintes artefatos, sem modificar `seed.json`:
+O gerador prepare_office_data.py (removido; tag `arquivo/assistente-escritorio`) produz os seguintes artefatos, sem modificar `seed.json`:
 
 | Arquivo | Conteúdo |
 |---|---|
-| [train.jsonl](../../data/office/prepared/train.jsonl) | 132 exemplos para ajuste dos pesos |
-| [validation.jsonl](../../data/office/prepared/validation.jsonl) | 44 exemplos para acompanhar e ajustar o experimento |
-| [test.jsonl](../../data/office/prepared/test.jsonl) | 44 exemplos reservados para a avaliação final |
-| [manifest.json](../../data/office/prepared/manifest.json) | Hash SHA-256 da fonte, contagens, políticas e formulações por divisão |
-| [preview.md](../../data/office/prepared/preview.md) | Prévia legível de exemplos de treinamento para revisão |
+| train.jsonl (removido; tag `arquivo/assistente-escritorio`) | 132 exemplos para ajuste dos pesos |
+| validation.jsonl (removido; tag `arquivo/assistente-escritorio`) | 44 exemplos para acompanhar e ajustar o experimento |
+| test.jsonl (removido; tag `arquivo/assistente-escritorio`) | 44 exemplos reservados para a avaliação final |
+| manifest.json (removido; tag `arquivo/assistente-escritorio`) | Hash SHA-256 da fonte, contagens, políticas e formulações por divisão |
+| preview.md (removido; tag `arquivo/assistente-escritorio`) | Prévia legível de exemplos de treinamento para revisão |
 
 Cada registro contém pergunta, resposta de referência, tipo de consulta, grupo de fatos, identificação da formulação, campos esperados e indicação de informação disponível. Há 30 casos respondíveis e 14 sem responsável informado para a combinação em cada divisão de avaliação.
 
@@ -84,7 +84,7 @@ Manter os registros estruturados como fonte para gerar exemplos e verificar resp
 
 ## Representação de texto implementada
 
-Escolha técnica inicial: [ByteTokenizer](../../next_ai/tokenizer.py), versão `utf8-byte-v1`. O componente usa somente a biblioteca padrão do Python, não tem pesos e não aprende um vocabulário com os dados. Não é a arquitetura da rede.
+Escolha técnica inicial: ByteTokenizer (removido; tag `arquivo/assistente-escritorio`), versão `utf8-byte-v1`. O componente usa somente a biblioteca padrão do Python, não tem pesos e não aprende um vocabulário com os dados. Não é a arquitetura da rede.
 
 | Identificadores | Função |
 |---|---|
@@ -99,7 +99,7 @@ Essa escolha evita caracteres desconhecidos para textos Unicode válidos e não 
 
 O decodificador ignora os três marcadores especiais, rejeita IDs fora do intervalo e exige uma sequência UTF-8 válida. Um prefixo incompleto de um caractere multibyte não pode ser reconstruído isoladamente. A futura geração precisará tratar bytes incompletos ou inválidos; ainda não existe geração de modelo.
 
-A ação **Laboratório → Texto em números** executa [scripts.inspect_tokens](../../scripts/inspect_tokens.py) como módulo. Mostra texto, IDs e reconstrução, verifica o hash da base e faz ida e volta de perguntas e respostas de **treino**, sem ler validação/teste nesse script, sem modificar arquivos e sem acessar a GPU. Não define ainda a formatação de pergunta/resposta, máscara de perda ou limite de contexto do treinamento.
+A ação **Laboratório → Texto em números** executa scripts.inspect_tokens (removido; tag `arquivo/assistente-escritorio`) como módulo. Mostra texto, IDs e reconstrução, verifica o hash da base e faz ida e volta de perguntas e respostas de **treino**, sem ler validação/teste nesse script, sem modificar arquivos e sem acessar a GPU. Não define ainda a formatação de pergunta/resposta, máscara de perda ou limite de contexto do treinamento.
 
 Verificação de 20/10/2026: seis testes passaram, cobrindo IDs fixos, Unicode, espaços, marcadores especiais, entradas inválidas e leitura somente da divisão de treino. Reconstruídos 132 registros/264 textos. O maior texto isolado possui 138 tokens com BOS/EOS; pergunta e resposta juntas e instruções de formatação poderão exigir mais posições. A janela Electron também confirmou a execução pelo botão e a visualização de `Ana → [68, 113, 100] → Ana`.
 
@@ -150,7 +150,7 @@ O primeiro objetivo é um modelo pequeno de linguagem, experimental, com qualida
 
 ## Etapas propostas
 
-1. Consultar o [hardware já registrado](ambiente-local.md) e definir limites de memória e duração para o teste.
+1. Consultar o [hardware já registrado](../plans/ambiente-local.md) e definir limites de memória e duração para o teste.
 2. Escolher a representação dos fatos, das perguntas e das respostas. Perguntas com formatos controlados são uma opção inicial.
 3. Definir uma arquitetura de referência pequena. Um Transformer causal é uma possibilidade, ainda não uma decisão.
 4. Preparar dados fictícios e exemplos de treinamento. Registrar se o modelo verá fatos declarativos, perguntas e respostas ou ambos.

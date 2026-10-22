@@ -31,7 +31,7 @@ Em trabalho autorizado, o agente planeja, implementa, verifica e avança, explic
 
 ### Decisões do usuário
 
-- [x] Relação com o [plano 02](02-first-language-model.md): pausado e preservado para integração futura. O tokenizador dele não será reaproveitado no motor experimental inicial.
+- [x] Relação com o [plano 02](../arquivo/02-first-language-model.md): pausado e preservado para integração futura. O tokenizador dele não será reaproveitado no motor experimental inicial.
 - [x] Orçamento: até 60 minutos por execução (rápidos de 2 a 5 min, exploratórios de 10 a 20 min, completos até 60 min). VRAM aprovada até 5 GB condicionada à capacidade real; medidos 6.144 MiB totais e 1.255 MiB ocupados em repouso, o limite adotado é 4,5 GB de pico.
 
 ### Exigências do protocolo
@@ -169,7 +169,7 @@ H1 testada com referência reproduzível e custo comparável. Um resultado negat
 
 ### 20/10/2026 — Calibração na v1 (histórica) e ambiente v2
 
-- **Calibração na v1, uma semente, validação** ([registros](../../experiments/v1/diagnostics/)): A (atual) 0,71 de acerto autônomo médio nos três últimos pontos, 167 s; B (8 passos) 0,75, 557 s; C (metade do lote recente) 0,75, 171 s. Readaptação após mudança de regra com 64 demonstrações: A 0,00, B 0,08, C 0,50 (12 tarefas). Retenção: 0,85, 0,73 e 0,88. Conclusão exploratória: a distribuição das demonstrações reapresentadas prejudicava a atualização, e corrigi-la não reduziu a retenção. B foi descartado pelo custo. Esses resultados são da v1 e ficam históricos.
+- **Calibração na v1, uma semente, validação** ([registros](../../experiments/v1/diagnostics)): A (atual) 0,71 de acerto autônomo médio nos três últimos pontos, 167 s; B (8 passos) 0,75, 557 s; C (metade do lote recente) 0,75, 171 s. Readaptação após mudança de regra com 64 demonstrações: A 0,00, B 0,08, C 0,50 (12 tarefas). Retenção: 0,85, 0,73 e 0,88. Conclusão exploratória: a distribuição das demonstrações reapresentadas prejudicava a atualização, e corrigi-la não reduziu a retenção. B foi descartado pelo custo. Esses resultados são da v1 e ficam históricos.
 - **Problema da v1:** só 15% das escolhas de chave exigiam a igualdade de padrões, e as metades da decisão 017 criaram o atalho "tipo → metade de padrões". Registrada a decisão 018.
 - **Ambiente v2** em [world.py](../../next_ai/abstraction/world.py) (`WORLD_VERSION = "v2"`): padrões uniformes entre tipos, salvo dois pares reservados por tipo trancado para `new_pairing`; chave errada da mesma distribuição junto da certa com probabilidade 0,6; chave sobressalente irrelevante com probabilidade 0,3; função `counterfactual` para os gêmeos; versão do mundo gravada nos registros; contrafactual medido no protocolo como diagnóstico.
 - **Revalidação** com [scripts/validate_world.py](../../scripts/validate_world.py): 1.200 tarefas de todos os grupos e 185 gêmeos resolvidos pelas demonstrações; igualdade necessária em 64% das escolhas (72% com taxa 0,7); 40% das tarefas sem escolha de chave; chave certa antes da errada em 0,51 e com padrão menor em 0,51; padrão por tipo entre 0,81 e 1,21 da média; nenhum símbolo de papel no vocabulário. 51 testes na suíte.
@@ -185,7 +185,7 @@ H1 testada com referência reproduzível e custo comparável. Um resultado negat
 
 ### 20/10/2026 — Resultado do experimento DAgger (v2, validação, 3 sementes)
 
-Configuração C com e sem correções do professor, sementes 0, 1 e 2 ([registros](../../experiments/v2/diagnostics/)). Médias dos três últimos pontos de verificação; em todas as medidas abaixo, cada semente com DAgger ficou acima de cada semente sem DAgger.
+Configuração C com e sem correções do professor, sementes 0, 1 e 2 ([registros](../../experiments/v2/diagnostics)). Médias dos três últimos pontos de verificação; em todas as medidas abaixo, cada semente com DAgger ficou acima de cada semente sem DAgger.
 
 | Medida | Sem DAgger | Com DAgger |
 |---|---|---|
@@ -265,7 +265,7 @@ Só diagnósticos, decididos pela validação (decisão 017); a origem externa n
 
 ### 21/10/2026 — Calibração, experimento 1: quantidade de experiências
 
-C + DAgger, sementes 0, 1 e 2 em paralelo, 16.000 experiências, validação da v2 ([registros](../../experiments/v2/diagnostics/), `v2-C-dagger-16k`). Cerca de 42 min por semente, rodando as três juntas.
+C + DAgger, sementes 0, 1 e 2 em paralelo, 16.000 experiências, validação da v2 ([registros](../../experiments/v2/diagnostics), `v2-C-dagger-16k`). Cerca de 42 min por semente, rodando as três juntas.
 
 | Experiências | 1k | 2k | 3k | 4k | 6k | 8k | 9k | 10k | 12k | 13k | 14k | 15k | 16k |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
