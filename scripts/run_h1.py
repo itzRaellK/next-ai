@@ -70,8 +70,9 @@ def main():
     common += ["--quick"] if args.rapido else ["--experiences", str(args.experiences)]
     if args.external_seed is not None:
         common += ["--external-seed", str(args.external_seed)]
-    # O motor isolado é rápido: vai primeiro, para o resultado dele chegar cedo.
-    jobs = [(learner, seed) for learner in learners for seed in seeds if not done(directory, learner, seed)]
+    # Por semente: os 4 aprendizes da primeira semente terminam cedo e já servem de ensaio
+    # (tempo real de cada um); o motor isolado, rápido, abre cada semente.
+    jobs = [(learner, seed) for seed in seeds for learner in learners if not done(directory, learner, seed)]
     manifest_path = directory / "execucao.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"sessions": []}
     session = {"started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "machine": machine_info(),

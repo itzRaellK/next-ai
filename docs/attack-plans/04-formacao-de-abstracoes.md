@@ -539,5 +539,5 @@ Leitura (interpretação, não conclusão, com 1 semente):
 3. **Ensaio de 1 semente completo**, um aprendiz por vez: `python -m scripts.run_h1 --maquina casa --seeds 0`, cerca de 4 a 5 h. Dá o tempo real de cada aprendiz com 16.000 experiências e a divisão por fase, sobretudo a da memória consultável contra os 90 min.
 4. Com os dois resultados: resolver o orçamento da memória (decisão 026) e confirmar a robustez da referência. Depois, congelar, com o commit do código separado do da documentação, e acionar o avaliador separado.
 
-**Critério de robustez proposto pelo agente, a confirmar antes do passo 2:** a referência é considerada robusta se o acerto final em 600 tarefas de validação ficar ≥ 0,90 nas 5 sementes, com média ≥ 0,92. Se não ficar, não há recalibração automática: as opções voltam ao usuário.
+**Critério de robustez, registrado antes de rodar (22/10/2026; o usuário mandou seguir com os testes):** a referência é considerada robusta se o acerto final em 600 tarefas de validação ficar ≥ 0,90 nas 5 sementes, com média ≥ 0,92. Se não ficar, não há recalibração automática: as opções voltam ao usuário.
 
