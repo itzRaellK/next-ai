@@ -1,0 +1,2 @@
+Execuções repetidas por engano: dois encadeadores rodaram as sementes 1 e 2 ao mesmo tempo depois que a sessão do agente caiu.
+Os resultados são idênticos aos registros mantidos em ../ (mesma semente, mesmo código). Os tempos das duas cópias e dos originais foram medidos com dois processos em paralelo.

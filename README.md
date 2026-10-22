@@ -8,7 +8,7 @@ A pergunta central: uma arquitetura que cria, revisa e reutiliza abstrações ex
 
 | Parte | Estado |
 |---|---|
-| Mundo sintético (recipientes, chaves, padrões e regras escondidas) | Versão 2, validada |
+| Mundo sintético (recipientes, chaves, padrões, etiquetas e regras escondidas) | Versão 3, validada |
 | Protocolo de avaliação e regra de decisão da hipótese H1 | Registrados antes de qualquer treino |
 | Referência: Transformer pequeno (~810 mil pesos) com correções do professor (DAgger) | Calibrada: ~0,9 de acerto na validação com 16.000 experiências |
 | Motor de formação de abstrações | Implementado; no piloto (3 sementes, sem validade formal), domina as tarefas inéditas com 0 a 4 demonstrações, onde o Transformer não domina com 64 |

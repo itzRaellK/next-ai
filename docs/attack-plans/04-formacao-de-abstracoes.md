@@ -512,4 +512,33 @@ Ressalvas:
 
 O acoplado domina as 3 famílias em todas as sementes, inclusive na semente 2, em que o motor isolado ficou preso a padrões decorados: a rede cobre os casos em que as unidades ainda não são confiáveis.
 
-Transformer sozinho: em andamento, uma semente por vez.
+**Transformer sozinho** (C + DAgger 0,9, protocolo emendado). As sementes 1 e 2 rodaram duas vezes ao mesmo tempo, por engano, depois que a sessão do agente caiu. As cópias deram resultados idênticos e estão em `experiments/v3/runs/duplicadas/`; os tempos dessas sementes foram medidos com dois processos em paralelo.
+
+| Semente | Experiências até dominar o treino | Acerto externo no treino | `new_relation`: dominadas · acerto sem demonstração · melhor acerto até 64 | Tempo |
+|---|---|---|---|---|
+| 0 | 8.000 | 0,88 | 0 de 3 · 0,40 · 0,38 · 0,42 · até 0,54 | 43 min |
+| 1 | 12.000 | 0,93 | 0 de 3 · 0,38 · 0,40 · 0,52 · até 0,54 | 60 min |
+| 2 | 8.500 | 0,91 | 0 de 3 · 0,38 · 0,46 · 0,28 · até 0,52 | 52 min |
+
+- Com 64 demonstrações, o Transformer não passou de 0,54 em nenhuma família de etiqueta. Com 2 ou 3 recipientes, escolher ao acaso acerta 1/3 a 1/2, então esse acerto é compatível com chute.
+- Nos outros grupos, com a referência calibrada e o protocolo emendado: combinações novas 0 · 1 · 0 de 3; cadeias de 3 nenhuma; baú 0 · 0 · 1 de 4; padrões nunca vistos 8 · 13 · 13 de 15; mudança de regra sem domínio com 64; retenção 0,87 a 0,91. Os 90 minutos bastaram para todas as sementes.
+
+### 22/10/2026 — Fechamento do teste de nível 2
+
+| | Famílias de etiqueta dominadas (s0 · s1 · s2) | Sementes que cumprem o critério | Unidade relacional na biblioteca |
+|---|---|---|---|
+| Motor isolado | 3 · 3 · 1 | 2 de 3 | Sim, nas 3 sementes, formada por revisão |
+| Motor + Transformer | 3 · 3 · 3 | 3 de 3 | (mesmo motor) |
+| Transformer | 0 · 0 · 0 | — | — |
+
+- **Pelo critério registrado antes da execução, o motor formou a abstração nova.** A igualdade, antes usada só para escolher chaves, foi reaproveitada para escolher qual recipiente abrir, a partir de 16 demonstrações ou menos, sem nenhuma mudança no motor.
+- O Transformer, com 64 demonstrações, ficou no nível do acaso.
+- Isso vale para o **nível 2**: o motor recombinou uma relação que a sua linguagem já expressava. Não mostra que ele invente relações novas (nível 3), e uma das unidades formadas não especifica o tipo do parceiro.
+- Ainda é piloto: 3 sementes, conjunto externo de desenvolvimento, e o controle com memória consultável não foi feito.
+
+**Pendências para quando o trabalho for retomado** (sem execução agora, por pedido do usuário):
+- Nível 3: uma relação que a linguagem atual não expressa, com informação suficiente para descobri-la, e um mecanismo que permita ao motor criar uma forma nova de condição.
+- Controle com memória consultável (decisão 017).
+- Ablações mais finas da face experimental: aceitação, histórico de evidências, revisão e compressão separadamente.
+- Comparação formal: configurações congeladas, ≥ 5 sementes e semente externa escolhida por um avaliador separado.
+- Estabilidade do motor isolado (oscilação da validação e uma retenção de 0,65 no v3, semente 0).

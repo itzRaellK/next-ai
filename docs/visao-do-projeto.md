@@ -32,10 +32,10 @@ Os pesos começam aleatórios; nenhum modelo pré-treinado é carregado. Usar bi
 
 | Parte | Estado |
 |---|---|
-| Ambiente sintético (mundo de recipientes, chaves e padrões) | Versão 2, validada |
-| Protocolo de avaliação e regra de decisão de H1 | Registrados; emenda de orçamento proposta |
+| Ambiente sintético (mundo de recipientes, chaves, padrões e etiquetas) | Versão 3, validada |
+| Protocolo de avaliação e regra de decisão de H1 | Registrados; emenda de 90 min e até 16.000 experiências aprovada (decisão 023) |
 | Referência (Transformer pequeno com DAgger) | Calibrada na validação: ~0,9 de acerto com 16.000 experiências |
-| Motor de formação de abstrações | Implementado; piloto promissor, comparação formal pendente |
+| Motor de formação de abstrações | Implementado; piloto promissor e teste de relação nova (nível 2) cumprido; comparação formal pendente |
 | Hipóteses H1 a H5 | H1 com piloto favorável (3 sementes, sem validade formal); nenhuma confirmada ou refutada |
 
 Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md) e no [protocolo](plans/formacao-de-abstracoes.md).
