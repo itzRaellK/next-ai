@@ -23,7 +23,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 | Plano | Estado |
 |---|---|
 | [04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md) | **Ativo.** Ambiente v2 e protocolo prontos; referência calibrada; emenda de orçamento proposta; motor de abstrações implementado, com piloto favorável (3 sementes, sem validade formal) |
-| [08 — Rede Morfogênica de Memória](attack-plans/08-memoria-morfogenica.md) | **Planejado** na branch `research/morphogenic-memory`: contratos e grafo de ligações entre memórias; implementação não iniciada |
+| [08 — Rede Morfogênica de Memória](attack-plans/08-memoria-morfogenica.md) | Concluído na branch `research/morphogenic-memory`: camada de ligações funciona sem mudar o motor; M1 a M3 refutadas |
 | [05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md) | Concluído: janela que acompanha testes e treinos |
 | [06 — Ambiente no PC de casa](attack-plans/06-ambiente-pc-de-casa.md) | Concluído: Radeon RX 7600 com ROCm |
 | [07 — Reorganização do repositório](attack-plans/07-reorganizacao-do-repositorio.md) | Concluído: foco na pesquisa e histórico arquivado |

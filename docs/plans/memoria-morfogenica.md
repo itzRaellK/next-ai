@@ -1,6 +1,6 @@
 # Rede Morfogênica de Memória (MMN)
 
-Registro: 22/10/2026. Estado: **proposta de arquitetura aprovada para investigação** numa branch própria (decisão 023). Nada aqui está implementado ou medido. Plano de execução no [plano 08](../attack-plans/08-memoria-morfogenica.md).
+Registro: 22/10/2026. Estado: **implementada e comparada** na branch `research/morphogenic-memory` (decisão 023). Na comparação de 22/10/2026, M1, M2 e M3 foram refutadas; a camada de ligações (B) funciona e reproduz o motor exatamente. Resultados no [plano 08](../attack-plans/08-memoria-morfogenica.md#22102026--etapa-6-comparação).
 
 Origem: proposta trazida pelo usuário, revisada pelo agente local contra o código atual. As adaptações do agente estão na seção 6.
 

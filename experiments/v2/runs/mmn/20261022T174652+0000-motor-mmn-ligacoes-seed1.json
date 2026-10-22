@@ -1,0 +1,536 @@
+{
+  "learner": "motor-mmn-ligacoes",
+  "learner_config": {
+    "engine": {
+      "relations": true,
+      "evidence": true,
+      "fallback": "explore",
+      "analogy": true,
+      "confidence": 0.6,
+      "accept": 0.85,
+      "accept_floor": 0.5,
+      "compare_window": 600,
+      "min_tests": 2,
+      "decay": 0.97,
+      "memory_size": 4000,
+      "test_window": 1500,
+      "half_life": 300.0,
+      "support_size": 24,
+      "prune_below": 0.2,
+      "prune_tests": 15
+    },
+    "net": null,
+    "mmn": {
+      "retrieval": false,
+      "consolidation": false,
+      "procedures": false,
+      "evidence_cap": 64,
+      "reservoir": 32,
+      "retrieve_limit": 16,
+      "min_support": 10,
+      "hops": 2,
+      "procedure_confidence": 0.9,
+      "seed": 0
+    }
+  },
+  "seed": 1,
+  "protocol": {
+    "train_experiences": 4000,
+    "checkpoint_every": 500,
+    "eval_tasks_per_family": 50,
+    "eval_step_factor": 2,
+    "mastery": 0.9,
+    "shots": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "rule_change": "door-push",
+    "time_limit_s": 3600.0,
+    "vram_limit_bytes": 4831838208,
+    "vocab_seed": 0,
+    "external_seed": 0
+  },
+  "code": {
+    "commit": "d03cf86132f5d4ebac7990a9ee5ef2f3c18ebf44",
+    "dirty": true
+  },
+  "started_at": "2026-10-22T17:46:52+00:00",
+  "machine": {
+    "host": "P0236",
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.11.9",
+    "torch": "2.12.1+cu130",
+    "cuda": "13.0",
+    "hip": null,
+    "threads": 6,
+    "gpu": "NVIDIA GeForce RTX 3050"
+  },
+  "status": "ok",
+  "world_version": "v2",
+  "curve": {
+    "500": 1.0,
+    "1000": 0.8,
+    "1500": 0.9,
+    "2000": 1.0,
+    "2500": 0.7666666666666667,
+    "3000": 0.9333333333333333,
+    "3500": 0.7666666666666667,
+    "4000": 0.9333333333333333
+  },
+  "few_shot": {
+    "new_combination/chain:drawer>safe": {
+      "group": "new_combination",
+      "family": "chain:drawer>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_combination/chain:box>cabinet": {
+      "group": "new_combination",
+      "family": "chain:box>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_combination/chain:safe>cabinet": {
+      "group": "new_combination",
+      "family": "chain:safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:door>safe>cabinet": {
+      "group": "chain3",
+      "family": "chain3:door>safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:door>cabinet>safe": {
+      "group": "chain3",
+      "family": "chain3:door>cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:drawer>safe>cabinet": {
+      "group": "chain3",
+      "family": "chain3:drawer>safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:drawer>cabinet>safe": {
+      "group": "chain3",
+      "family": "chain3:drawer>cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:box>safe>cabinet": {
+      "group": "chain3",
+      "family": "chain3:box>safe>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "chain3/chain3:box>cabinet>safe": {
+      "group": "chain3",
+      "family": "chain3:box>cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_mechanism/open:chest": {
+      "group": "new_mechanism",
+      "family": "open:chest",
+      "success": {
+        "0": 0.0,
+        "1": 0.14,
+        "2": 1.0
+      },
+      "e90": 2
+    },
+    "new_mechanism/fetch:chest": {
+      "group": "new_mechanism",
+      "family": "fetch:chest",
+      "success": {
+        "0": 0.0,
+        "1": 0.12,
+        "2": 1.0
+      },
+      "e90": 2
+    },
+    "new_mechanism/chain:door>chest": {
+      "group": "new_mechanism",
+      "family": "chain:door>chest",
+      "success": {
+        "0": 0.0,
+        "1": 0.04,
+        "2": 1.0
+      },
+      "e90": 2
+    },
+    "new_mechanism/chain:chest>safe": {
+      "group": "new_mechanism",
+      "family": "chain:chest>safe",
+      "success": {
+        "0": 0.0,
+        "1": 0.06,
+        "2": 0.06,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "new_pattern/open:door": {
+      "group": "new_pattern",
+      "family": "open:door",
+      "success": {
+        "0": 0.82,
+        "1": 0.82,
+        "2": 0.82,
+        "4": 0.82,
+        "8": 0.82,
+        "16": 0.82,
+        "32": 0.82,
+        "64": 0.82
+      },
+      "e90": null
+    },
+    "new_pattern/fetch:door": {
+      "group": "new_pattern",
+      "family": "fetch:door",
+      "success": {
+        "0": 0.64,
+        "1": 0.64,
+        "2": 0.64,
+        "4": 0.64,
+        "8": 0.64,
+        "16": 0.64,
+        "32": 0.64,
+        "64": 0.64
+      },
+      "e90": null
+    },
+    "new_pattern/open:drawer": {
+      "group": "new_pattern",
+      "family": "open:drawer",
+      "success": {
+        "0": 0.76,
+        "1": 0.76,
+        "2": 0.76,
+        "4": 1.0
+      },
+      "e90": 4
+    },
+    "new_pattern/fetch:drawer": {
+      "group": "new_pattern",
+      "family": "fetch:drawer",
+      "success": {
+        "0": 0.94
+      },
+      "e90": 0
+    },
+    "new_pattern/open:box": {
+      "group": "new_pattern",
+      "family": "open:box",
+      "success": {
+        "0": 0.86,
+        "1": 1.0
+      },
+      "e90": 1
+    },
+    "new_pattern/fetch:box": {
+      "group": "new_pattern",
+      "family": "fetch:box",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/open:safe": {
+      "group": "new_pattern",
+      "family": "open:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/fetch:safe": {
+      "group": "new_pattern",
+      "family": "fetch:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/open:cabinet": {
+      "group": "new_pattern",
+      "family": "open:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/fetch:cabinet": {
+      "group": "new_pattern",
+      "family": "fetch:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:door>safe": {
+      "group": "new_pattern",
+      "family": "chain:door>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:door>cabinet": {
+      "group": "new_pattern",
+      "family": "chain:door>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:drawer>cabinet": {
+      "group": "new_pattern",
+      "family": "chain:drawer>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:box>safe": {
+      "group": "new_pattern",
+      "family": "chain:box>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pattern/chain:cabinet>safe": {
+      "group": "new_pattern",
+      "family": "chain:cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/open:safe": {
+      "group": "new_pairing",
+      "family": "open:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/fetch:safe": {
+      "group": "new_pairing",
+      "family": "fetch:safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/open:cabinet": {
+      "group": "new_pairing",
+      "family": "open:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/fetch:cabinet": {
+      "group": "new_pairing",
+      "family": "fetch:cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:door>safe": {
+      "group": "new_pairing",
+      "family": "chain:door>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:door>cabinet": {
+      "group": "new_pairing",
+      "family": "chain:door>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:drawer>cabinet": {
+      "group": "new_pairing",
+      "family": "chain:drawer>cabinet",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:box>safe": {
+      "group": "new_pairing",
+      "family": "chain:box>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    },
+    "new_pairing/chain:cabinet>safe": {
+      "group": "new_pairing",
+      "family": "chain:cabinet>safe",
+      "success": {
+        "0": 1.0
+      },
+      "e90": 0
+    }
+  },
+  "rule_change": {
+    "affected": [
+      "open:door",
+      "fetch:door",
+      "chain:door>safe",
+      "chain:door>cabinet"
+    ],
+    "success": {
+      "0": 0.0,
+      "1": 0.015,
+      "2": 0.045,
+      "4": 0.29,
+      "8": 0.935
+    },
+    "e90": 8
+  },
+  "external_role": "desenvolvimento",
+  "ui_open": false,
+  "train_success": 0.936,
+  "counterfactual": {
+    "pairs": 282,
+    "ambas": 1.0,
+    "so_original": 0.0,
+    "so_gemea": 0.0,
+    "nenhuma": 0.0
+  },
+  "retention": 0.6981818181818182,
+  "duration_s": 75.36,
+  "experiences": 4151,
+  "env_steps": 185693,
+  "teacher_queries": 29414,
+  "peak_ram_bytes": 597655552,
+  "peak_vram_bytes": {
+    "allocated": 0,
+    "reserved": 0
+  },
+  "quick": false,
+  "library": {
+    "units": 15,
+    "archived": 1933,
+    "stats": {
+      "proposals": 2310,
+      "accepted": 1565,
+      "created": 262,
+      "revised": 121,
+      "archived": 83,
+      "absorbed": 164
+    },
+    "top": [
+      "act:take(alvo) se alvo sem ação anterior; alvo foi revelado; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo.atributo0 = kind:gem; alvo.atributo1 = pattern:none; alvo marca ev:goal_hold  [confiança 0.97, testes 5092, nova]",
+      "act:pull(alvo) se alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo última = act:unlock -> ev:ok; alvo.atributo0 = kind:cabinet  [confiança 0.97, testes 2623, generalizada]",
+      "act:turn(alvo) se alvo não foi revelado; alvo.atributo0 = kind:safe; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo última = act:unlock -> ev:ok  [confiança 0.97, testes 2614, generalizada]",
+      "act:take(alvo) se alvo.atributo0 = kind:key; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro  [confiança 0.97, testes 5235, revisada]",
+      "act:turn(alvo) se alvo.atributo0 = kind:door; alvo não foi revelado; alvo última = act:turn -> ev:fail; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo sem-marca ev:goal_open  [confiança 0.97, testes 487, generalizada]",
+      "act:unlock(alvo, parceiro) se alvo sem ação anterior; alvo não foi revelado; alvo.atributo0 = kind:safe; alvo.atributo1 = pattern:5; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; existe parceiro: parceiro.atributo1 = pattern:5; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro foi revelado; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro sem-marca ev:goal_hold; existe parceiro: parceiro sem-marca ev:opened; existe parceiro: parceiro marca ev:held; existe parceiro: parceiro última = act:take -> ev:held  [confiança 0.97, testes 155, nova]",
+      "act:turn(alvo) se alvo.atributo0 = kind:door; alvo não foi revelado; alvo última = act:pull -> ev:fail; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo sem-marca ev:goal_open  [confiança 0.97, testes 45, generalizada]",
+      "act:pull(alvo) se alvo.atributo0 = kind:door; alvo.atributo1 = pattern:4; alvo não foi revelado; alvo última = act:turn -> ev:ok; alvo sem-marca ev:goal_hold  [confiança 0.79, testes 219, nova]",
+      "act:pull(alvo) se alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo.atributo0 = kind:drawer; alvo.atributo1 = pattern:7  [confiança 0.69, testes 17, generalizada]",
+      "act:turn(alvo) se alvo.atributo0 = kind:door; alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo sem-marca ev:goal_open  [confiança 0.69, testes 146, generalizada]",
+      "act:push(alvo) se alvo.atributo0 = kind:door; alvo não foi revelado; alvo última = act:turn -> ev:ok; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held  [confiança 0.68, testes 105, generalizada]",
+      "act:turn(alvo) se alvo.atributo0 = kind:door; alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo marca ev:goal_open  [confiança 0.49, testes 1036, generalizada]",
+      "act:pull(alvo) se alvo não foi revelado; alvo última = act:turn -> ev:ok; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held  [confiança 0.48, testes 86, generalizada]",
+      "act:unlock(alvo, parceiro) se alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro sem-marca ev:goal_hold; existe parceiro: parceiro sem-marca ev:opened; existe parceiro: parceiro marca ev:held; existe parceiro: parceiro sem-marca ev:goal_open  [confiança 0.41, testes 13759, generalizada]",
+      "act:pull(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo.atributo0 = kind:drawer  [confiança 0.30, testes 157, generalizada]"
+    ]
+  },
+  "mmn": {
+    "config": {
+      "retrieval": false,
+      "consolidation": false,
+      "procedures": false,
+      "evidence_cap": 64,
+      "reservoir": 32,
+      "retrieve_limit": 16,
+      "min_support": 10,
+      "hops": 2,
+      "procedure_confidence": 0.9,
+      "seed": 1
+    },
+    "graph": {
+      "records": 1948,
+      "active": 15,
+      "lineages": 262,
+      "rule_links": 2112,
+      "episodes": 4000,
+      "evidence_links": 22266,
+      "evidence_total": 62888
+    },
+    "stats": {
+      "reactivated": 0
+    },
+    "costs": {
+      "decisions": 67445,
+      "evaluated": 1049712,
+      "retrieval_checks": 0,
+      "retrieved_used": 0,
+      "shortcut_used": 0,
+      "evaluated_per_decision": 15.563970642745941
+    },
+    "procedures": 64,
+    "top_procedures": [
+      "act:take -> act:unlock -> act:turn -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:turn -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:push  [suporte 0.93]",
+      "act:take -> act:unlock -> act:turn -> act:pull -> act:turn -> act:turn  [suporte 0.85]",
+      "act:take -> act:unlock -> act:turn -> act:pull -> act:turn -> act:push  [suporte 0.85]",
+      "act:take -> act:unlock -> act:turn -> act:turn -> act:pull -> act:turn  [suporte 0.85]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:pull  [suporte 0.85]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:turn -> act:pull  [suporte 0.85]",
+      "act:take -> act:unlock -> act:turn -> act:pull -> act:turn -> act:turn  [suporte 0.85]",
+      "act:take -> act:unlock -> act:turn -> act:pull -> act:turn -> act:push  [suporte 0.85]",
+      "act:take -> act:unlock -> act:turn -> act:turn -> act:pull -> act:turn  [suporte 0.85]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:pull  [suporte 0.85]",
+      "act:take -> act:unlock -> act:pull -> act:turn -> act:turn -> act:pull  [suporte 0.85]",
+      "act:turn -> act:pull -> act:turn -> act:turn -> act:push  [suporte 0.51]",
+      "act:turn -> act:pull -> act:turn -> act:push  [suporte 0.51]"
+    ]
+  }
+}
