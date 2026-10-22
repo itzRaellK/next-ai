@@ -91,9 +91,15 @@ class LiveWatcher extends EventEmitter {
     return false;
   }
 
-  // Em andamento e encerradas há pouco; sem nenhuma, a mais recente.
+  // Em andamento e encerradas há pouco; sem nenhuma, a mais recente. Uma execução relançada
+  // com o mesmo nome substitui a anterior na tela (o nome do arquivo começa pelo instante de início).
   visible() {
-    const entries = [...this.tracked.entries()].filter(([, entry]) => entry.state.run);
+    const newest = new Map();
+    for (const [file, entry] of this.tracked) {
+      const name = entry.state.run?.name;
+      if (name && (!newest.has(name) || file > newest.get(name))) newest.set(name, file);
+    }
+    const entries = [...this.tracked.entries()].filter(([file, entry]) => entry.state.run && newest.get(entry.state.run.name) === file);
     const shown = entries.filter(([, entry]) => entry.state.status === 'running' || this.now() - entry.mtime < RECENT_MS);
     const chosen = shown.length ? shown : entries.sort((a, b) => b[1].mtime - a[1].mtime).slice(0, 1);
     return chosen.sort((a, b) => a[0].localeCompare(b[0])).map(([, entry]) => entry.state);

@@ -84,6 +84,17 @@ test('execução encerrada há mais de 10 minutos sai da tela; sem nenhuma ativa
   fs.rmSync(directory, { recursive: true, force: true });
 });
 
+test('execução relançada com o mesmo nome substitui a interrompida', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'next-live-'));
+  fs.writeFileSync(path.join(directory, '20261022T100000-rob.jsonl'), line({ ...start, name: 'rob', pid: 1 }));
+  fs.writeFileSync(path.join(directory, '20261022T101500-rob.jsonl'), line({ ...start, name: 'rob', pid: 2 }));
+  fs.writeFileSync(path.join(directory, '20261022T101500-outra.jsonl'), line({ ...start, name: 'outra', pid: 2 }));
+  const watcher = new LiveWatcher({ directory, isAlive: pid => pid === 2 });
+  watcher.poll();
+  assert.deepEqual(watcher.runs.map(run => [run.run.name, run.status]), [['outra', 'running'], ['rob', 'running']]);
+  fs.rmSync(directory, { recursive: true, force: true });
+});
+
 test('execução sem fim cujo processo morreu aparece como interrompida', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'next-live-'));
   fs.writeFileSync(path.join(directory, 'run.jsonl'), line(start));
