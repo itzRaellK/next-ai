@@ -220,6 +220,16 @@ Data: 21/10/2026. Estado: confirmado pelo usuário.
 - O código e os dados do assistente (dados fictícios, tokenizador por bytes da decisão 013, preparo dos dados e testes) saem da árvore e ficam na tag `arquivo/assistente-escritorio`. O plano 02 deixa de estar pausado e passa a encerrado.
 - Os documentos de fases encerradas vão para [docs/arquivo/](arquivo/README.md); o material conceitual vai para `docs/estudo/`. Execução no [plano 07](attack-plans/07-reorganizacao-do-repositorio.md).
 
+## 023 — Branch de pesquisa da Rede Morfogênica de Memória
+
+Data: 22/10/2026. Estado: confirmado pelo usuário.
+
+- Abre a branch `research/morphogenic-memory`, a partir de `13aab0c`, para investigar uma camada de memória auto-organizável (MMN) que liga episódios, regras, evidências e procedimentos e trabalha com o Transformer e o motor de abstrações. Arquitetura em [memoria-morfogenica.md](plans/memoria-morfogenica.md); execução no [plano 08](attack-plans/08-memoria-morfogenica.md).
+- Princípio: não criar memórias para imitar categorias do cérebro; dar contratos às funções que o sistema já executa e deixar que as relações entre elas sejam criadas, verificadas e reorganizadas pelo aprendizado.
+- O motor atual é preservado e reproduzível; o protocolo oficial do plano 04 não muda. A MMN é hipótese própria (M1 a M3) e não substitui a avaliação formal de H1.
+- Desenvolvimento e testes podem rodar no PC do trabalho; comparações formais seguem a decisão 021.
+- **Decidido pelo usuário em 22/10/2026:** executar o plano 08 do início ao fim, com as etapas 3 em diante como exceção registrada à regra de não expandir a arquitetura antes de comprovar o mecanismo central, sempre comparadas com a configuração A. Ao concluir, rodar os testes com no máximo 1 hora por execução (o limite de 60 minutos da decisão 016, sem a emenda de 90) e testar a configuração A.
+
 ## Propostas aguardando definição
 
 - **Emenda ao protocolo do plano 04 (21/10/2026), proposta pelo agente local e pelo revisor, aguardando confirmação do usuário:** orçamento de até 90 minutos por execução, igual para todos os aprendizes; treino principal de 16.000 experiências em vez de 4.000 (atualizado após a calibração; antes, ~14.000), com curvas registradas e custo até a competência comparado à parte; configuração candidata da referência: C + DAgger com 0,9 de correções no lote; 3 sementes na calibração e pelo menos 5 na comparação formal. Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md).

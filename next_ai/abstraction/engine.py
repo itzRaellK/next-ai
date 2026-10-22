@@ -144,6 +144,11 @@ class Unit:
     tests: int = 0
     origin: str = "nova"
     support: list = field(default_factory=list)  # (cena, ação) em que a unidade acertou
+    lineage: int | None = None  # identidade estável: passa às versões generalizadas e revisadas (plano 08)
+
+    def __post_init__(self):
+        if self.lineage is None:
+            self.lineage = self.uid
 
     def confidence(self) -> float:
         return (self.hits + 1) / (self.hits + self.misses + 2)
@@ -155,7 +160,8 @@ class Unit:
 class AbstractionEngine:
     """Aprendiz com abstrações explícitas. Cumpre a interface `Learner` do protocolo."""
 
-    def __init__(self, vocab: Vocabulary, config: EngineConfig = EngineConfig(), seed: int = 0, net=None):
+    def __init__(self, vocab: Vocabulary, config: EngineConfig = EngineConfig(), seed: int = 0, net=None,
+                 memory=None):
         self.config = config
         self.perception = Perception(vocab)
         self.rng = random.Random(seed)
@@ -170,6 +176,9 @@ class AbstractionEngine:
         self.known_flags: set[int] = set()
         self.version = 0
         self.stats = {"proposals": 0, "accepted": 0, "created": 0, "revised": 0, "archived": 0}
+        self.mmn = memory  # Rede Morfogênica de Memória (plano 08); None: o motor do plano 04
+        if memory is not None:
+            memory.attach(self)
 
     @property
     def name(self) -> str:
@@ -180,6 +189,8 @@ class AbstractionEngine:
             parts.append("sem-relacoes")
         if not self.config.evidence:
             parts.append("sem-evidencia")
+        if self.mmn is not None:
+            parts += ["mmn", self.mmn.label]
         return "-".join(parts)
 
     # ------------------------------------------------------------------
@@ -280,7 +291,13 @@ class AbstractionEngine:
 
     def act(self, observed: list[int]) -> list[int]:
         _, scene = self.perception.walk(observed)
-        unit, action = self.decide(scene)
+        found = self.mmn.shortcut(scene) if self.mmn is not None else None
+        if found is not None:
+            unit, action = found
+        else:
+            unit, action = self.decide(scene)
+            if self.mmn is not None:
+                unit, action = self.mmn.consult(observed, scene, unit, action, len(self.units))
         if self.net is not None:
             if unit is None or (self.config.evidence and unit.confidence() < self.config.confidence):
                 return self.net.act(observed)
@@ -325,15 +342,18 @@ class AbstractionEngine:
         """Aprende com as ações do professor na demonstração e nos estados da própria tentativa."""
         if self.net is not None:
             self.net.learn(attempt, demonstration, corrections)
-        examples = [(scene, action) for _, scene, action in self.perception.walk(demonstration)[0] if action]
+        if self.mmn is not None:
+            self.mmn.on_learn()
+        examples = [(scene, action, "demonstracao")
+                    for _, scene, action in self.perception.walk(demonstration)[0] if action]
         if corrections:
             wanted = {position: ids for position, ids in corrections}
             for position, scene, _ in self.perception.walk(attempt, set(wanted))[0]:
                 ids = wanted[position]
                 if ids and ids[0] in self.perception.actions and all(i in self.perception.slot_of for i in ids[1:]):
-                    examples.append((scene, (ids[0], *(self.perception.slot_of[i] for i in ids[1:]))))
-        for scene, action in examples:
-            self._learn_example(scene, action)
+                    examples.append((scene, (ids[0], *(self.perception.slot_of[i] for i in ids[1:])), "correcao"))
+        for scene, action, origin in examples:
+            self._learn_example(scene, action, origin)
 
     def snapshot(self) -> object:
         return {
@@ -345,6 +365,7 @@ class AbstractionEngine:
             "rng": self.rng.getstate(),
             "stats": dict(self.stats),
             "net": self.net.snapshot() if self.net is not None else None,
+            "mmn": self.mmn.snapshot() if self.mmn is not None else None,
         }
 
     def restore(self, state: object) -> None:
@@ -357,11 +378,13 @@ class AbstractionEngine:
         self.stats = dict(state["stats"])
         if self.net is not None:
             self.net.restore(state["net"])
+        if self.mmn is not None:
+            self.mmn.restore(state["mmn"])
 
     # ------------------------------------------------------------------
     # Formação: testar, propor, revisar
 
-    def _learn_example(self, scene: Scene, action: tuple) -> None:
+    def _learn_example(self, scene: Scene, action: tuple, origin: str = "demonstracao") -> None:
         if action[1] not in scene.attrs or (len(action) == 3 and action[2] not in scene.attrs):
             return  # o professor só age sobre o que está visível
         self._note_flags(scene)
@@ -382,6 +405,8 @@ class AbstractionEngine:
         for unit, actions in firing:
             if predicted is None or self._rank(unit) > self._rank(predicted):
                 predicted, chosen = unit, min(actions)
+        if self.mmn is not None:
+            self.mmn.on_example(scene, action, origin, feats, firing, predicted, chosen)
         covering = [unit for unit, actions in firing if action in actions]
         if covering:
             self._add_support(max(covering, key=self._rank), scene, action)
@@ -393,6 +418,8 @@ class AbstractionEngine:
         self.memory.append((scene, action, self.clock))
         if len(self.memory) > self.config.memory_size:
             del self.memory[: len(self.memory) - self.config.memory_size]
+            if self.mmn is not None:
+                self.mmn.on_evict(self.memory[0][2])
         self._prune()
 
     def _add_support(self, unit: Unit, scene: Scene, action: tuple) -> None:
@@ -477,7 +504,8 @@ class AbstractionEngine:
         candidates.sort(key=lambda item: -item[0])
         for _, unit, t, p in candidates[:3]:
             self.stats["proposals"] += 1
-            proposal = Unit(self.next_uid, unit.action, unit.explicit, t, p, origin="generalizada")
+            proposal = Unit(self.next_uid, unit.action, unit.explicit, t, p, origin="generalizada",
+                            lineage=unit.lineage)
             if self.config.evidence:
                 precision, fired = self._precision(proposal)
                 if fired < self.config.min_tests or precision < self.config.accept_floor:
@@ -497,26 +525,32 @@ class AbstractionEngine:
                 self.archive.append(("absorvida", other))
             self.stats["accepted"] += 1
             self.stats["absorbed"] = self.stats.get("absorbed", 0) + len(absorbed)
+            if self.mmn is not None:
+                self.mmn.on_generalize(unit, proposal, absorbed)
             return
         bottom.support = [(scene, action)]
         self.units.append(bottom)
         self.stats["created"] += 1
+        if self.mmn is not None:
+            self.mmn.on_create(bottom)
 
     def _revise(self, unit: Unit, scene: Scene, wrong: tuple) -> None:
         """Revisão por condições: acrescenta uma condição que valha nos acertos e não no erro."""
         if not unit.support:
             return
+        # Na configuração D, a revisão também respeita uma amostra de toda a história da regra.
+        cases = unit.support + (self.mmn.history(unit) if self.mmn is not None else [])
         feats = self.features(scene)
         _, targets, partners = feats
         # Condição sobre o alvo.
         common = ~0
-        for case, action in unit.support:
+        for case, action in cases:
             common &= self.features(case)[1][action[1]]
         options = [common & ~targets[wrong[1]] & ~unit.t]
         # Condição sobre o parceiro (existencial ou o argumento da ação).
         if self.config.relations or unit.explicit:
             reachable = ~0
-            for case, action in unit.support:
+            for case, action in cases:
                 case_partners = self.features(case)[2]
                 if unit.explicit:
                     reachable &= case_partners[(action[1], action[2])]
@@ -539,8 +573,9 @@ class AbstractionEngine:
             bits = option[1] if on_partner else option
             for bit in self._bits_by_preference(bits):
                 t, p = (unit.t, (unit.p or 0) | bit) if on_partner else (unit.t | bit, unit.p)
-                revised = Unit(self.next_uid, unit.action, unit.explicit, t, p, origin="revisada")
-                if not all(self._fires_action(revised, case, action) for case, action in unit.support):
+                revised = Unit(self.next_uid, unit.action, unit.explicit, t, p, origin="revisada",
+                               lineage=unit.lineage)
+                if not all(self._fires_action(revised, case, action) for case, action in cases):
                     continue
                 if self._fires_action(revised, scene, wrong):
                     continue
@@ -554,6 +589,8 @@ class AbstractionEngine:
                 self.units[self.units.index(unit)] = revised
                 self.archive.append(("revisada", unit))
                 self.stats["revised"] += 1
+                if self.mmn is not None:
+                    self.mmn.on_revise(unit, revised)
                 return
 
     def _fires_action(self, unit: Unit, scene: Scene, action: tuple) -> bool:
@@ -577,6 +614,8 @@ class AbstractionEngine:
             if unit.tests >= self.config.prune_tests and unit.confidence() < self.config.prune_below:
                 self.archive.append(("refutada", unit))
                 self.stats["archived"] += 1
+                if self.mmn is not None:
+                    self.mmn.on_archive(unit, "refutada")
             else:
                 kept.append(unit)
         self.units = kept

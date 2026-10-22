@@ -34,6 +34,8 @@ py -3.12 -m venv .venv
 cd desktop; npm ci; cd ..
 ```
 
+No PC do trabalho (NVIDIA, Python 3.11), use `py -3.11` e `requirements-cuda.txt` no lugar ([ambiente-local.md](docs/plans/ambiente-local.md#pc-do-trabalho--ambiente-cuda-restaurado-22102026)).
+
 Se o `npm ci` não baixar o executável do Electron, rode `node desktop\node_modules\electron\install.js`.
 
 ## Como rodar

@@ -54,6 +54,25 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe scripts\validate_training.py
 ```
 
+## PC do trabalho — ambiente CUDA restaurado (22/10/2026)
+
+Pedido do usuário: configurar o repositório no PC do trabalho (Ryzen 5 5500, 16 GB, RTX 3050, Python 3.11; descrição em [ambiente-pc-do-trabalho.md](../arquivo/ambiente-pc-do-trabalho.md)). O `requirements.txt` do PC de casa usa ROCm e Python 3.12 e não instala aqui. A pilha CUDA do checkpoint `62b30c3` voltou como [requirements-cuda.txt](../../requirements-cuda.txt):
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-cache-dir -r requirements-cuda.txt
+```
+
+| Verificação (22/10/2026) | Resultado |
+|---|---|
+| PyTorch | 2.12.1+cu130, `torch.cuda.is_available()` = `True`, `NVIDIA GeForce RTX 3050` |
+| `pip check` | Sem conflitos |
+| [validate_training.py](../../scripts/validate_training.py) | `Ciclo minimo de aprendizado: OK` |
+| Suíte Python (53 testes) | Aprovada |
+| Testes Node do cubo (4), após `npm ci` | Aprovados |
+
+A decisão 021 diz que o trabalho segue só no PC de casa. Este ambiente serve para desenvolver e testar aqui; resultados medidos nesta máquina não entram em comparação formal com os do PC de casa, e a mudança da decisão 021 depende do usuário.
+
 ### Comparabilidade dos custos
 
 O orçamento de 60 minutos e 4,5 GB foi definido no PC do trabalho. Tempos medidos em máquinas diferentes não são comparáveis. Por isso, cada registro de execução anota a máquina e o dispositivo (campo `machine`), e as comparações formais precisam rodar todos os aprendizes na mesma máquina. A RX 7600 tem 8 GB; o limite de 4,5 GB de pico continua valendo até uma nova decisão.
