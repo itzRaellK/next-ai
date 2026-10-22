@@ -220,8 +220,27 @@ Data: 21/10/2026. Estado: confirmado pelo usuário.
 - O código e os dados do assistente (dados fictícios, tokenizador por bytes da decisão 013, preparo dos dados e testes) saem da árvore e ficam na tag `arquivo/assistente-escritorio`. O plano 02 deixa de estar pausado e passa a encerrado.
 - Os documentos de fases encerradas vão para [docs/arquivo/](arquivo/README.md); o material conceitual vai para `docs/estudo/`. Execução no [plano 07](attack-plans/07-reorganizacao-do-repositorio.md).
 
+## 023 — Emenda ao protocolo do plano 04: 90 minutos, até 16.000 experiências e 5 sementes
+
+Data: 22/10/2026. Estado: confirmado pelo usuário, com as condições do revisor. Substitui o orçamento de tempo e a quantidade de experiências da decisão 016; o limite de 4,5 GB de VRAM continua.
+
+- **Teto comum:** até 90 minutos por execução e até 16.000 experiências no treino principal, iguais para todos os aprendizes.
+- **Orçamento de tempo não é orçamento de aprendizagem:** o treino principal para quando a validação passa de 0,90 em dois pontos seguidos. O registro guarda as experiências até dominar (`experiences_to_mastery`), as experiências e as consultas ao professor do treino principal, além do total. Ninguém é obrigado a consumir as 16.000 para igualar o outro.
+- **Sementes:** 3 servem para calibração e piloto; a comparação formal usa pelo menos 5, com a semente externa escolhida por um avaliador separado depois do congelamento (decisão 017).
+- **Referência calibrada:** C + DAgger com 0,9 de correções no lote.
+- **Contabilidade:** experiências, demonstrações, correções do professor, tempo, memória, tamanho da biblioteca e retenção.
+- Implementado em `ProtocolConfig` e `run_protocol` ([protocol.py](../next_ai/abstraction/protocol.py)), com teste. Execuções anteriores guardam no registro o protocolo com que rodaram.
+
+## 024 — Próxima prioridade: testar relações que o motor não usou
+
+Data: 22/10/2026. Estado: confirmado pelo usuário, a partir da orientação do revisor.
+
+- Antes de declarar vantagem arquitetural, verificar se o motor forma abstrações além das que a sua implementação inicial permitiu. Três níveis: (1) nova aparência de relações conhecidas; (2) relações ou composições expressáveis com as primitivas atuais, mas ainda não usadas; (3) relações que exigiriam primitivas novas. **Começar pelo nível 2.**
+- O teste é registrado antes de rodar, e o motor fica **congelado** na tag `motor-piloto-1` (commit `13aab0c`). Ajustes depois de ver os resultados tornam a rodada exploratória.
+- Não implementar agora controladores de plasticidade, crescimento neural nem memórias novas.
+
 ## Propostas aguardando definição
 
-- **Emenda ao protocolo do plano 04 (21/10/2026), proposta pelo agente local e pelo revisor, aguardando confirmação do usuário:** orçamento de até 90 minutos por execução, igual para todos os aprendizes; treino principal de 16.000 experiências em vez de 4.000 (atualizado após a calibração; antes, ~14.000), com curvas registradas e custo até a competência comparado à parte; configuração candidata da referência: C + DAgger com 0,9 de correções no lote; 3 sementes na calibração e pelo menos 5 na comparação formal. Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md).
+- Nenhuma no momento.
 
 As três propostas iniciais da fase do escritório (dados fictícios, referência conhecida e orçamento após levantar o hardware) foram absorvidas pelo plano 04 e pelas decisões 016 a 021, e saíram desta lista em 21/10/2026.

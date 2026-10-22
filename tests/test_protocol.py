@@ -169,6 +169,13 @@ class ProtocolTests(unittest.TestCase):
         self.assertGreater(record["rule_change"]["e90"], 0)
         self.assertGreaterEqual(record["retention"], 0.9)
 
+    def test_training_stops_once_validation_is_mastered(self):
+        config = ProtocolConfig(train_experiences=90, checkpoint_every=15, eval_tasks_per_family=2, shots=(0, 1))
+        record = run_protocol(lambda seed: RuleLearner(self.vocab), "rules", 0, config)
+        self.assertEqual(record["experiences_to_mastery"], 30)   # dois pontos seguidos com validação >= 0,9
+        self.assertEqual(record["main_experiences"], 30)
+        self.assertEqual(sorted(record["curve"]), [15, 30])
+
     def test_budget_violation_marks_the_run(self):
         record = run_protocol(lambda seed: RuleLearner(self.vocab), "rules", 0,
                               ProtocolConfig(train_experiences=30, time_limit_s=0.0))

@@ -159,7 +159,7 @@ Autorização do usuário: desenvolver o motor, acoplá-lo à estrutura existent
 | Velocidades de integração | Sim: registrar sempre; criar ou generalizar regra só em erro; revisar só com evidência suficiente | Evita reagir a ruído e mantém o custo baixo |
 | Arquivar não é apagar | Sim: regras rejeitadas ou substituídas vão para um arquivo com o motivo | Permite inspecionar e, no futuro, reviver |
 | Revisão por condições diante de contradição | Sim: especialização | Mudança de regra e exceções sem descartar o conceito |
-| Metaplasticidade | Parcial: decaimento das evidências; confiança acumulada torna a regra mais estável | Versão simples; a completa exige medir antes |
+| Metaplasticidade | Não: o que existe é ponderação por recência das evidências (decaimento), que não é metaplasticidade no sentido forte (correção de 22/10/2026) | Aprender a regular os próprios mecanismos fica para depois |
 | Plasticidade regulada dos pesos (máscara m(t)) | Não | Ainda não há rede no motor isolado; avaliar depois, com a rede acoplada |
 | Controlador de plasticidade | Não, além das heurísticas acima | O revisor pediu para não antecipar |
 | Crescimento estrutural, várias instâncias, fusão | Não | Fora do escopo (decisão 022 e documento do revisor) |
@@ -456,3 +456,29 @@ Leitura (interpretação, não conclusão):
 - Sem relações, o motor ainda domina as famílias, mas precisa de mais demonstrações e fica instável (retenção 0,00 numa semente). Sem face experimental, não aprende.
 
 **Próximos passos propostos (decisão do usuário):** confirmar a emenda e rodar a referência calibrada (16.000 experiências); implementar o controle com memória consultável; congelar as configurações; avaliação formal com ≥ 5 sementes e a semente externa escolhida por um avaliador separado; e testar o motor num mundo com relações que ele não conhece (por exemplo, "maior que" em vez de "igual"), para medir o peso das premissas de linguagem.
+
+### 22/10/2026 — Registro prévio: teste de relação nova, nível 2 (decisão 024)
+
+Registrado **antes** de qualquer execução. O motor fica congelado na tag `motor-piloto-1`; a referência usa a configuração calibrada (C + DAgger 0,9). Protocolo com a emenda da decisão 023.
+
+**Pergunta:** o motor forma uma abstração que a sua linguagem consegue expressar, mas que ele nunca usou, a partir de poucas demonstrações?
+
+**Mundo v3:** igual à v2, mais um objeto novo, a **etiqueta** (`kind:label`), e um grupo novo de famílias, `new_relation`, que nunca aparece no treino:
+
+| Família | Tarefa |
+|---|---|
+| `label:box`, `label:drawer`, `label:door` | Pegar a gema. Há 2 ou 3 recipientes **do mesmo tipo**, com padrões diferentes, e a gema está dentro de um deles. No chão, uma etiqueta com o **mesmo padrão** do recipiente certo. Pode haver um recipiente extra de outro tipo |
+
+- O tipo e a posição não revelam o recipiente certo; só a igualdade entre o padrão da etiqueta e o do recipiente.
+- **Expressável com as primitivas atuais:** "abra X se existe um parceiro do tipo etiqueta com o atributo 1 igual ao de X". **Nunca usada:** no treino, a igualdade só serviu para escolher chaves.
+- **Informação suficiente:** as demonstrações mostram o professor abrindo sempre o recipiente que combina com a etiqueta. Ninguém recebe a regra pronta.
+- **Avaliação estrita nesse grupo:** a tarefa só conta como resolvida com o número mínimo de passos (fator 1, não 2). Com fator 2, abrir os recipientes ao acaso, um depois do outro, cabe no limite e passaria. Acerto esperado ao acaso: 1/2 a 1/3.
+- O grupo entra como diagnóstico, fora da regra de decisão de H1. As outras fases do protocolo continuam iguais.
+
+**Critérios, definidos antes de rodar (3 sementes, piloto):**
+- **Formou a abstração:** domina (E90) pelo menos 2 das 3 famílias com até 16 demonstrações em pelo menos 2 das 3 sementes, **e** a biblioteca contém uma unidade que relaciona o recipiente à etiqueta pela igualdade de atributos.
+- **Não formou:** não domina nenhuma família com 64 demonstrações em nenhuma semente.
+- Entre os dois: formação parcial, descrita com as curvas.
+- Os mesmos números são registrados para o Transformer e para o motor acoplado, sem critério de vitória: o objetivo é saber se o motor generaliza além do que foi desenhado, não comparar.
+
+**O que não vale:** mudar o motor, os limites de aceitação ou a percepção depois de ver os resultados. Se isso acontecer, a rodada vira exploratória e precisa de um teste novo.

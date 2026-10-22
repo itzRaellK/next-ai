@@ -66,14 +66,18 @@ class Learner(Protocol):
 
 @dataclass(frozen=True)
 class ProtocolConfig:
-    train_experiences: int = 4000
+    # Emenda da decisão 023: teto comum de 16.000 experiências e 90 minutos; o treino
+    # principal para quando a validação domina, e o registro guarda quantas foram precisas.
+    train_experiences: int = 16000
     checkpoint_every: int = 500
     eval_tasks_per_family: int = 50
     eval_step_factor: int = 2  # na avaliação, até 2x os passos do plano mínimo
     mastery: float = 0.9
     shots: tuple = (0, 1, 2, 4, 8, 16, 32, 64)
     rule_change: str = "door-push"
-    time_limit_s: float = 3600.0
+    time_limit_s: float = 5400.0
+    stop_at_mastery: bool = True    # para o treino após `mastery_checkpoints` pontos seguidos com validação >= mastery
+    mastery_checkpoints: int = 2
     vram_limit_bytes: int = int(4.5 * 1024 ** 3)
     vocab_seed: int = 0
     external_seed: int = DEVELOPMENT_EXTERNAL_SEED  # o mesmo conjunto para todas as execuções comparadas
@@ -269,6 +273,8 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
         training = sample_tasks("train", config.train_experiences, seed, "train")
         if live:
             live.stage(0)
+        streak = 0
+        record["experiences_to_mastery"] = None
         for index, task in enumerate(training, 1):
             run.experience(task, rules)
             if live:
@@ -277,6 +283,12 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
                 record["curve"][index] = run.success(validation, rules)
                 if live:
                     live.checkpoint(experiencias=index, acerto_validacao=record["curve"][index])
+                streak = streak + 1 if record["curve"][index] >= config.mastery else 0
+                if streak >= config.mastery_checkpoints and config.stop_at_mastery:
+                    record["experiences_to_mastery"] = index
+                    break
+        record["main_experiences"] = run.experiences
+        record["main_teacher_queries"] = run.teacher_queries
         record["train_success"] = run.success(
             [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
         record["counterfactual"] = counterfactual_score(

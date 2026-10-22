@@ -295,3 +295,18 @@ Origem: discussão arquitetural do usuário com o agente revisor, trazida pelo u
 ### Fora do escopo atual
 
 Múltiplas instâncias, fusão de conhecimentos entre modelos e arquitetura distribuída. Também não se antecipam controladores complexos nem mecanismos estruturais antes de evidência experimental (decisão 016).
+
+## 11. Tipos de memória na implementação atual
+
+Registro de 22/10/2026, a partir da orientação do revisor. Mapeia os quatro tipos de memória para o que existe no código, sem criar estruturas novas só para corresponder aos nomes.
+
+| Tipo | O que é | Onde aparece hoje | Estado |
+|---|---|---|---|
+| **Trabalho** | Informação ativa do episódio | A cena montada pela percepção do motor: objetos visíveis, marcas, última ação sobre cada um, objetivo; no Transformer, o contexto e o KV cache | Presente na prática |
+| **Episódica** | Experiências específicas | A memória do motor: cada cena com a ação do professor, as mais recentes, usada para testar propostas; no Transformer, o buffer de demonstrações e correções | Implementada |
+| **Semântica** | Conceitos e regras gerais | A biblioteca de unidades do motor: regras com variáveis, condições e relações | Implementada em forma inicial |
+| **Procedural** | Habilidades executáveis | A política do Transformer; no motor, as regras são executadas passo a passo, e os procedimentos (abrir uma porta) aparecem como cadeias de regras ligadas pela última ação | Parcial; não há um subsistema separado de habilidades automatizadas |
+
+- **Face experimental:** não é um quinto tipo de memória. É uma camada de evidências que liga a episódica à semântica: confirmações e refutações de cada regra, as condições em que valeu e a origem dela (nova, generalizada, revisada).
+- **Arquivo:** regras generalizadas, absorvidas, revisadas ou refutadas são guardadas com o motivo. É um estado de armazenamento, não um tipo de memória.
+- **Correção:** o peso maior para evidências recentes ajuda na readaptação, mas **não** é metaplasticidade no sentido forte, que seria aprender a regular os próprios mecanismos de aprendizagem. Isso fica para uma fase posterior. A tabela "Conceitos do documento do revisor que viram algoritmo", no plano 04, usou "metaplasticidade parcial" para esse decaimento; leia-se "ponderação por recência".
