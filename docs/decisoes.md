@@ -230,6 +230,16 @@ Data: 22/10/2026. Estado: confirmado pelo usuário.
 - Desenvolvimento e testes podem rodar no PC do trabalho; comparações formais seguem a decisão 021.
 - **Decidido pelo usuário em 22/10/2026:** executar o plano 08 do início ao fim, com as etapas 3 em diante como exceção registrada à regra de não expandir a arquitetura antes de comprovar o mecanismo central, sempre comparadas com a configuração A. Ao concluir, rodar os testes com no máximo 1 hora por execução (o limite de 60 minutos da decisão 016, sem a emenda de 90) e testar a configuração A.
 
+## 024 — Encerramento experimental do plano 08
+
+Data: 22/10/2026. Estado: confirmado pelo usuário. Branch `research/morphogenic-memory`, commits `d03cf86` e `550f84d`.
+
+- O plano 08 está concluído como experimento, com resultados negativos para M1, M2 e M3 nas condições avaliadas. Isso não mostra que recuperação, reorganização ou procedimentos sejam inúteis em geral: as implementações testadas não cumpriram os critérios registrados, neste ambiente e com estas sementes. Ficam registrados, sem virar hipótese confirmada, o compromisso de D (readaptação melhor, retenção pior) e a retenção média maior de E.
+- A configuração B fica como instrumentação de proveniência, linhagem e auditoria de regras, sem interferir nas decisões. C, D e E continuam disponíveis para reprodução (`--mmn`), desativados no comportamento padrão.
+- Diagnóstico limitado das revisões que antecedem perdas de competência, com B, comparando execuções de retenção alta e baixa. Concluído no [relatório](plans/diagnostico-revisoes.md), sem correção.
+- Nenhum mecanismo novo de memória antes de concluir o diagnóstico; a prioridade volta a ser comprovar ou refutar H1 no plano 04, com referência calibrada, controle com memória consultável, pelo menos 5 sementes e avaliação externa isolada. Exploratório e formal continuam separados.
+- Push da branch de pesquisa autorizado depois de verificar os arquivos; sem merge automático na `main`.
+
 ## Propostas aguardando definição
 
 - **Emenda ao protocolo do plano 04 (21/10/2026), proposta pelo agente local e pelo revisor, aguardando confirmação do usuário:** orçamento de até 90 minutos por execução, igual para todos os aprendizes; treino principal de 16.000 experiências em vez de 4.000 (atualizado após a calibração; antes, ~14.000), com curvas registradas e custo até a competência comparado à parte; configuração candidata da referência: C + DAgger com 0,9 de correções no lote; 3 sementes na calibração e pelo menos 5 na comparação formal. Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md).

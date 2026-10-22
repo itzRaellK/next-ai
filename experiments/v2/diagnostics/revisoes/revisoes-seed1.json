@@ -1,0 +1,226 @@
+{
+  "seed": 1,
+  "protocol": {
+    "train_experiences": 4000,
+    "rule_change": "door-push"
+  },
+  "code": {
+    "commit": "550f84d4cfab416018ad4ee2d0f8bffd61685020",
+    "dirty": true
+  },
+  "machine": {
+    "host": "P0236",
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.11.9"
+  },
+  "world_version": "v2",
+  "retention_before_phase": 0.8181818181818182,
+  "retention": 0.6981818181818182,
+  "retention_check": 0.6981818181818182,
+  "door_success_after": 0.935,
+  "readapt_e90": 8,
+  "revert_everything": {
+    "retention": 0.8181818181818182,
+    "door": 0.0
+  },
+  "library": {
+    "before": 15,
+    "after": 15,
+    "touched": 7
+  },
+  "events": [
+    {
+      "lineage": 3088,
+      "change": "refutada",
+      "before": "act:lift(alvo) se alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo.atributo0 = kind:box  [confiança 0.46, testes 234, generalizada]",
+      "after": null,
+      "path": [
+        [
+          3172,
+          "generalizada",
+          "arquivada",
+          "refutada"
+        ]
+      ],
+      "phase_contradictions_by_target": {
+        "door": 27,
+        "key": 1,
+        "cabinet": 2,
+        "gem": 1
+      },
+      "confirmed_before_by_target": {
+        "box": 56
+      },
+      "revert": {
+        "retention": 0.9527272727272728,
+        "door": 0.935,
+        "retention_gain": 0.2545454545454545,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 3504,
+      "change": "criada",
+      "before": null,
+      "after": "act:turn(alvo) se alvo.atributo0 = kind:door; alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo sem-marca ev:goal_open  [confiança 0.69, testes 146, generalizada]",
+      "path": [
+        [
+          3504,
+          "nova",
+          "arquivada",
+          "generalizada"
+        ],
+        [
+          3510,
+          "generalizada",
+          "ativa",
+          null
+        ]
+      ],
+      "phase_contradictions_by_target": {
+        "door": 2,
+        "gem": 1
+      },
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.7272727272727273,
+        "door": 0.355,
+        "retention_gain": 0.029090909090909056,
+        "door_change": -0.5800000000000001
+      }
+    },
+    {
+      "lineage": 3364,
+      "change": "refutada",
+      "before": "act:turn(alvo) se alvo.atributo0 = kind:door; alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held; alvo sem-marca ev:goal_open  [confiança 0.46, testes 163, generalizada]",
+      "after": null,
+      "path": [
+        [
+          3413,
+          "generalizada",
+          "arquivada",
+          "refutada"
+        ]
+      ],
+      "phase_contradictions_by_target": {
+        "door": 34,
+        "key": 1,
+        "cabinet": 2,
+        "gem": 1
+      },
+      "confirmed_before_by_target": {
+        "door": 26
+      },
+      "revert": {
+        "retention": 0.6981818181818182,
+        "door": 0.935,
+        "retention_gain": 0.0,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 3503,
+      "change": "criada",
+      "before": null,
+      "after": null,
+      "path": [
+        [
+          3503,
+          "nova",
+          "arquivada",
+          "absorvida"
+        ]
+      ],
+      "phase_contradictions_by_target": {},
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.6981818181818182,
+        "door": 0.935,
+        "retention_gain": 0.0,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 3505,
+      "change": "criada",
+      "before": null,
+      "after": null,
+      "path": [
+        [
+          3505,
+          "nova",
+          "arquivada",
+          "absorvida"
+        ]
+      ],
+      "phase_contradictions_by_target": {},
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.6981818181818182,
+        "door": 0.935,
+        "retention_gain": 0.0,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 3506,
+      "change": "criada",
+      "before": null,
+      "after": null,
+      "path": [
+        [
+          3506,
+          "nova",
+          "arquivada",
+          "absorvida"
+        ]
+      ],
+      "phase_contradictions_by_target": {},
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.6981818181818182,
+        "door": 0.935,
+        "retention_gain": 0.0,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 3502,
+      "change": "criada",
+      "before": null,
+      "after": "act:push(alvo) se alvo.atributo0 = kind:door; alvo não foi revelado; alvo última = act:turn -> ev:ok; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo sem-marca ev:held  [confiança 0.68, testes 105, generalizada]",
+      "path": [
+        [
+          3502,
+          "nova",
+          "arquivada",
+          "generalizada"
+        ],
+        [
+          3508,
+          "generalizada",
+          "arquivada",
+          "generalizada"
+        ],
+        [
+          3512,
+          "generalizada",
+          "ativa",
+          null
+        ]
+      ],
+      "phase_contradictions_by_target": {
+        "gem": 1
+      },
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.5981818181818181,
+        "door": 0.0,
+        "retention_gain": -0.10000000000000009,
+        "door_change": -0.935
+      }
+    }
+  ]
+}

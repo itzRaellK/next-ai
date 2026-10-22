@@ -69,7 +69,7 @@ Leitura (interpretação, não conclusão):
 - A camada de registro (B) funciona e é barata: dá identidade, proveniência e histórico às regras sem mudar nada. É o que esta branch entrega de sólido.
 - O ganho de readaptação de D sobre C só compensou o atraso causado pela recuperação; D ficou parecido com A.
 
-**Próximos passos possíveis (decisão do usuário):** manter B como instrumentação do motor e encerrar C, D e E nesta forma; investigar a causa da instabilidade de A com os dados de proveniência de B (quais revisões apagam conhecimento), antes de propor um novo mecanismo; voltar à avaliação formal de H1 no plano 04.
+**Encerramento (decisão 024):** B fica como instrumentação; C, D e E ficam disponíveis para reprodução, desativados por padrão. O diagnóstico das revisões foi concluído no [relatório](../plans/diagnostico-revisoes.md). Ele encontrou dois mecanismos de perda, ambos confirmados por intervenção: refutação por competição (regras de caixa e gaveta contraditas em cenas de porta) e refutação em vez de restrição. Mostrou também que parte da variação de retenção já existe antes da mudança de regra. A prioridade volta à avaliação formal de H1 no [plano 04](04-formacao-de-abstracoes.md).
 
 Suíte: 74 testes Python.
 

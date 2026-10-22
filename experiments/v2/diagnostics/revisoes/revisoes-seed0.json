@@ -1,0 +1,141 @@
+{
+  "seed": 0,
+  "protocol": {
+    "train_experiences": 4000,
+    "rule_change": "door-push"
+  },
+  "code": {
+    "commit": "550f84d4cfab416018ad4ee2d0f8bffd61685020",
+    "dirty": true
+  },
+  "machine": {
+    "host": "P0236",
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.11.9"
+  },
+  "world_version": "v2",
+  "retention_before_phase": 0.8218181818181818,
+  "retention": 0.8854545454545455,
+  "retention_check": 0.8854545454545455,
+  "door_success_after": 0.965,
+  "readapt_e90": 8,
+  "revert_everything": {
+    "retention": 0.8218181818181818,
+    "door": 0.0
+  },
+  "library": {
+    "before": 69,
+    "after": 71,
+    "touched": 4
+  },
+  "events": [
+    {
+      "lineage": 1,
+      "change": "nova versão",
+      "before": "act:unlock(alvo, parceiro) se alvo não foi revelado; alvo sem-marca ev:held; alvo sem-marca ev:opened; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro sem-marca ev:goal_open; existe parceiro: parceiro marca ev:held  [confiança 0.40, testes 13890, revisada]",
+      "after": "act:unlock(alvo, parceiro) se alvo sem ação anterior; alvo não foi revelado; alvo sem-marca ev:held; alvo sem-marca ev:opened; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro sem-marca ev:goal_open; existe parceiro: parceiro marca ev:held  [confiança 0.98, testes 50, revisada]",
+      "path": [
+        [
+          15,
+          "revisada",
+          "arquivada",
+          "revisada"
+        ],
+        [
+          5625,
+          "revisada",
+          "ativa",
+          null
+        ]
+      ],
+      "phase_contradictions_by_target": {
+        "safe": 4,
+        "cabinet": 2
+      },
+      "confirmed_before_by_target": {
+        "safe": 30,
+        "cabinet": 30
+      },
+      "revert": {
+        "retention": 0.8872727272727273,
+        "door": 0.965,
+        "retention_gain": 0.0018181818181818299,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 5622,
+      "change": "criada",
+      "before": null,
+      "after": null,
+      "path": [
+        [
+          5622,
+          "nova",
+          "arquivada",
+          "absorvida"
+        ]
+      ],
+      "phase_contradictions_by_target": {},
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.8854545454545455,
+        "door": 0.965,
+        "retention_gain": 0.0,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 5626,
+      "change": "criada",
+      "before": null,
+      "after": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; alvo não foi revelado; alvo última = act:unlock -> ev:fail; alvo sem-marca ev:goal_open; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened; alvo.atributo1 = pattern:4; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: atributo 1 do alvo = atributo 1 do parceiro; existe parceiro: parceiro última = act:take -> ev:held; existe parceiro: parceiro sem-marca ev:goal_open; existe parceiro: parceiro marca ev:held; existe parceiro: parceiro sem-marca ev:goal_hold; existe parceiro: parceiro sem-marca ev:opened; existe parceiro: parceiro foi revelado; existe parceiro: parceiro.atributo1 = pattern:4  [confiança 0.91, testes 10, nova]",
+      "path": [
+        [
+          5626,
+          "nova",
+          "ativa",
+          null
+        ]
+      ],
+      "phase_contradictions_by_target": {},
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.8854545454545455,
+        "door": 0.965,
+        "retention_gain": 0.0,
+        "door_change": 0.0
+      }
+    },
+    {
+      "lineage": 5621,
+      "change": "criada",
+      "before": null,
+      "after": "act:push(alvo) se alvo não foi revelado; alvo.atributo0 = kind:door; alvo última = act:turn -> ev:ok; alvo sem-marca ev:held; alvo sem-marca ev:goal_hold; alvo sem-marca ev:opened  [confiança 0.71, testes 97, generalizada]",
+      "path": [
+        [
+          5621,
+          "nova",
+          "arquivada",
+          "generalizada"
+        ],
+        [
+          5624,
+          "generalizada",
+          "ativa",
+          null
+        ]
+      ],
+      "phase_contradictions_by_target": {},
+      "confirmed_before_by_target": {},
+      "revert": {
+        "retention": 0.8563636363636363,
+        "door": 0.0,
+        "retention_gain": -0.029090909090909167,
+        "door_change": -0.965
+      }
+    }
+  ]
+}

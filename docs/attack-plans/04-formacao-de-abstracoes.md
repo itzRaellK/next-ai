@@ -2,7 +2,7 @@
 
 Data de criação: 20/10/2026.
 
-Estado: plano ativo e prioritário (decisão 016). Passos 1 e 2 concluídos e verificados em 20/10/2026. Próxima entrega: passo 3, a referência com unidades fixas. Nenhum aprendiz real foi criado ou treinado.
+Estado: plano ativo e prioritário (decisões 016 e 024). Passos 1 a 4 concluídos; piloto do passo 5 feito (3 sementes, sem validade formal). Próxima entrega: avaliação formal de H1, cujo roteiro e bloqueios estão no fim deste plano.
 
 A fundamentação, os princípios, as hipóteses e os precedentes estão no [protocolo de formação de abstrações](../plans/formacao-de-abstracoes.md). A direção foi registrada na decisão 015 de [decisoes.md](../decisoes.md).
 
@@ -456,3 +456,22 @@ Leitura (interpretação, não conclusão):
 - Sem relações, o motor ainda domina as famílias, mas precisa de mais demonstrações e fica instável (retenção 0,00 numa semente). Sem face experimental, não aprende.
 
 **Próximos passos propostos (decisão do usuário):** confirmar a emenda e rodar a referência calibrada (16.000 experiências); implementar o controle com memória consultável; congelar as configurações; avaliação formal com ≥ 5 sementes e a semente externa escolhida por um avaliador separado; e testar o motor num mundo com relações que ele não conhece (por exemplo, "maior que" em vez de "igual"), para medir o peso das premissas de linguagem.
+
+### 22/10/2026 — Retomada da avaliação formal de H1 (decisão 024)
+
+O plano 08 terminou com M1 a M3 refutadas e a configuração B preservada como instrumentação ([diagnóstico das revisões](../plans/diagnostico-revisoes.md)). A prioridade volta a ser H1. Também ficou confirmado que o motor isolado reproduz exatamente, no PC do trabalho, os resultados do piloto feito no PC de casa.
+
+Roteiro, na ordem:
+
+- [ ] **Controle com memória consultável** (decisão 017): Transformer que, na hora de agir, consulta episódios guardados, sem formar regras. Implementação e testes do agente; pode ser desenvolvido no PC do trabalho.
+- [ ] **Referência calibrada:** C + DAgger 0,9 com 16.000 experiências.
+- [ ] **Congelar** as configurações do motor, da referência e do controle, sem novos ajustes.
+- [ ] **Semente externa final** escolhida por um avaliador separado, depois do congelamento (decisão 017).
+- [ ] **Avaliação formal:** pelo menos 5 sementes por aprendiz, regra de decisão de `protocol.decide`, todos na mesma máquina.
+
+**Bloqueios que dependem do usuário:**
+
+1. **Orçamento:** o limite de 1 hora por execução foi reafirmado em 22/10/2026 (decisão 023). Com 16.000 experiências, a estimativa medida no PC de casa é de 60 a 70 min para o protocolo da referência, acima do limite. Opções: aprovar a emenda de 90 min só para a avaliação formal, valendo igualmente para todos os aprendizes; ou baratear a fase de poucos exemplos, o que muda o protocolo registrado; ou aceitar a referência abaixo de 0,90, o que torna a comparação inválida pela regra. Recomendação do agente: a emenda de 90 min.
+2. **Máquina:** pela decisão 021, a comparação formal roda no PC de casa. Rodar no PC do trabalho exige revisar essa decisão, e os tempos da regra de custo passam a ser os desta máquina.
+3. **Avaliador separado:** quem escolhe a semente externa final não pode ser o agente que desenvolve.
+
