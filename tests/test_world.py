@@ -3,7 +3,7 @@
 import unittest
 
 from next_ai.abstraction.world import (
-    FAMILIES, GROUPS, NEW_KINDS, RESERVED_LOCK_PAIRS, RESERVED_PAIRS, RESERVED_PATTERNS, SYMBOLS, TRAIN_PATTERNS,
+    DEFAULT_OPENING, FAMILIES, GROUPS, NEW_KINDS, RESERVED_LOCK_PAIRS, RESERVED_PAIRS, RESERVED_PATTERNS, SYMBOLS, TRAIN_PATTERNS,
     Obj, Rules, Task, Vocabulary, World, counterfactual, equality_needed, make_task, rollout, sample_tasks, solve,
 )
 
@@ -29,7 +29,7 @@ class FamilyTests(unittest.TestCase):
     def test_groups_are_nonempty_and_disjoint_except_new_pattern(self):
         for group in GROUPS:
             self.assertTrue(FAMILIES[group])
-        structural = [group for group in GROUPS if group not in ("train", "new_pattern", "new_pairing")]
+        structural = [group for group in GROUPS if group not in ("train", "new_pattern", "new_pairing")]  # new_relation incluso
         for group in structural:
             self.assertFalse(set(FAMILIES[group]) & set(FAMILIES["train"]))
         self.assertEqual(FAMILIES["new_pattern"], FAMILIES["train"])
@@ -86,6 +86,31 @@ class FamilyTests(unittest.TestCase):
     def test_family_must_belong_to_group(self):
         with self.assertRaises(ValueError):
             make_task("open:chest", 0, "train")
+
+
+class LabelTests(unittest.TestCase):
+    """Teste de nível 2 (decisão 024): só a igualdade com a etiqueta indica o recipiente certo."""
+
+    def test_label_matches_only_the_container_with_the_gem(self):
+        for task in sample_tasks("new_relation", 60, seed=5):
+            with self.subTest(family=task.family, seed=task.seed):
+                kind = task.family.split(":")[1]
+                roles = dict(task.roles)
+                label = task.objects[roles["label"]]
+                same_kind = [slot for slot, obj in enumerate(task.objects) if obj.kind == kind]
+                self.assertGreaterEqual(len(same_kind), 2)
+                matching = [slot for slot, obj in enumerate(task.objects) if obj.kind != "label" and obj.pattern == label.pattern]
+                self.assertEqual(matching, [roles["target"]])
+                self.assertEqual(task.objects[roles["gem"]].inside, roles["target"])
+                self.assertEqual(len(solve(task)), len(DEFAULT_OPENING[kind]) + 1)
+
+    def test_labels_cannot_be_taken_or_opened(self):
+        task = make_task("label:box", 0, "new_relation")
+        world = World(task)
+        world.reset()
+        label = dict(task.roles)["label"]
+        self.assertEqual(world.step(("take", label))[-1], ("ev:fail",))
+        self.assertEqual(world.step(("lift", label))[-1], ("ev:fail",))
 
 
 class GenerationTests(unittest.TestCase):

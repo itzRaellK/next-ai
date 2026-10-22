@@ -38,7 +38,9 @@ from next_ai.abstraction.world import (
 
 ROOT = Path(__file__).resolve().parents[2]
 RESERVED_GROUPS = ("new_combination", "chain3", "new_mechanism", "new_pattern")
-DIAGNOSTIC_GROUPS = ("new_pairing",)  # medidos e relatados, fora da regra de decisão
+DIAGNOSTIC_GROUPS = ("new_pairing", "new_relation")  # medidos e relatados, fora da regra de decisão
+# Grupos avaliados só com o plano mínimo: abrir os recipientes ao acaso caberia em 2x (decisão 024).
+STRICT_GROUPS = {"new_relation": 1}
 # Semente externa de desenvolvimento: já vista pelo agente que desenvolve (decisão 017).
 # A comparação formal usa outra, escolhida por um avaliador separado após o congelamento.
 DEVELOPMENT_EXTERNAL_SEED = 0
@@ -205,9 +207,9 @@ class _Run:
         self.teacher_queries += len(corrections)
         self.check_budget()
 
-    def success(self, tasks, rules: Rules) -> float:
+    def success(self, tasks, rules: Rules, factor: int | None = None) -> float:
         """Dominar é resolver com poucos passos: o acaso não passa nesse limite."""
-        factor = self.config.eval_step_factor
+        factor = factor or self.config.eval_step_factor
         wins = sum(run_episode(self.learner, task, self.vocab, rules, factor * len(solve(task, rules)))[1] for task in tasks)
         self.check_budget()
         return wins / len(tasks)
@@ -241,7 +243,7 @@ def _shots_to_mastery(run: _Run, group: str, families: list[str], rules: Rules, 
         while given < shots:
             run.experience(adaptation[given], rules)
             given += 1
-        curve[shots] = run.success(evaluation, rules)
+        curve[shots] = run.success(evaluation, rules, STRICT_GROUPS.get(group))
         if curve[shots] >= config.mastery:
             return {"success": curve, "e90": shots}
     return {"success": curve, "e90": None}

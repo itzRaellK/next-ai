@@ -20,6 +20,7 @@ TRAIN_KINDS = ("door", "drawer", "box", "safe", "cabinet")
 NEW_KINDS = ("chest",)  # mecanismo reservado: só aparece na avaliação
 CONTAINER_KINDS = TRAIN_KINDS + NEW_KINDS
 ITEM_KINDS = ("key", "gem")
+SIGN_KINDS = ("label",)  # sinais: só se observam; não se pegam nem se abrem (v3)
 TRAIN_PATTERNS = tuple(range(12))
 RESERVED_PATTERNS = tuple(range(12, 16))
 MAX_OBJECTS = 8
@@ -40,7 +41,7 @@ RULE_CHANGES = {
 }
 # Cadeias "chave dentro de A abre B" que nunca aparecem no treino.
 RESERVED_PAIRS = (("drawer", "safe"), ("box", "cabinet"), ("safe", "cabinet"))
-WORLD_VERSION = "v2"  # decisão 018; a v1 correlacionava tipo e padrão
+WORLD_VERSION = "v3"  # decisão 024: etiqueta e grupo new_relation; a v2 (decisão 018) não os tinha
 # Pares (tipo, padrão) que nunca aparecem como fechadura no treino. Esses
 # padrões aparecem em outros tipos e em chaves, então seus embeddings são
 # treinados: o diagnóstico "new_pairing" testa padrões conhecidos em pares novos.
@@ -68,7 +69,7 @@ def pattern_symbol(pattern) -> str:
 SYMBOLS = (
     EVENT_TYPES
     + tuple(f"act:{name}" for name in ACTIONS)
-    + tuple(f"kind:{kind}" for kind in CONTAINER_KINDS + ITEM_KINDS)
+    + tuple(f"kind:{kind}" for kind in CONTAINER_KINDS + ITEM_KINDS + SIGN_KINDS)
     + ("pattern:none",)
     + tuple(pattern_symbol(value) for value in TRAIN_PATTERNS + RESERVED_PATTERNS)
     + tuple(obj_symbol(slot) for slot in range(MAX_OBJECTS))
@@ -134,6 +135,8 @@ def _families() -> dict[str, list[str]]:
         "new_pattern": list(train),  # mesmas famílias, com padrões nunca vistos
         # Diagnóstico, fora da regra de decisão: famílias com cofre ou armário.
         "new_pairing": [family for family in train if set(RESERVED_LOCK_PAIRS) & set(family.split(":")[1].split(">"))],
+        # Teste de nível 2 (decisão 024): a etiqueta tem o padrão do recipiente que guarda a gema.
+        "new_relation": ["label:box", "label:drawer", "label:door"],
     }
 
 
@@ -168,6 +171,8 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
 
     rules = Rules.default()
     goal_kind, spec = family.split(":")
+    if goal_kind == "label":
+        return _label_task(family, spec, seed, group, stream, rng, lock_pattern)
     chain = spec.split(">")
     specs = {}  # papel -> (tipo, padrão, papel do recipiente que o guarda)
 
@@ -212,6 +217,25 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
     )
     goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
     return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
+
+
+def _label_task(family, kind, seed, group, stream, rng, lock_pattern) -> Task:
+    """Vários recipientes do mesmo tipo; só a etiqueta, pelo padrão igual, indica o que guarda a gema."""
+    count = rng.choice((2, 3))
+    specs = {f"c{index}": (kind, lock_pattern(kind), None) for index in range(count)}
+    target = f"c{rng.randrange(count)}"
+    specs["gem"] = ("gem", None, target)
+    specs["label"] = ("label", specs[target][1], None)
+    if rng.random() < 0.5:
+        other = rng.choice([value for value in ("door", "drawer", "box") if value != kind])
+        specs["extra0"] = (other, lock_pattern(other), None)
+    order = list(specs)
+    rng.shuffle(order)
+    slot = {role: index for index, role in enumerate(order)}
+    objects = tuple(Obj(k, pattern, None if holder is None else slot[holder])
+                    for k, pattern, holder in (specs[role] for role in order))
+    roles = {**slot, "target": slot[target]}
+    return Task(family, group, seed, objects, ("hold", slot["gem"]), tuple(sorted(roles.items())), stream)
 
 
 def counterfactual(task: Task) -> Task | None:
