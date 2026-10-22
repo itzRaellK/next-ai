@@ -535,7 +535,7 @@ Leitura (interpretação, não conclusão, com 1 semente):
 **Roteiro no PC de casa** (`git pull` na branch `research/morphogenic-memory`, depois `python -m scripts.run_tests`):
 
 1. **Bench rápido** (~10 min): `python -m scripts.run_h1 --maquina casa --rapido --seeds 0` e `python -m scripts.compare_h1 --maquina casa --outra trabalho --rapido`.
-2. **Robustez da referência**, só validação, sementes 0 a 4: `python -m scripts.diagnose_baseline --label robustez-16k --seed S --experiences 16000 --every 1000 --dagger --recent-fraction 0.5 --correction-fraction 0.9 --final-tasks 600 --time-limit 5400`. Mede qualidade, não custo, então pode rodar em paralelo, como na calibração.
+2. **Robustez da referência**, só validação, sementes 0 a 4: `python -m scripts.diagnose_baseline --label robustez-16k --seed S --experiences 16000 --every 1000 --dagger --recent-fraction 0.5 --correction-fraction 0.9 --final-tasks 600 --time-limit 14400`. Mede qualidade, não custo, então pode rodar em paralelo, como na calibração; o limite de 4 h impede que a lentidão do paralelo corte a medida final.
 3. **Ensaio de 1 semente completo**, um aprendiz por vez: `python -m scripts.run_h1 --maquina casa --seeds 0`, cerca de 4 a 5 h. Dá o tempo real de cada aprendiz com 16.000 experiências e a divisão por fase, sobretudo a da memória consultável contra os 90 min.
 4. Com os dois resultados: resolver o orçamento da memória (decisão 026) e confirmar a robustez da referência. Depois, congelar, com o commit do código separado do da documentação, e acionar o avaliador separado.
 
