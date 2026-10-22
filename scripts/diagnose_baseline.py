@@ -120,6 +120,8 @@ def main():
     parser.add_argument("--margin", type=float, default=120.0, help="segundos reservados para gravar o resultado")
     parser.add_argument("--memoria", action="store_true", help="controle com memória consultável (decisão 025)")
     parser.add_argument("--neighbors", type=int, default=RetrievalConfig().neighbors)
+    parser.add_argument("--final-tasks", type=int, default=0,
+                        help="acerto sozinho final em N tarefas de validação (menos ruído que os pontos de 60)")
     args = parser.parse_args()
     with LiveRun(f"diagnostico-{args.label}-s{args.seed}", total=args.experiences, stages=STAGES,
                  budget_s=args.time_limit) as live:
@@ -184,6 +186,12 @@ def diagnose(args, live):
                 live.checkpoint(experiencias=index, perda_acao=loss["action"], acerto_com_historico=point["teacher_forced"],
                                 acerto_sozinho=point["success"], erro_mais_comum=next(iter(point["errors"]), None))
                 check_time()
+        if args.final_tasks:  # robustez da referência (parecer do revisor, 22/10/2026): só validação
+            final = autonomous(learner, sample_tasks("train", args.final_tasks, args.seed, "validation"), vocab, rules)
+            record["final_validation"] = {"tasks": args.final_tasks, "success": final["success"],
+                                          "by_family": final["by_family"]}
+            live.log(f"acerto sozinho final em {args.final_tasks} tarefas: {final['success']:.3f}")
+            check_time()
         trained = learner.snapshot()
         live.stage(1)
 
@@ -229,6 +237,8 @@ def diagnose(args, live):
     if last:
         print("Erros no ultimo ponto:", last["errors"])
         print("Por familia:", {k: round(v, 2) for k, v in last["by_family"].items()})
+    if "final_validation" in record:
+        print(f"Acerto sozinho final ({args.final_tasks} tarefas de validacao): {record['final_validation']['success']:.3f}")
     if "patterns" in record:
         print("Padroes (familias com chave):", {k: round(v, 2) for k, v in record["patterns"].items()})
     if "counterfactual" in record:

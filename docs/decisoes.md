@@ -252,6 +252,19 @@ Data: 22/10/2026. Estado: confirmado pelo usuário.
 - Competidores: Transformer convencional, Transformer com memória consultável, e motor de abstrações isolado e acoplado. Configurações e critérios congelados antes da avaliação final.
 - Sem novas arquiteturas de memória, crescimento estrutural ou controladores de plasticidade durante a avaliação de H1.
 
+## 026 — Preparação de H1 conforme o parecer do revisor
+
+Data: 22/10/2026. Estado: orientação do revisor ([parecer](plans/parecer-revisor-2026-10-22.md)), encaminhada pelo usuário e adotada como plano de trabalho.
+
+- Autorizado o **benchmark completo de desenvolvimento no PC de casa**; a avaliação externa definitiva ainda não.
+- **Orçamento:** mantém 90 min. Se a memória consultável passar disso, primeiro otimizações que preservem exatamente o comportamento; depois, se preciso, 1 vizinho, escolhido só pela validação; senão, registrar "orçamento excedido" e não declarar H1 completa. Sem paralelismo para reduzir tempo aparente.
+- **Validade da referência:** o mínimo de 0,90 continua. Verificar a robustez em várias sementes de desenvolvimento antes de congelar, de preferência com margem. Se falhar no externo, H1 é **inválida**, sem recalibrar, trocar sementes ou repetir.
+- **16.000 experiências como teto**, com o treino fixado e sem parada antecipada nesta rodada. Curvas, consumo, E90, tempo e processamento registrados.
+- **Supervisão** registrada e analisada separadamente (episódios, passos, demonstrações, correções e tokens supervisionados), sem mudar a regra de H1.
+- Reconhecida a **vantagem de desenho** do motor: a conclusão vale só para o ambiente v2, suas primitivas e distribuições. A linguagem de abstrações fica congelada para H1.
+- **Avaliador separado** conforme a seção 7 do parecer. O registro do congelamento distingue o commit do código do commit da documentação.
+- Nenhum mecanismo novo na arquitetura nesta etapa.
+
 ## Propostas aguardando definição
 
 - A emenda ao protocolo de 21/10/2026 (90 min e 16.000 experiências) foi aprovada na decisão 025.

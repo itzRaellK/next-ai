@@ -176,6 +176,35 @@ def machine_info() -> dict:
     return info
 
 
+class _TimedLearner:
+    """Mede o tempo gasto agindo e aprendendo, sem mudar nada no aprendiz (decisão 025, parecer do revisor)."""
+
+    def __init__(self, learner: Learner):
+        self.learner = learner
+        self.act_s = 0.0
+        self.learn_s = 0.0
+
+    def act(self, observed: list[int]) -> list[int]:
+        began = time.perf_counter()
+        try:
+            return self.learner.act(observed)
+        finally:
+            self.act_s += time.perf_counter() - began
+
+    def learn(self, attempt: list[int], demonstration: list[int], corrections: list = ()) -> None:
+        began = time.perf_counter()
+        try:
+            self.learner.learn(attempt, demonstration, corrections)
+        finally:
+            self.learn_s += time.perf_counter() - began
+
+    def snapshot(self) -> object:
+        return self.learner.snapshot()
+
+    def restore(self, state: object) -> None:
+        self.learner.restore(state)
+
+
 class _Run:
     """Conta experiências e passos e interrompe quando o orçamento estoura."""
 
@@ -186,6 +215,8 @@ class _Run:
         self.experiences = 0
         self.env_steps = 0
         self.teacher_queries = 0  # correções do professor entregues: também são informação e custo
+        self.demonstration_tokens = 0  # tokens supervisionados: demonstrações completas
+        self.correction_tokens = 0     # e ações corretas entregues nas correções
 
     def check_budget(self):
         if time.perf_counter() - self.started > self.config.time_limit_s:
@@ -195,10 +226,13 @@ class _Run:
 
     def experience(self, task, rules: Rules):
         attempt, corrections = attempt_with_corrections(self.learner, task, self.vocab, rules)
-        self.learner.learn(attempt, demonstration(task, self.vocab, rules), corrections)
+        demo = demonstration(task, self.vocab, rules)
+        self.learner.learn(attempt, demo, corrections)
         self.experiences += 1
         self.env_steps += len(attempt)
         self.teacher_queries += len(corrections)
+        self.demonstration_tokens += len(demo)
+        self.correction_tokens += sum(len(action) for _, action in corrections)
         self.check_budget()
 
     def success(self, tasks, rules: Rules) -> float:
@@ -254,7 +288,15 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
     """
     random.seed(seed)
     learner = make_learner(seed)
-    run = _Run(learner, config)
+    timed = _TimedLearner(learner)
+    run = _Run(timed, config)
+    phases, mark = {}, time.perf_counter()
+
+    def phase(name: str) -> None:
+        nonlocal mark
+        now = time.perf_counter()
+        phases[name] = round(now - mark, 2)
+        mark = now
     rules = Rules.default()
     record = {
         "learner": name, "learner_config": learner_config or {}, "seed": seed, "protocol": asdict(config),
@@ -277,11 +319,13 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
                 record["curve"][index] = run.success(validation, rules)
                 if live:
                     live.checkpoint(experiencias=index, acerto_validacao=record["curve"][index])
+        phase("treino")
         record["train_success"] = run.success(
             [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
         record["counterfactual"] = counterfactual_score(
             run, [task for family in FAMILIES["train"] for task in external_tasks(config, "train", family)], rules)
         trained = learner.snapshot()
+        phase("avaliacao_treino")
         if live:
             live.log(f"acerto externo no treino: {record['train_success']:.2f}")
             live.stage(1)
@@ -295,6 +339,7 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
                 live.progress(index, len(families))
                 live.log(f"{group}/{family}: E90 = {record['few_shot'][f'{group}/{family}']['e90']}")
 
+        phase("poucos_exemplos")
         if live:
             live.stage(2)
         learner.restore(trained)
@@ -305,8 +350,16 @@ def run_protocol(make_learner: Callable[[int], Learner], name: str, seed: int, c
         record["rule_change"] = {"affected": affected, **_shots_to_mastery(run, "train", affected, changed, seed)}
         record["retention"] = run.success(
             [task for family in unaffected for task in external_tasks(config, "train", family)], changed)
+        phase("mudanca_de_regra")
     except BudgetExceeded as exceeded:
         record["status"] = f"orcamento excedido: {exceeded}"
+        phase("interrompida")
+    total = time.perf_counter() - run.started
+    # Tempo por fase e por tipo de trabalho; "outro" é o mundo, o professor e a contagem do próprio protocolo.
+    record["timing"] = {"phases_s": phases, "act_s": round(timed.act_s, 2), "learn_s": round(timed.learn_s, 2),
+                        "other_s": round(total - timed.act_s - timed.learn_s, 2)}
+    record["supervision"] = {"demonstrations": run.experiences, "demonstration_tokens": run.demonstration_tokens,
+                             "corrections": run.teacher_queries, "correction_tokens": run.correction_tokens}
     record.update({
         "duration_s": round(time.perf_counter() - run.started, 3), "experiences": run.experiences,
         "env_steps": run.env_steps, "teacher_queries": run.teacher_queries, "peak_ram_bytes": peak_ram_bytes(), "peak_vram_bytes": peak_vram_bytes(),

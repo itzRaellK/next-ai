@@ -522,3 +522,22 @@ Leitura (interpretação, não conclusão, com 1 semente):
 - Ele generalizou melhor para padrões nunca vistos e se readaptou pior. Isso é coerente com consultar experiências antigas: elas ajudam em casos novos e atrapalham quando a regra mudou.
 - Ponto de atenção para o orçamento: a 1,35× o tempo da referência, e com a referência estimada em ~75 min por execução no PC de casa com 16.000 experiências, o controle pode passar dos 90 min. Isso precisa ser medido no PC de casa antes do congelamento.
 
+### 22/10/2026 — Preparação de H1 conforme o parecer do revisor (decisão 026)
+
+**Feito no PC do trabalho, antes do benchmark de casa:**
+
+- [x] Tempo por fase (`treino`, `avaliacao_treino`, `poucos_exemplos`, `mudanca_de_regra`) e por tipo de trabalho (`act_s`, que inclui a recuperação da memória; `learn_s`; `other_s`, que é mundo, professor e protocolo) em `record["timing"]`. Só mede: o aprendiz não muda.
+- [x] Supervisão em `record["supervision"]`: demonstrações e seus tokens, correções e seus tokens. Episódios e passos já estavam em `experiences` e `env_steps`; as buscas da memória, em `record["retrieval"]`.
+- [x] Truncamento da memória consultável: o pior caso medido é 2 vizinhos × 73 tokens mais a tentativa mais longa (177 tokens), 323 tokens contra um contexto de 512. O episódio atual nunca é cortado; virou teste. As outras verificações da seção 8 já tinham teste: memória sem tarefas de avaliação, vizinhos só do passado, custos registrados, `snapshot`/`restore`.
+- [x] `diagnose_baseline --final-tasks N`: acerto sozinho final em N tarefas de validação, para medir a robustez da referência com menos ruído que os pontos de 60 tarefas.
+- 80 testes Python.
+
+**Roteiro no PC de casa** (`git pull` na branch `research/morphogenic-memory`, depois `python -m scripts.run_tests`):
+
+1. **Bench rápido** (~10 min): `python -m scripts.run_h1 --maquina casa --rapido --seeds 0` e `python -m scripts.compare_h1 --maquina casa --outra trabalho --rapido`.
+2. **Robustez da referência**, só validação, sementes 0 a 4: `python -m scripts.diagnose_baseline --label robustez-16k --seed S --experiences 16000 --every 1000 --dagger --recent-fraction 0.5 --correction-fraction 0.9 --final-tasks 600 --time-limit 5400`. Mede qualidade, não custo, então pode rodar em paralelo, como na calibração.
+3. **Ensaio de 1 semente completo**, um aprendiz por vez: `python -m scripts.run_h1 --maquina casa --seeds 0`, cerca de 4 a 5 h. Dá o tempo real de cada aprendiz com 16.000 experiências e a divisão por fase, sobretudo a da memória consultável contra os 90 min.
+4. Com os dois resultados: resolver o orçamento da memória (decisão 026) e confirmar a robustez da referência. Depois, congelar, com o commit do código separado do da documentação, e acionar o avaliador separado.
+
+**Critério de robustez proposto pelo agente, a confirmar antes do passo 2:** a referência é considerada robusta se o acerto final em 600 tarefas de validação ficar ≥ 0,90 nas 5 sementes, com média ≥ 0,92. Se não ficar, não há recalibração automática: as opções voltam ao usuário.
+

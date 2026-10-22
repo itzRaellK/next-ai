@@ -83,6 +83,19 @@ class InformationTests(unittest.TestCase):
         self.assertGreater(model.costs["context_tokens"], 0)
         self.assertEqual(model.costs["searches"] - searches, 1)  # uma busca por episódio
 
+    def test_retrieved_context_never_pushes_the_episode_out_of_the_window(self):
+        """Pior caso: os vizinhos mais longos e a tentativa mais longa ainda cabem no contexto, sem truncar."""
+        from next_ai.abstraction.engine import AbstractionEngine, EngineConfig
+        explorer = AbstractionEngine(self.vocab, EngineConfig(), seed=0)  # sem treino: erra até o limite de passos
+        longest_attempt = longest_demo = 0
+        for group in ("train", "chain3", "new_mechanism", "new_combination", "new_pattern"):
+            for task in sample_tasks(group, 15, 0, "adaptation"):
+                attempt, _ = attempt_with_corrections(explorer, task, self.vocab, Rules.default())
+                longest_attempt = max(longest_attempt, len(attempt))
+                longest_demo = max(longest_demo, len(demonstration(task, self.vocab, Rules.default())))
+        worst = RetrievalConfig().neighbors * longest_demo + longest_attempt + 3  # + a ação corrigida
+        self.assertLessEqual(worst, BaselineConfig().model.context_length)
+
     def test_snapshot_restores_memory_and_behavior(self):
         model = learner()
         for task in sample_tasks("train", 6, 0):
