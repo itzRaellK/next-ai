@@ -31,10 +31,20 @@ def main():
     parser.add_argument("--sem-evidencia", action="store_true")
     parser.add_argument("--mmn", choices=sorted(CONFIGURATIONS), help="camada de memória do plano 08")
     parser.add_argument("--pasta", default="", help="subpasta de experiments/<versão>/runs (ex.: mmn)")
+    parser.add_argument("--experiences", type=int, help="treino principal (padrão do protocolo: 4.000)")
+    parser.add_argument("--time-limit", type=float, help="segundos por execução (padrão do protocolo: 3.600)")
+    parser.add_argument("--external-seed", type=int,
+                        help="semente do conjunto externo; a final vem do avaliador separado (decisões 017 e 025)")
     parser.add_argument("--correction-fraction", type=float, default=0.9, help="DAgger da rede acoplada")
     args = parser.parse_args()
 
     protocol = QUICK if args.quick else ProtocolConfig()
+    if args.experiences:
+        protocol = replace(protocol, train_experiences=args.experiences)
+    if args.time_limit:
+        protocol = replace(protocol, time_limit_s=args.time_limit)
+    if args.external_seed is not None:
+        protocol = replace(protocol, external_seed=args.external_seed)
     config = EngineConfig(relations=not args.sem_relacoes, evidence=not args.sem_evidencia,
                           fallback="transformer" if args.acoplado else "explore")
     net_config = replace(BaselineConfig(), recent_fraction=0.5, use_corrections=True,
