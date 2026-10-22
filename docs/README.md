@@ -14,6 +14,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 ## Pesquisa
 
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): princípios, unidade de três faces, hipóteses H1 a H5, precedentes, protocolo registrado e referência.
+- [Parecer do agente local de 22/10/2026](plans/parecer-2026-10-22.md): estrutura, resultados, testes e perguntas para o revisor, cobrindo o motor, o plano 08, o diagnóstico e o controle com memória.
 - [Contexto da revisão de 21/10/2026](plans/contexto-formacao-abstracoes-2026-10-21.md): documento do agente revisor sobre direção, plasticidade, comparação justa e próximos passos; orientação, não decisão.
 - [Rede Morfogênica de Memória](plans/memoria-morfogenica.md): proposta de memória auto-organizável (contratos, ligações, hipóteses M1 a M3), com a auditoria das memórias atuais do motor.
 - [Diagnóstico das revisões](plans/diagnostico-revisoes.md): por que o motor perde competências na mudança de regra, com exemplos rastreáveis e intervenções (decisão 024).
