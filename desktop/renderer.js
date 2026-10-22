@@ -299,6 +299,7 @@ function applyState(next) {
 // Controles
 
 $('#minimize').addEventListener('click', () => window.nextAi.windowAction('minimize'));
+$('#maximize').addEventListener('click', () => window.nextAi.windowAction('toggle-maximize'));
 $('#close').addEventListener('click', () => window.nextAi.windowAction('close'));
 
 // ---------------------------------------------------------------------------

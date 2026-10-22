@@ -14,21 +14,23 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0c11; }
-body { app-region: drag; user-select: none; }
+body { user-select: none; }
 
-/* Barra superior mínima: marca e controles da janela. */
-.chrome { position: fixed; z-index: 3; top: 0; left: 0; right: 0; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 18px; }
+/* Barra superior mínima: marca e controles da janela. Só ela arrasta a janela: com a página inteira
+   arrastável, a coluna com rolagem (janela estreita) cobria os botões e eles paravam de responder. */
+.chrome { app-region: drag; background: #0d0c11; position: fixed; z-index: 3; top: 0; left: 0; right: 0; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 18px; }
 .brand { font: 10px var(--mono); letter-spacing: 3px; color: var(--faint); }
-.chrome-right { display: flex; gap: 6px; opacity: .35; transition: opacity .3s; }
+.chrome-right { display: flex; gap: 6px; opacity: .75; transition: opacity .3s; }
 .chrome:hover .chrome-right, .chrome-right:focus-within { opacity: 1; }
 button { app-region: no-drag; border: 1px solid #ffffff1c; background: #ffffff06; color: #c9c2d4; border-radius: 7px; height: 26px; padding: 0 11px; font: 11px var(--mono); cursor: pointer; }
 button:hover { background: #ffffff12; border-color: #ffffff38; }
-.chrome #minimize, .chrome #close { width: 30px; padding: 0; font-size: 14px; }
+.chrome #minimize, .chrome #maximize, .chrome #close { width: 30px; padding: 0; font-size: 14px; }
 .chrome #close:hover, .interrupt.armed { background: var(--rose); border-color: var(--rose); color: #fff; }
 button:focus-visible { outline: 1px solid var(--lilac); outline-offset: 2px; }
 
 /* Esquerda: cubo em cima e registro embaixo. Direita: um card por execução. */
-.layout { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 46px 22px 22px; }
+/* A área rolável começa abaixo da barra: sobreposta a ela, confundia as áreas de arraste do Electron. */
+.layout { height: calc(100% - 38px); margin-top: 38px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; padding: 8px 22px 22px; }
 .left { min-height: 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(130px, 32%); gap: 16px; }
 .stage { position: relative; min-height: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
