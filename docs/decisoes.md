@@ -240,8 +240,20 @@ Data: 22/10/2026. Estado: confirmado pelo usuário. Branch `research/morphogenic
 - Nenhum mecanismo novo de memória antes de concluir o diagnóstico; a prioridade volta a ser comprovar ou refutar H1 no plano 04, com referência calibrada, controle com memória consultável, pelo menos 5 sementes e avaliação externa isolada. Exploratório e formal continuam separados.
 - Push da branch de pesquisa autorizado depois de verificar os arquivos; sem merge automático na `main`.
 
+## 025 — Retomada da avaliação de H1
+
+Data: 22/10/2026. Estado: confirmado pelo usuário.
+
+- O diagnóstico do plano 08 está aprovado. A **refutação por competição** fica registrada como questão arquitetural futura: uma regra não ser a escolha certa num momento não significa que seja falsa. É preciso distinguir pelo menos três casos: aplicada e falhou; válida, mas sem relevância para o objetivo; e deixou de valer porque o ambiente mudou. A correção fica adiada até a conclusão de H1, e a política de refutação não muda durante a avaliação.
+- Autorizado implementar já o **controle com memória consultável**, usando só informação disponível ao aprendiz, com custos de armazenamento, recuperação e inferência medidos à parte.
+- **Emenda ao protocolo, aprovada:** até 90 minutos por execução formal e até 16.000 experiências de treino, iguais para todos os aprendizes, com registro do consumo efetivo de experiências, demonstrações e correções. Substitui a proposta de emenda de 21/10/2026 e o limite de 1 hora reafirmado na decisão 023, apenas para a avaliação formal.
+- Avaliação formal no **PC de casa** (decisão 021). Desenvolvimento, testes funcionais e diagnósticos podem rodar no PC do trabalho, sem misturar resultados. O usuário pediu, além disso, testes de direção no PC do trabalho nesta branch.
+- Pelo menos 5 sementes pareadas. **Avaliador separado obrigatório:** outro agente, com acesso controlado ao protocolo, prepara e guarda o conjunto externo final (semente e tarefas) sem entregá-lo ao agente desenvolvedor antes do congelamento.
+- Competidores: Transformer convencional, Transformer com memória consultável, e motor de abstrações isolado e acoplado. Configurações e critérios congelados antes da avaliação final.
+- Sem novas arquiteturas de memória, crescimento estrutural ou controladores de plasticidade durante a avaliação de H1.
+
 ## Propostas aguardando definição
 
-- **Emenda ao protocolo do plano 04 (21/10/2026), proposta pelo agente local e pelo revisor, aguardando confirmação do usuário:** orçamento de até 90 minutos por execução, igual para todos os aprendizes; treino principal de 16.000 experiências em vez de 4.000 (atualizado após a calibração; antes, ~14.000), com curvas registradas e custo até a competência comparado à parte; configuração candidata da referência: C + DAgger com 0,9 de correções no lote; 3 sementes na calibração e pelo menos 5 na comparação formal. Detalhes no [plano 04](attack-plans/04-formacao-de-abstracoes.md).
+- A emenda ao protocolo de 21/10/2026 (90 min e 16.000 experiências) foi aprovada na decisão 025.
 
 As três propostas iniciais da fase do escritório (dados fictícios, referência conhecida e orçamento após levantar o hardware) foram absorvidas pelo plano 04 e pelas decisões 016 a 021, e saíram desta lista em 21/10/2026.

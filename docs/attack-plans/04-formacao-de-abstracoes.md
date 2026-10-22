@@ -463,15 +463,62 @@ O plano 08 terminou com M1 a M3 refutadas e a configuração B preservada como i
 
 Roteiro, na ordem:
 
-- [ ] **Controle com memória consultável** (decisão 017): Transformer que, na hora de agir, consulta episódios guardados, sem formar regras. Implementação e testes do agente; pode ser desenvolvido no PC do trabalho.
+- [x] **Controle com memória consultável** (decisões 017 e 025): implementado em [retrieval_baseline.py](../../next_ai/abstraction/retrieval_baseline.py), com testes; descrição abaixo.
 - [ ] **Referência calibrada:** C + DAgger 0,9 com 16.000 experiências.
 - [ ] **Congelar** as configurações do motor, da referência e do controle, sem novos ajustes.
 - [ ] **Semente externa final** escolhida por um avaliador separado, depois do congelamento (decisão 017).
 - [ ] **Avaliação formal:** pelo menos 5 sementes por aprendiz, regra de decisão de `protocol.decide`, todos na mesma máquina.
 
-**Bloqueios que dependem do usuário:**
+**Decididos pelo usuário em 22/10/2026 (decisão 025):** orçamento de 90 min e até 16.000 experiências por execução formal; avaliação formal no PC de casa; avaliador separado obrigatório. Os bloqueios abaixo ficam como histórico.
+
+**Bloqueios registrados antes da decisão 025:**
 
 1. **Orçamento:** o limite de 1 hora por execução foi reafirmado em 22/10/2026 (decisão 023). Com 16.000 experiências, a estimativa medida no PC de casa é de 60 a 70 min para o protocolo da referência, acima do limite. Opções: aprovar a emenda de 90 min só para a avaliação formal, valendo igualmente para todos os aprendizes; ou baratear a fase de poucos exemplos, o que muda o protocolo registrado; ou aceitar a referência abaixo de 0,90, o que torna a comparação inválida pela regra. Recomendação do agente: a emenda de 90 min.
 2. **Máquina:** pela decisão 021, a comparação formal roda no PC de casa. Rodar no PC do trabalho exige revisar essa decisão, e os tempos da regra de custo passam a ser os desta máquina.
 3. **Avaliador separado:** quem escolhe a semente externa final não pode ser o agente que desenvolve.
+
+### 22/10/2026 — Controle com memória consultável
+
+**O que é.** A mesma rede da referência (Transformer de ~810 mil pesos, C + DAgger 0,9) com uma diferença: antes do episódio atual, o contexto recebe as 2 demonstrações mais parecidas que ela já recebeu. A busca compara só o começo observado do episódio (objetivo e objetos vistos, antes da primeira ação), contando que IDs aparecem e medindo a semelhança de cosseno. A rede treina no mesmo formato, com a perda só no episódio atual, para aprender a aproveitar o que a memória traz.
+
+**Para que serve.** O motor de abstrações também consulta experiências: ele testa regras na memória episódica. Se ele vencer a referência simples, a vantagem pode vir só de recuperar experiências, e não de formar regras. Este controle recupera experiências sem formar regras. Se ele empatar com o motor, a explicação "regras reutilizáveis" perde força (decisão 017).
+
+**Regras de informação, verificadas em testes:**
+
+- a memória guarda só demonstrações recebidas em `learn`, com a experiência de origem; avaliar não acrescenta nada;
+- os vizinhos de uma demonstração são escolhidos quando ela chega, entre as anteriores;
+- ação e treino usam a mesma busca;
+- `snapshot`/`restore` devolvem a memória, para cada família reservada partir do mesmo ponto.
+
+**Custos medidos à parte** (`record["retrieval"]`): itens e bytes das chaves (armazenamento); buscas e segundos de busca (recuperação); tokens recuperados lidos por ação e tokens de treino (inferência e treino).
+
+**Limitações:**
+
+- A semelhança por contagem de IDs é simples e pode trazer demonstrações de outra família.
+- Sem ID livre no vocabulário, não há separador entre episódios; os eventos de objetivo e de sucesso marcam as fronteiras.
+- O contexto maior encarece treino e ação; no protocolo reduzido, a rede leu 1,3 token recuperado para cada token do próprio episódio (~2,3× ao todo por ação).
+- O número de vizinhos (2) foi escolhido pelo tamanho do contexto (512 tokens), sem calibração.
+
+**Uso:** `run_baseline --memoria` e `diagnose_baseline --memoria`, com `--neighbors`; `run_baseline` também aceita `--experiences`, `--time-limit` e `--pasta` para a emenda.
+
+**Teste de direção no PC do trabalho (22/10/2026, a pedido do usuário; diagnóstico de desenvolvimento, fora da avaliação formal).** Referência e controle lado a lado, semente 0, C + DAgger 0,9, 4.000 experiências, validação; dois processos em paralelo ([registros](../../experiments/v2/diagnostics/), `dev-trabalho-*-4k`).
+
+| Medida | Referência | Memória consultável |
+|---|---|---|
+| Acerto sozinho, curva (500 → 2.500 → 4.000) | 0,50 → 0,80 → 0,77 | 0,23 → 0,65 → 0,77 |
+| Padrões nunca vistos | 0,44 | 0,59 |
+| Pares novos de padrões conhecidos | 0,67 | 0,63 |
+| Contrafactual (35 pares) | 0,46 | 0,37 |
+| Mudança de regra, acerto com 16 / 64 demonstrações | 0,92 / 0,92 | 0,75 / 0,83 |
+| Retenção | 0,70 | 0,70 |
+| Tempo · pico de VRAM reservada | 842 s · 322 MB | 1.134 s (1,35×) · 604 MB |
+| Correções recebidas | 55 mil | 75 mil |
+
+Custos do controle: 5.235 buscas em 8 s no total (desprezível); 85 tokens recuperados lidos por ação, além de 73 do próprio episódio; memória de chaves de 7,7 MB.
+
+Leitura (interpretação, não conclusão, com 1 semente):
+
+- O controle funciona e alcança a referência ao fim de 4.000 experiências, mas começa mais devagar: precisa aprender a usar o contexto extra.
+- Ele generalizou melhor para padrões nunca vistos e se readaptou pior. Isso é coerente com consultar experiências antigas: elas ajudam em casos novos e atrapalham quando a regra mudou.
+- Ponto de atenção para o orçamento: a 1,35× o tempo da referência, e com a referência estimada em ~75 min por execução no PC de casa com 16.000 experiências, o controle pode passar dos 90 min. Isso precisa ser medido no PC de casa antes do congelamento.
 

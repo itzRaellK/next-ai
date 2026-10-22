@@ -17,6 +17,7 @@ import json
 import time
 
 from next_ai.abstraction.baseline import BaselineConfig, TransformerLearner
+from next_ai.abstraction.retrieval_baseline import RetrievalConfig, RetrievalTransformerLearner
 from next_ai.abstraction.protocol import (
     ROOT, BudgetExceeded, ProtocolConfig, attempt_with_corrections, code_version, decode_action, demonstration,
     machine_info, peak_ram_bytes, peak_vram_bytes,
@@ -117,8 +118,11 @@ def main():
     parser.add_argument("--time-limit", type=float, default=ProtocolConfig().time_limit_s,
                         help="orçamento em segundos (decisão 016)")
     parser.add_argument("--margin", type=float, default=120.0, help="segundos reservados para gravar o resultado")
+    parser.add_argument("--memoria", action="store_true", help="controle com memória consultável (decisão 025)")
+    parser.add_argument("--neighbors", type=int, default=RetrievalConfig().neighbors)
     args = parser.parse_args()
-    with LiveRun(f"diagnostico-{args.label}-s{args.seed}", total=args.experiences, stages=STAGES) as live:
+    with LiveRun(f"diagnostico-{args.label}-s{args.seed}", total=args.experiences, stages=STAGES,
+                 budget_s=args.time_limit) as live:
         diagnose(args, live)
 
 
@@ -129,7 +133,10 @@ def diagnose(args, live):
                      correction_fraction=args.correction_fraction)
     vocab = Vocabulary(0)
     rules = Rules.default()
-    learner = TransformerLearner(vocab, config, args.seed)
+    if args.memoria:  # a perda de validação é medida sem a memória; as medidas de ação a usam
+        learner = RetrievalTransformerLearner(vocab, RetrievalConfig(base=config, neighbors=args.neighbors), args.seed)
+    else:
+        learner = TransformerLearner(vocab, config, args.seed)
     env_steps = 0
     started = time.perf_counter()
     deadline = started + args.time_limit - args.margin
@@ -153,7 +160,8 @@ def diagnose(args, live):
 
     validation = sample_tasks("train", 4 * len(FAMILIES["train"]), args.seed, "validation")
     validation_demos = [demonstration(task, vocab, rules) for task in validation]
-    record = {"label": args.label, "seed": args.seed, "world_version": WORLD_VERSION, "config": config.to_dict(), "code": code_version(),
+    record = {"label": args.label, "seed": args.seed, "world_version": WORLD_VERSION, "config": config.to_dict(),
+              "learner": learner.name, "neighbors": args.neighbors if args.memoria else None, "code": code_version(),
               "machine": machine_info(), "time_limit_s": args.time_limit, "status": "ok",
               "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checkpoints": {},
               "ui_open": live.ui_open}
@@ -212,6 +220,8 @@ def diagnose(args, live):
     except BudgetExceeded as exceeded:
         record["status"] = f"orcamento excedido: {exceeded}"
 
+    if args.memoria:
+        record["retrieval"] = learner.summary()
     record.update({"duration_s": round(time.perf_counter() - started, 1), "corrections_received": env_steps,
                    "peak_ram_bytes": peak_ram_bytes(),
                    "peak_vram_bytes": peak_vram_bytes()})

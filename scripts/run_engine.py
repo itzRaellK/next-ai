@@ -55,7 +55,8 @@ def main():
     name = make(0).name
     learner_config = {"engine": config.to_dict(), "net": net_config.to_dict() if args.acoplado else None,
                       "mmn": CONFIGURATIONS[args.mmn].to_dict() if args.mmn else None}
-    with LiveRun(f"protocolo-{name}-s{args.seed}", stages=PROTOCOL_STAGES, formal=not args.quick) as live:
+    with LiveRun(f"protocolo-{name}-s{args.seed}", stages=PROTOCOL_STAGES, formal=not args.quick,
+                 budget_s=protocol.time_limit_s) as live:
         record = run_protocol(tracked, name, args.seed, protocol, learner_config, live)
     engine = learners[-1]
     record["quick"] = args.quick

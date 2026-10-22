@@ -54,7 +54,8 @@ class LiveRun:
     """Escreve eventos de uma execução. Atualizações frequentes são espaçadas."""
 
     def __init__(self, name: str, *, total: int | None = None, stages: list[str] | None = None,
-                 formal: bool = False, ui: bool = True, min_interval_s: float = 2.0, directory: Path | None = None):
+                 formal: bool = False, ui: bool = True, min_interval_s: float = 2.0, directory: Path | None = None,
+                 budget_s: float | None = None):
         self.started = time.perf_counter()
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
         directory = directory or LIVE_DIR
@@ -65,7 +66,7 @@ class LiveRun:
         self.stages = stages or []
         self.ui_open = open_viewer() if ui else False
         self.emit("start", name=name, total=total, stages=self.stages, formal=formal, pid=os.getpid(),
-                  ui_open=self.ui_open)
+                  ui_open=self.ui_open, budget_s=budget_s)
 
     def emit(self, kind: str, **fields) -> None:
         event = {"type": kind, "t": round(time.perf_counter() - self.started, 2), **fields}

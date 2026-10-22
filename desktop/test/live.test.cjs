@@ -7,10 +7,12 @@ const { initialState, reduce, percent } = require('../lib/live-state.cjs');
 const { LiveWatcher } = require('../lib/live-watcher.cjs');
 
 const start = { type: 'start', t: 0, name: 'diagnostico', total: 100, stages: ['Treino', 'Padrões', 'Regra'], pid: 42 };
+const line = event => JSON.stringify(event) + '\n';
 
 test('eventos viram estado com etapa, avanço, pontos e fim', () => {
-  let state = reduce(initialState(), start, 'a.jsonl');
+  let state = reduce(initialState(), { ...start, budget_s: 5400 }, 'a.jsonl');
   assert.equal(state.status, 'running');
+  assert.equal(state.run.budget_s, 5400);
   state = reduce(state, { type: 'stage', t: 1, index: 1, count: 3, name: 'Padrões' });
   state = reduce(state, { type: 'progress', t: 2, done: 50, total: 100, falhas: 0 });
   assert.equal(percent(state), 50);  // (1 + 0,5) / 3
@@ -30,30 +32,61 @@ test('o registro de log guarda só as linhas mais recentes', () => {
   assert.equal(state.logs.at(-1).text, 'linha 99');
 });
 
-test('o observador lê só o novo, espera linhas incompletas e segue a execução mais recente', () => {
+test('o observador lê só o novo, espera linhas incompletas e ignora linhas corrompidas', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'next-live-'));
-  const first = path.join(directory, '1-a.jsonl');
-  fs.writeFileSync(first, JSON.stringify(start) + '\n{"type":"log","t":1,"te');
+  const first = path.join(directory, '20261022T100000-a.jsonl');
+  fs.writeFileSync(first, line(start) + '{"type":"log","t":1,"te');
   const watcher = new LiveWatcher({ directory, isAlive: () => true });
   assert.equal(watcher.poll(), true);
   assert.equal(watcher.state.logs.length, 1);
-  fs.appendFileSync(first, 'xt":"metade"}\n');
+  fs.appendFileSync(first, 'xt":"metade"}\nlinha corrompida\n');
   watcher.poll();
   assert.equal(watcher.state.logs.at(-1).text, 'metade');
   assert.equal(watcher.poll(), false);  // nada novo
+  assert.equal(watcher.state.startedAt, Date.UTC(2026, 9, 22, 10, 0, 0));
+  fs.rmSync(directory, { recursive: true, force: true });
+});
 
-  const second = path.join(directory, '2-b.jsonl');
-  fs.writeFileSync(second, JSON.stringify({ ...start, name: 'testes' }) + '\nlinha corrompida\n');
-  const future = new Date(Date.now() + 5000);
-  fs.utimesSync(second, future, future);
+test('execuções simultâneas aparecem juntas, cada uma com o seu estado', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'next-live-'));
+  const a = path.join(directory, '20261022T100000-ref.jsonl');
+  const b = path.join(directory, '20261022T100001-mem.jsonl');
+  fs.writeFileSync(a, line({ ...start, name: 'ref' }));
+  fs.writeFileSync(b, line({ ...start, name: 'mem' }));
+  const watcher = new LiveWatcher({ directory, isAlive: () => true });
   watcher.poll();
-  assert.equal(watcher.state.run.name, 'testes');
+  for (let i = 1; i <= 3; i++) {  // escritas alternadas não trocam nem zeram nada
+    fs.appendFileSync(a, line({ type: 'checkpoint', t: i, acerto_sozinho: 0.5 }));
+    watcher.poll();
+    fs.appendFileSync(b, line({ type: 'checkpoint', t: i, acerto_sozinho: 0.3 }));
+    watcher.poll();
+  }
+  assert.deepEqual(watcher.runs.map(run => [run.run.name, run.checkpoints.length]), [['ref', 3], ['mem', 3]]);
+  fs.rmSync(directory, { recursive: true, force: true });
+});
+
+test('execução encerrada há mais de 10 minutos sai da tela; sem nenhuma ativa, fica a mais recente', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'next-live-'));
+  const old = path.join(directory, '20261022T080000-antiga.jsonl');
+  const recent = path.join(directory, '20261022T090000-recente.jsonl');
+  for (const [file, name] of [[old, 'antiga'], [recent, 'recente']]) {
+    fs.writeFileSync(file, line({ ...start, name }) + line({ type: 'end', t: 9, status: 'ok' }));
+  }
+  let clock = Date.now();
+  const watcher = new LiveWatcher({ directory, isAlive: () => true, now: () => clock });
+  const past = new Date(clock - 20 * 60 * 1000);
+  fs.utimesSync(old, past, past);
+  watcher.poll();
+  assert.deepEqual(watcher.runs.map(run => run.run.name), ['recente']);
+  clock += 30 * 60 * 1000;  // as duas ficam antigas: resta a mais recente
+  watcher.poll();
+  assert.deepEqual(watcher.runs.map(run => run.run.name), ['recente']);
   fs.rmSync(directory, { recursive: true, force: true });
 });
 
 test('execução sem fim cujo processo morreu aparece como interrompida', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'next-live-'));
-  fs.writeFileSync(path.join(directory, 'run.jsonl'), JSON.stringify(start) + '\n');
+  fs.writeFileSync(path.join(directory, 'run.jsonl'), line(start));
   const watcher = new LiveWatcher({ directory, isAlive: () => false });
   watcher.poll();
   assert.equal(watcher.state.status, 'interrupted');

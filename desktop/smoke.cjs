@@ -50,8 +50,25 @@ module.exports = async function smoke(window, directory, artifacts) {
   window.setSize(640, 760);
   await wait(900);
   fs.writeFileSync(path.join(artifacts, 'cubo-ao-vivo-estreito.png'), (await window.webContents.capturePage()).toPNG());
+  window.setSize(1120, 760);
+  await wait(600);
+
+  // Segunda execução ao mesmo tempo: um card para cada, sem alternar entre elas.
+  const second = path.join(directory, '20261020T000100-protocolo-smoke-memoria.jsonl');
+  const writeSecond = event => fs.appendFileSync(second, JSON.stringify(event) + '\n');
+  writeSecond({ type: 'start', t: 0, name: 'protocolo-smoke-memoria', stages: ['Treino'], pid: process.pid, budget_s: 5400 });
+  writeSecond({ type: 'checkpoint', t: 5, experiencias: 500, acerto_sozinho: 0.31 });
+  const both = await until(window, `(() => { const s = window.__CUBE__.snapshot(); return s.runs.length === 2 && s; })()`);
+  const cardsText = ['diagnostico-smoke', 'protocolo-smoke-memoria', '0.73', '0.31', 'de 90:00 do orçamento'];
+  const absent = cardsText.filter(fragment => !both.panelText.includes(fragment));
+  if (absent.length || both.runs[0].checkpoints !== 5) throw new Error(`Cards inesperados; faltam ${JSON.stringify(absent)}`);
+  write({ type: 'log', t: 131, text: 'outra linha' });
+  await wait(1500);
+  const still = await snapshot(window);
+  if (still.runs.length !== 2 || still.runs[0].checkpoints !== 5) throw new Error('Um card zerou ou sumiu.');
+  fs.writeFileSync(path.join(artifacts, 'cubo-ao-vivo-duas.png'), (await window.webContents.capturePage()).toPNG());
 
   write({ type: 'end', t: 130, status: 'ok', acerto_sozinho: 0.73 });
-  await until(window, `window.__CUBE__.snapshot().status === 'done'`);
+  await until(window, `window.__CUBE__.snapshot().runs[0].status === 'done'`);
   return { fps };
 };

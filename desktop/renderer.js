@@ -1,5 +1,5 @@
 // Cubo ao vivo: vidro escuro fosco (~70% opaco), bordas em degradê lilás-rosa e
-// núcleo de luz que acompanha a execução. As informações ficam no painel ao lado.
+// núcleo de luz que acompanha as execuções. Cada execução tem um card à direita.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -85,7 +85,7 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 // ---------------------------------------------------------------------------
-// Painel ao lado
+// Cards das execuções (direita) e registro (abaixo do cubo)
 
 const STATUS_LABEL = {
   idle: 'AGUARDANDO', running: 'EM EXECUÇÃO', done: 'CONCLUÍDO', failed: 'FALHOU', interrupted: 'INTERROMPIDO',
@@ -95,27 +95,47 @@ const METRIC_LABEL = {
   perda_acao: 'perda nas ações', experiencias: 'experiências', falhas: 'falhas', erro_mais_comum: 'erro mais comum',
 };
 const CURVE_COLORS = ['#cbb3ff', '#e0708f', '#8fd3ff'];
+const RUN_COLORS = ['#cbb3ff', '#e0708f', '#8fd3ff', '#9be3b0', '#f2c879'];
 const label = key => METRIC_LABEL[key] || key.replaceAll('_', ' ');
 const fmt = value => (typeof value === 'number' ? (Number.isInteger(value) ? value.toLocaleString('pt-BR') : value.toFixed(2)) : String(value ?? '—'));
 const clock = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+const wallClock = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const element = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
 
-let state = { status: 'idle', checkpoints: [], logs: [], percent: 0, elapsed: 0 };
+let runs = [];
 let stateReceivedAt = performance.now();
 let pulse = 0;
+const cards = new Map();  // arquivo -> elementos do card
 
-function elapsedNow() {
-  const extra = state.status === 'running' ? (performance.now() - stateReceivedAt) / 1000 : 0;
-  return (state.elapsed || 0) + extra;
+// Cor fixa por execução, pela ordem em que apareceu na janela.
+const colorOf = (() => {
+  const assigned = new Map();
+  return file => {
+    if (!assigned.has(file)) assigned.set(file, RUN_COLORS[assigned.size % RUN_COLORS.length]);
+    return assigned.get(file);
+  };
+})();
+
+// Nome curto para o registro: sem o tipo de execução no começo.
+const shortName = name => name.replace(/^(diagnostico|protocolo)-/, '');
+
+function elapsedNow(run) {
+  const extra = run.status === 'running' ? (performance.now() - stateReceivedAt) / 1000 : 0;
+  return (run.elapsed || 0) + extra;
 }
 
-function curveKeys() {
-  const keys = [...new Set(state.checkpoints.flatMap(point => Object.keys(point)))].filter(key => key !== 't');
-  return keys.filter(key => state.checkpoints.some(p => typeof p[key] === 'number')
-    && state.checkpoints.every(p => typeof p[key] !== 'number' || (p[key] >= 0 && p[key] <= 1)));
+function curveKeys(run) {
+  const keys = [...new Set(run.checkpoints.flatMap(point => Object.keys(point)))].filter(key => key !== 't');
+  return keys.filter(key => run.checkpoints.some(p => typeof p[key] === 'number')
+    && run.checkpoints.every(p => typeof p[key] !== 'number' || (p[key] >= 0 && p[key] <= 1)));
 }
 
-function drawChart() {
-  const chart = $('#chart');
+function drawChart(run, chart, legend) {
   const ctx = chart.getContext('2d');
   const [w, h, pad] = [chart.width, chart.height, 14];
   ctx.clearRect(0, 0, w, h);
@@ -130,9 +150,9 @@ function drawChart() {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  const keys = curveKeys().slice(0, 3);
+  const keys = curveKeys(run).slice(0, 3);
   keys.forEach((key, index) => {
-    const points = state.checkpoints.filter(point => typeof point[key] === 'number');
+    const points = run.checkpoints.filter(point => typeof point[key] === 'number');
     ctx.strokeStyle = CURVE_COLORS[index];
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -143,57 +163,134 @@ function drawChart() {
     });
     ctx.stroke();
   });
-  $('#legend').replaceChildren(...keys.map((key, index) => {
-    const item = document.createElement('span');
-    const dot = document.createElement('i');
+  legend.replaceChildren(...keys.map((key, index) => {
+    const item = element('span');
+    const dot = element('i');
     dot.style.background = CURVE_COLORS[index];
     item.append(dot, label(key));
     return item;
   }));
-  if (!keys.length) $('#legend').textContent = 'as curvas aparecem no primeiro ponto de verificação';
+  if (!keys.length) legend.textContent = 'as curvas aparecem no primeiro ponto de verificação';
 }
 
-function drawPanel() {
-  const failed = state.status === 'failed' || state.status === 'interrupted';
-  $('#status').textContent = STATUS_LABEL[state.status] || state.status;
-  $('#status').classList.toggle('failed', failed);
-  $('#run').textContent = state.run ? `${state.run.name}${state.run.formal ? ' · comparação formal' : ''}` : 'nenhuma execução';
-  $('#stage-name').textContent = state.stage ? `Etapa ${state.stage.index + 1} de ${state.stage.count} · ${state.stage.name}` : '—';
-  $('#percent').textContent = state.status === 'idle' ? '—' : `${state.percent}%`;
-  $('#bar').style.width = `${state.status === 'idle' ? 0 : state.percent}%`;
-  const rows = Object.entries(state.checkpoints.at(-1) || {}).filter(([key]) => key !== 't');
-  if (state.progress) rows.unshift(['avanço', `${fmt(state.progress.done)} / ${fmt(state.progress.total)}`]);
-  $('#metrics').replaceChildren(...rows.flatMap(([key, value]) => {
-    const dt = document.createElement('dt');
-    const dd = document.createElement('dd');
-    dt.textContent = label(key);
-    dd.textContent = fmt(value);
-    return [dt, dd];
-  }));
-  $('#log').replaceChildren(...state.logs.slice(-14).map(entry => {
-    const li = document.createElement('li');
-    const time = document.createElement('time');
-    time.textContent = clock(entry.t);
-    li.append(time, entry.text);
+function createCard(file) {
+  const card = element('article', 'card');
+  const head = element('header', 'card-head');
+  const title = element('div');
+  const status = element('p', 'status');
+  const name = element('p', 'run');
+  title.append(status, name);
+  const interrupt = element('button', 'interrupt', 'Interromper');
+  interrupt.hidden = true;
+  interrupt.addEventListener('click', async () => {
+    if (!interrupt.classList.contains('armed')) {  // dois cliques: evita interromper sem querer
+      interrupt.classList.add('armed');
+      interrupt.textContent = 'Confirmar?';
+      setTimeout(() => { interrupt.classList.remove('armed'); interrupt.textContent = 'Interromper'; }, 3000);
+      return;
+    }
+    interrupt.classList.remove('armed');
+    interrupt.textContent = 'Interromper';
+    await window.nextAi.interrupt(file);
+  });
+  head.append(title, interrupt);
+  const progress = element('section', 'progress');
+  const progressHead = element('div', 'progress-head');
+  const stageName = element('span');
+  const percent = element('strong');
+  progressHead.append(stageName, percent);
+  const bar = element('div', 'bar');
+  const fill = element('span');
+  bar.append(fill);
+  const budget = element('p', 'clock');
+  progress.append(progressHead, bar, budget);
+  const metrics = element('dl', 'metrics');
+  const chartBox = element('section', 'chart-box');
+  const chart = element('canvas');
+  chart.width = 640;
+  chart.height = 180;
+  chart.setAttribute('aria-label', 'Curvas dos pontos de verificação');
+  const legend = element('div', 'legend');
+  chartBox.append(chart, legend);
+  card.append(head, progress, metrics, chartBox);
+  return { card, status, name, interrupt, stageName, percent, fill, budget, metrics, chart, legend };
+}
+
+function drawCard(parts, run) {
+  const failed = run.status === 'failed' || run.status === 'interrupted';
+  parts.status.textContent = STATUS_LABEL[run.status] || run.status;
+  parts.status.classList.toggle('failed', failed);
+  const dot = element('i');
+  dot.style.background = run.run ? colorOf(run.run.file) : 'transparent';
+  parts.name.replaceChildren(dot, run.run ? `${run.run.name}${run.run.formal ? ' · comparação formal' : ''}` : 'nenhuma execução');
+  parts.name.title = run.run?.name ?? '';
+  parts.stageName.textContent = run.stage ? `Etapa ${run.stage.index + 1} de ${run.stage.count} · ${run.stage.name}` : '—';
+  parts.percent.textContent = run.status === 'idle' ? '—' : `${run.percent}%`;
+  parts.fill.style.width = `${run.status === 'idle' ? 0 : run.percent}%`;
+  const rows = Object.entries(run.checkpoints.at(-1) || {}).filter(([key]) => key !== 't');
+  if (run.progress) rows.unshift(['avanço', `${fmt(run.progress.done)} / ${fmt(run.progress.total)}`]);
+  parts.metrics.replaceChildren(...rows.flatMap(([key, value]) => [element('dt', '', label(key)), element('dd', '', fmt(value))]));
+  parts.interrupt.hidden = run.status !== 'running';
+  drawChart(run, parts.chart, parts.legend);
+}
+
+function drawBudgets() {
+  for (const run of runs) {
+    const parts = cards.get(run.run?.file ?? 'idle');
+    if (!parts) continue;
+    const budget = run.run?.budget_s || 3600;
+    parts.budget.textContent = run.run ? `${clock(elapsedNow(run))} de ${clock(budget)} do orçamento` : '';
+  }
+}
+
+// Linhas de todas as execuções, pelo horário real (início no nome do arquivo + tempo da linha).
+function drawLog() {
+  const entries = runs.filter(run => run.run).flatMap(run => run.logs.map(entry => ({
+    at: (run.startedAt ?? 0) + entry.t * 1000, text: entry.text, run,
+  })));
+  entries.sort((a, b) => a.at - b.at);
+  const many = runs.filter(run => run.run).length > 1;
+  $('#log').replaceChildren(...entries.slice(-40).map(entry => {
+    const li = element('li');
+    li.append(element('time', '', entry.run.startedAt ? wallClock(entry.at) : clock(entry.at / 1000)));
+    if (many) {
+      const tag = element('span', 'tag');
+      const dot = element('i');
+      dot.style.background = colorOf(entry.run.run.file);
+      tag.append(dot, shortName(entry.run.run.name));
+      li.append(tag);
+    }
+    li.append(entry.text);
     li.title = entry.text;
     return li;
   }));
-  drawChart();
-  $('#interrupt').hidden = state.status !== 'running';
-}
-
-function drawClock() {
-  $('#clock').textContent = state.run ? `${clock(elapsedNow())} de ${clock(BUDGET_S)} do orçamento` : '';
+  const log = $("#log");
+  log.scrollTop = log.scrollHeight;  // a linha mais nova sempre à vista
 }
 
 function applyState(next) {
-  const previous = state;
-  state = next;
+  const previous = new Map(runs.map(run => [run.run?.file, run]));
+  runs = next.runs.length ? next.runs : [{ status: 'idle', checkpoints: [], logs: [], percent: 0, elapsed: 0 }];
   stateReceivedAt = performance.now();
-  drawPanel();
-  drawClock();
-  if (state.checkpoints.length > (previous.checkpoints?.length || 0)) pulse = 1;
-  else if (state.stage?.index !== previous.stage?.index || state.status !== previous.status) pulse = 0.6;
+  const keys = runs.map(run => run.run?.file ?? 'idle');
+  for (const [key, parts] of cards) {
+    if (!keys.includes(key)) {
+      parts.card.remove();
+      cards.delete(key);
+    }
+  }
+  runs.forEach((run, index) => {
+    const key = keys[index];
+    if (!cards.has(key)) cards.set(key, createCard(key));
+    const parts = cards.get(key);
+    $('#cards').append(parts.card);  // reanexar mantém a ordem das execuções
+    drawCard(parts, run);
+    const before = previous.get(run.run?.file);
+    if (run.checkpoints.length > (before?.checkpoints?.length || 0)) pulse = 1;
+    else if (before && (run.stage?.index !== before.stage?.index || run.status !== before.status)) pulse = Math.max(pulse, 0.6);
+  });
+  drawLog();
+  drawBudgets();
 }
 
 // ---------------------------------------------------------------------------
@@ -201,18 +298,6 @@ function applyState(next) {
 
 $('#minimize').addEventListener('click', () => window.nextAi.windowAction('minimize'));
 $('#close').addEventListener('click', () => window.nextAi.windowAction('close'));
-$('#interrupt').addEventListener('click', async event => {
-  const button = event.currentTarget;
-  if (!button.classList.contains('armed')) {
-    button.classList.add('armed');
-    button.textContent = 'Confirmar?';
-    setTimeout(() => { button.classList.remove('armed'); button.textContent = 'Interromper'; }, 3000);
-    return;
-  }
-  button.classList.remove('armed');
-  button.textContent = 'Interromper';
-  await window.nextAi.interrupt();
-});
 
 // ---------------------------------------------------------------------------
 // Laço de desenho com limite de quadros
@@ -236,19 +321,24 @@ let lastClock = 0;
 let frames = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const fps = state.run?.formal || reducedMotion ? 10 : 30;
+  const running = runs.filter(run => run.status === 'running');
+  const fps = runs.some(run => run.run?.formal) || reducedMotion ? 10 : 30;
   if (document.hidden || now - lastFrame < 1000 / fps - 1) return;
   const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
   lastFrame = now;
   frames++;
 
-  cube.rotation.y += (reducedMotion ? 0 : state.status === 'running' ? 0.22 : 0.08) * dt;
-  const lastAccuracy = [...state.checkpoints].reverse()
-    .map(point => point.acerto_sozinho ?? point.acerto_validacao).find(value => typeof value === 'number');
-  const base = state.status === 'idle' ? 0.35 : 0.9 + 1.6 * (lastAccuracy ?? 0.3);
+  cube.rotation.y += (reducedMotion ? 0 : running.length ? 0.22 : 0.08) * dt;
+  // O brilho acompanha a média do último acerto das execuções em andamento (ou das visíveis).
+  const accuracies = (running.length ? running : runs).map(run => [...run.checkpoints].reverse()
+    .map(point => point.acerto_sozinho ?? point.acerto_validacao).find(value => typeof value === 'number'))
+    .filter(value => typeof value === 'number');
+  const lastAccuracy = accuracies.length ? accuracies.reduce((a, b) => a + b) / accuracies.length : null;
+  const idle = runs.every(run => run.status === 'idle');
+  const base = idle ? 0.35 : 0.9 + 1.6 * (lastAccuracy ?? 0.3);
   pulse = Math.max(0, pulse - dt * 0.8);
   const breathe = reducedMotion ? 0 : 0.08 * Math.sin(now / 900);
-  const failed = state.status === 'failed' || state.status === 'interrupted';
+  const failed = !idle && runs.every(run => run.status === 'failed' || run.status === 'interrupted');
   // Acima de 1: só o núcleo e as bordas passam do limiar do brilho.
   coreMaterial.color.set(failed ? '#d24a6b' : '#e7b8f3').multiplyScalar(1.0 + 0.45 * base + pulse);
   core.scale.setScalar(0.8 + 0.25 * base + pulse * 0.5 + breathe);
@@ -258,7 +348,7 @@ function frame(now) {
 
   if (now - lastClock > 1000) {
     lastClock = now;
-    drawClock();
+    drawBudgets();
   }
   composer.render();
 }
@@ -270,6 +360,11 @@ requestAnimationFrame(frame);
 // Ganchos para o teste de fumaça.
 window.__CUBE__ = {
   ready: true,
-  snapshot: () => ({ status: state.status, percent: state.percent, frames, checkpoints: state.checkpoints.length,
-    stage: state.stage?.name ?? null, panelText: $('#panel').innerText }),
+  snapshot: () => ({
+    runs: runs.map(run => ({ status: run.status, percent: run.percent, checkpoints: run.checkpoints.length,
+      stage: run.stage?.name ?? null, name: run.run?.name ?? null })),
+    status: runs.at(-1)?.status, percent: runs.at(-1)?.percent, frames,
+    checkpoints: runs.at(-1)?.checkpoints.length ?? 0, stage: runs.at(-1)?.stage?.name ?? null,
+    panelText: document.querySelector('.layout').innerText,
+  }),
 };

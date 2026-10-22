@@ -35,6 +35,7 @@ function reduce(state, event, file = null) {
         run: {
           name: event.name, file, pid: event.pid ?? null, total: event.total ?? null,
           stages: event.stages ?? [], formal: Boolean(event.formal), uiOpen: Boolean(event.ui_open),
+          budget_s: event.budget_s ?? null,
         },
         logs: [{ t, text: `início · ${event.name}` }],
       };

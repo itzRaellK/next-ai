@@ -4,39 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bufz0ylsvH5VX0RelLTkdCzDLj+JPhHmKTdEC0GXlzs='; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'">
-  <title>NEXT — Cubo</title>
+  <title>NEXT</title>
   <link rel="stylesheet" href="styles.css">
   <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
   <script type="module" src="renderer.js"></script>
 </head>
-<body>
+<body><body>
   <div class="chrome" id="chrome">
-    <span class="brand">NEXT · CUBO</span>
+    <span class="brand">NEXT</span>
     <div class="chrome-right">
-      <button id="interrupt" hidden>Interromper</button>
       <button id="minimize" aria-label="Minimizar" title="Minimizar">–</button>
       <button id="close" aria-label="Fechar" title="Fechar">×</button>
     </div>
   </div>
   <main class="layout">
-    <div class="stage" id="stage"><canvas id="scene" aria-label="Cubo que reage ao andamento da execução"></canvas></div>
-    <aside class="panel" id="panel" aria-live="polite">
-      <header>
-        <p class="status" id="status">AGUARDANDO</p>
-        <p class="run" id="run">nenhuma execução</p>
-      </header>
-      <section class="progress">
-        <div class="progress-head"><span id="stage-name">—</span><strong id="percent">—</strong></div>
-        <div class="bar"><span id="bar"></span></div>
-        <p class="clock" id="clock"></p>
+    <section class="left">
+      <div class="stage" id="stage"><canvas id="scene" aria-label="Cubo que reage ao andamento das execuções"></canvas></div>
+      <section class="log-box" aria-label="Registro das execuções">
+        <p class="box-title">REGISTRO</p>
+        <ol class="log" id="log"></ol>
       </section>
-      <dl class="metrics" id="metrics"></dl>
-      <section class="chart-box">
-        <canvas id="chart" width="640" height="240" aria-label="Curvas dos pontos de verificação"></canvas>
-        <div class="legend" id="legend"></div>
-      </section>
-      <ol class="log" id="log"></ol>
-    </aside>
+    </section>
+    <aside class="cards" id="cards" aria-live="polite"></aside>
   </main>
-</body>
+
 </html>
