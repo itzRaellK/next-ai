@@ -1,0 +1,395 @@
+{
+  "seed": 0,
+  "world_version": "v3-atualidades",
+  "experiences": 6000,
+  "code": {
+    "commit": "0449ed118e9843ed07e225f9561c5471260d476e",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "bracos": {
+    "A": {
+      "treino_s": 664.9,
+      "correcoes": 50544,
+      "pares_novos_com_chave": {
+        "sucesso": 0.8407407407407408,
+        "tarefas": 270,
+        "acoes": {
+          "rede/chave": {
+            "acoes": 538,
+            "certas": 212,
+            "taxa": 0.394
+          },
+          "rede/procedimento": {
+            "acoes": 160,
+            "certas": 88,
+            "taxa": 0.55
+          },
+          "regra/chave": {
+            "acoes": 497,
+            "certas": 314,
+            "taxa": 0.632
+          },
+          "regra/procedimento": {
+            "acoes": 705,
+            "certas": 629,
+            "taxa": 0.892
+          }
+        },
+        "memoria_mudou": {}
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.6777777777777778,
+        "tarefas": 180,
+        "acoes": {
+          "rede/chave": {
+            "acoes": 594,
+            "certas": 59,
+            "taxa": 0.099
+          },
+          "rede/procedimento": {
+            "acoes": 234,
+            "certas": 97,
+            "taxa": 0.415
+          },
+          "regra/chave": {
+            "acoes": 712,
+            "certas": 418,
+            "taxa": 0.587
+          },
+          "regra/procedimento": {
+            "acoes": 647,
+            "certas": 558,
+            "taxa": 0.862
+          }
+        },
+        "memoria_mudou": {}
+      },
+      "treino": {
+        "sucesso": 0.9555555555555556,
+        "tarefas": 90,
+        "acoes": {
+          "rede/chave": {
+            "acoes": 64,
+            "certas": 40,
+            "taxa": 0.625
+          },
+          "rede/procedimento": {
+            "acoes": 48,
+            "certas": 28,
+            "taxa": 0.583
+          },
+          "regra/chave": {
+            "acoes": 104,
+            "certas": 75,
+            "taxa": 0.721
+          },
+          "regra/procedimento": {
+            "acoes": 221,
+            "certas": 194,
+            "taxa": 0.878
+          }
+        },
+        "memoria_mudou": {}
+      },
+      "avaliacao_s": 24.6
+    },
+    "M": {
+      "treino_s": 1913.6,
+      "correcoes": 72733,
+      "pares_novos_com_chave": {
+        "sucesso": 0.7444444444444445,
+        "tarefas": 270,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 1173,
+            "certas": 510,
+            "taxa": 0.435
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 902,
+            "certas": 638,
+            "taxa": 0.707
+          }
+        },
+        "memoria_mudou": {
+          "chave": {
+            "mudou": 302,
+            "decisoes": 1173,
+            "fracao": 0.257
+          },
+          "procedimento": {
+            "mudou": 158,
+            "decisoes": 902,
+            "fracao": 0.175
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.2222222222222222,
+        "tarefas": 180,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 1762,
+            "certas": 390,
+            "taxa": 0.221
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 910,
+            "certas": 415,
+            "taxa": 0.456
+          }
+        },
+        "memoria_mudou": {
+          "procedimento": {
+            "mudou": 318,
+            "decisoes": 910,
+            "fracao": 0.349
+          },
+          "chave": {
+            "mudou": 638,
+            "decisoes": 1762,
+            "fracao": 0.362
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.8555555555555555,
+        "tarefas": 90,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 207,
+            "certas": 107,
+            "taxa": 0.517
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 282,
+            "certas": 199,
+            "taxa": 0.706
+          }
+        },
+        "memoria_mudou": {
+          "procedimento": {
+            "mudou": 57,
+            "decisoes": 282,
+            "fracao": 0.202
+          },
+          "chave": {
+            "mudou": 61,
+            "decisoes": 207,
+            "fracao": 0.295
+          }
+        }
+      },
+      "avaliacao_s": 66.4,
+      "ponte": {
+        "decisoes": 81888,
+        "memoria_mudou": 21001,
+        "passos": 6000,
+        "abertura_media": 0.7202069802272753
+      }
+    },
+    "S": {
+      "treino_s": 2542.0,
+      "correcoes": 71338,
+      "pares_novos_com_chave": {
+        "sucesso": 0.8111111111111111,
+        "tarefas": 270,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 1058,
+            "certas": 508,
+            "taxa": 0.48
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 918,
+            "certas": 673,
+            "taxa": 0.733
+          }
+        },
+        "memoria_mudou": {
+          "chave": {
+            "mudou": 301,
+            "decisoes": 1058,
+            "fracao": 0.284
+          },
+          "procedimento": {
+            "mudou": 143,
+            "decisoes": 918,
+            "fracao": 0.156
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.2777777777777778,
+        "tarefas": 180,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 1629,
+            "certas": 417,
+            "taxa": 0.256
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 963,
+            "certas": 424,
+            "taxa": 0.44
+          }
+        },
+        "memoria_mudou": {
+          "procedimento": {
+            "mudou": 192,
+            "decisoes": 963,
+            "fracao": 0.199
+          },
+          "chave": {
+            "mudou": 554,
+            "decisoes": 1629,
+            "fracao": 0.34
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.9111111111111111,
+        "tarefas": 90,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 196,
+            "certas": 109,
+            "taxa": 0.556
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 244,
+            "certas": 209,
+            "taxa": 0.857
+          }
+        },
+        "memoria_mudou": {
+          "procedimento": {
+            "mudou": 28,
+            "decisoes": 244,
+            "fracao": 0.115
+          },
+          "chave": {
+            "mudou": 51,
+            "decisoes": 196,
+            "fracao": 0.26
+          }
+        }
+      },
+      "avaliacao_s": 88.5,
+      "ponte": {
+        "decisoes": 80249,
+        "memoria_mudou": 23308,
+        "passos": 6000,
+        "abertura_media": 0.6840237443523964
+      }
+    },
+    "Z": {
+      "treino_s": 2745.0,
+      "correcoes": 84706,
+      "pares_novos_com_chave": {
+        "sucesso": 0.725925925925926,
+        "tarefas": 270,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 1169,
+            "certas": 480,
+            "taxa": 0.411
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 904,
+            "certas": 613,
+            "taxa": 0.678
+          }
+        },
+        "memoria_mudou": {
+          "chave": {
+            "mudou": 96,
+            "decisoes": 1169,
+            "fracao": 0.082
+          },
+          "procedimento": {
+            "mudou": 77,
+            "decisoes": 904,
+            "fracao": 0.085
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.2111111111111111,
+        "tarefas": 180,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 1619,
+            "certas": 302,
+            "taxa": 0.187
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 1034,
+            "certas": 363,
+            "taxa": 0.351
+          }
+        },
+        "memoria_mudou": {
+          "procedimento": {
+            "mudou": 118,
+            "decisoes": 1034,
+            "fracao": 0.114
+          },
+          "chave": {
+            "mudou": 99,
+            "decisoes": 1619,
+            "fracao": 0.061
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.8777777777777778,
+        "tarefas": 90,
+        "acoes": {
+          "ponte-v1/chave": {
+            "acoes": 196,
+            "certas": 103,
+            "taxa": 0.526
+          },
+          "ponte-v1/procedimento": {
+            "acoes": 278,
+            "certas": 198,
+            "taxa": 0.712
+          }
+        },
+        "memoria_mudou": {
+          "procedimento": {
+            "mudou": 14,
+            "decisoes": 278,
+            "fracao": 0.05
+          },
+          "chave": {
+            "mudou": 19,
+            "decisoes": 196,
+            "fracao": 0.097
+          }
+        }
+      },
+      "avaliacao_s": 92.1,
+      "ponte": {
+        "decisoes": 95455,
+        "memoria_mudou": 8564,
+        "passos": 6000,
+        "abertura_media": 0.26966176854300716
+      }
+    }
+  }
+}

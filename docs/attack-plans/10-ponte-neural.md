@@ -126,3 +126,23 @@ Aqui $h_t$ é o estado interno do Transformer no ponto da decisão. A ação (ti
 
 **Implementado** ([bridge_v1.py](../../next_ai/abstraction/bridge_v1.py), [teste](../../scripts/run_bridge_v1_test.py), 5 testes em [test_bridge_v1.py](../../tests/test_bridge_v1.py)). O teste mínimo mostrou o registro funcionando. Exemplo: sem a memória, a rede tentaria "pegar o cofre União Europeia", uma ação impossível; com a memória, pegou a chave Letônia, que aproximou da solução, com abertura g = 0,86. Também corrigido, nos três scripts de teste, um defeito na conferência "aproximou da solução": ela chamava o planejador num episódio já encerrado. Não afeta resultados anteriores, em que esse caso não ocorreu.
 
+
+## 23/10/2026 — Resultado da ponte sempre ativa (v1)
+
+Código `0449ed1` (o mesmo do congelamento de H1; a ponte não muda os aprendizes de H1), PC de casa (RX 7600), mundo v3-atualidades, semente 0, 6.000 experiências por braço, 30 tarefas externas por família, sem demonstração, exatamente como registrado. Registros em [experiments/v3-atualidades/diagnostics/ponte-v1/](../../experiments/v3-atualidades/diagnostics/ponte-v1/). O usuário usou o PC (jogo) durante parte do teste: os **tempos** dos braços S e Z estão inflados e não se comparam; os acertos não são afetados.
+
+| Braço | Pares novos com chave | Cadeias de 3 | Treino | Escolhas de chave: acerto | Procedimentos: acerto | A memória mudou a decisão | Abertura média g |
+|---|---|---|---|---|---|---|---|
+| A: acoplado atual | **0,84** | **0,68** | 0,96 | rede 0,39 · regras 0,63 | rede 0,55 · regras **0,89** | — | — |
+| M: ponte completa | 0,74 | 0,22 | 0,86 | 0,44 | 0,71 | 26% das chaves · 18% dos procedimentos | 0,72 |
+| S: vetores embaralhados desde o treino | 0,81 | 0,28 | 0,91 | 0,48 | 0,73 | 28% · 16% | 0,68 |
+| Z: sem conteúdo | 0,73 | 0,21 | 0,88 | 0,41 | 0,68 | 8% · 9% | 0,27 |
+
+**PN2 refutada** pela regra registrada: M ≤ A (0,74 contra 0,84) e M ≤ máx(S, Z) (0,74 contra 0,81). A secundária também falhou: nas cadeias de 3, M ficou em 0,22, contra 0,68 do A (o limite era A − 0,05).
+
+Leitura (interpretação, não conclusão):
+
+- **A memória é usada, mas o conteúdo certo não ajuda.** A rede abriu a ponte (g ≈ 0,7) e mudou um quarto das escolhas de chave. Com os vetores embaralhados (S), mudou o mesmo tanto e acertou um pouco mais. Sem conteúdo (Z), a rede quase fechou a ponte (g = 0,27). Ela aprende que há informação ali, mas não aproveita *qual* regra é qual.
+- **Tirar das regras a decisão direta custa caro.** No A, as regras executam os procedimentos com 0,89 de acerto. Na ponte, a mesma informação passa pela rede e cai para 0,71, e as cadeias de 3 desabam (0,68 → 0,22). As regras são mais confiáveis como **executoras** do que como **informação** para a rede.
+- Combinado com a v0 (PN1 inconclusiva, ganho atribuível ao efeito no treino), a direção "integrar a memória de regras dentro da representação neural", nesta forma, não se sustentou. A divisão de trabalho do acoplado (regras executam, rede cobre o resto) continua a melhor configuração medida.
+- 1 semente: sinal de direção, como registrado.

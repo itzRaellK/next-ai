@@ -1,0 +1,152 @@
+[
+ {
+  "regra": "act:pull(alvo) se alvo não foi revelado; alvo.atributo0 = kind:drawer; alvo sem-marca ev:opened  [confiança 0.97, testes 1703, generalizada]",
+  "atualizacoes_registradas": 140,
+  "gradiente_total": 3.8487,
+  "variacao_media_da_perda": -0.1332
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.80, testes 683, generalizada]",
+  "atualizacoes_registradas": 82,
+  "gradiente_total": 2.8393,
+  "variacao_media_da_perda": -0.0882
+ },
+ {
+  "regra": "act:lift(alvo) se alvo não foi revelado; alvo.atributo0 = kind:box  [confiança 0.97, testes 1580, generalizada]",
+  "atualizacoes_registradas": 134,
+  "gradiente_total": 2.5979,
+  "variacao_media_da_perda": -0.1254
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.96, testes 71, generalizada]",
+  "atualizacoes_registradas": 79,
+  "gradiente_total": 1.8737,
+  "variacao_media_da_perda": -0.0909
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo não foi revelado; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.78, testes 97, generalizada]",
+  "atualizacoes_registradas": 48,
+  "gradiente_total": 1.4263,
+  "variacao_media_da_perda": -0.1672
+ },
+ {
+  "regra": "act:turn(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:door  [confiança 0.97, testes 92, revisada]",
+  "atualizacoes_registradas": 22,
+  "gradiente_total": 1.4057,
+  "variacao_media_da_perda": -0.2477
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.84, testes 177, generalizada]",
+  "atualizacoes_registradas": 59,
+  "gradiente_total": 1.1618,
+  "variacao_media_da_perda": -0.1435
+ },
+ {
+  "regra": "act:pull(alvo) se alvo não foi revelado; existe parceiro: parceiro.atributo0 = kind:key  [confiança 0.83, testes 990, generalizada]",
+  "atualizacoes_registradas": 238,
+  "gradiente_total": 0.878,
+  "variacao_media_da_perda": -0.1437
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo não foi revelado; alvo.atributo0 = kind:cabinet; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.96, testes 100, generalizada]",
+  "atualizacoes_registradas": 1,
+  "gradiente_total": 0.827,
+  "variacao_media_da_perda": -0.9201
+ },
+ {
+  "regra": "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; existe parceiro: parceiro marca ev:goal_open  [confiança 0.20, testes 1814, generalizada]",
+  "atualizacoes_registradas": 53,
+  "gradiente_total": 0.7293,
+  "variacao_media_da_perda": -0.1295
+ },
+ {
+  "regra": "act:pull(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:drawer; alvo.atributo1 = Poland  [confiança 0.20, testes 86, nova]",
+  "atualizacoes_registradas": 21,
+  "gradiente_total": 0.6832,
+  "variacao_media_da_perda": -0.0718
+ },
+ {
+  "regra": "act:take(alvo) se alvo não foi revelado; alvo.atributo0 = kind:key; alvo.atributo1 = Pakistan; alvo última = act:lift -> ev:fail  [confiança 0.96, testes 34, nova]",
+  "atualizacoes_registradas": 13,
+  "gradiente_total": 0.6729,
+  "variacao_media_da_perda": -0.2784
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.20, testes 391, generalizada]",
+  "atualizacoes_registradas": 11,
+  "gradiente_total": 0.6315,
+  "variacao_media_da_perda": -0.4866
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; alvo.atributo1 = Schengen Area; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro sem-marca ev:opened  [confiança 0.20, testes 132, generalizada]",
+  "atualizacoes_registradas": 1,
+  "gradiente_total": 0.571,
+  "variacao_media_da_perda": -1.4817
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo não foi revelado; alvo.atributo0 = kind:cabinet; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro.atributo1 = India  [confiança 0.20, testes 118, generalizada]",
+  "atualizacoes_registradas": 1,
+  "gradiente_total": 0.5694,
+  "variacao_media_da_perda": -0.9201
+ },
+ {
+  "regra": "act:turn(alvo) se alvo não foi revelado; alvo.atributo0 = kind:door; alvo última = act:turn -> ev:fail  [confiança 0.58, testes 228, generalizada]",
+  "atualizacoes_registradas": 26,
+  "gradiente_total": 0.5622,
+  "variacao_media_da_perda": -0.2805
+ },
+ {
+  "regra": "act:take(alvo) se alvo não foi revelado; alvo.atributo0 = kind:key; alvo.atributo1 = Hungary; existe parceiro: parceiro.atributo0 = kind:cabinet  [confiança 0.38, testes 69, revisada]",
+  "atualizacoes_registradas": 21,
+  "gradiente_total": 0.5617,
+  "variacao_media_da_perda": -0.1025
+ },
+ {
+  "regra": "act:take(alvo) se alvo sem-marca ev:goal_open; alvo.atributo0 = kind:gem; alvo.atributo1 = pattern:none; alvo marca ev:goal_hold  [confiança 0.97, testes 6718, generalizada]",
+  "atualizacoes_registradas": 86,
+  "gradiente_total": 0.5167,
+  "variacao_media_da_perda": -0.0745
+ },
+ {
+  "regra": "act:turn(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:door; existe parceiro: parceiro.atributo1 = G7  [confiança 0.20, testes 23, generalizada]",
+  "atualizacoes_registradas": 4,
+  "gradiente_total": 0.4646,
+  "variacao_media_da_perda": -0.5565
+ },
+ {
+  "regra": "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; alvo.atributo1 = Japan  [confiança 0.20, testes 274, nova]",
+  "atualizacoes_registradas": 8,
+  "gradiente_total": 0.4595,
+  "variacao_media_da_perda": -0.2112
+ },
+ {
+  "regra": "act:turn(alvo) se alvo.atributo0 = kind:safe; alvo.atributo1 = G7; alvo última = act:unlock -> ev:ok  [confiança 0.97, testes 85, nova]",
+  "atualizacoes_registradas": 87,
+  "gradiente_total": 0.4555,
+  "variacao_media_da_perda": -0.0785
+ },
+ {
+  "regra": "act:pull(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:drawer; alvo.atributo1 = France  [confiança 0.20, testes 122, nova]",
+  "atualizacoes_registradas": 20,
+  "gradiente_total": 0.4525,
+  "variacao_media_da_perda": -0.1164
+ },
+ {
+  "regra": "act:unlock(alvo, parceiro) se alvo.atributo0 = kind:safe; existe parceiro: parceiro.atributo0 = kind:key; existe parceiro: parceiro.atributo1 = People's Republic of China  [confiança 0.20, testes 152, generalizada]",
+  "atualizacoes_registradas": 8,
+  "gradiente_total": 0.4375,
+  "variacao_media_da_perda": -0.3793
+ },
+ {
+  "regra": "act:take(alvo) se alvo sem ação anterior; alvo.atributo0 = kind:key; alvo.atributo1 = Canada  [confiança 0.20, testes 211, nova]",
+  "atualizacoes_registradas": 11,
+  "gradiente_total": 0.4274,
+  "variacao_media_da_perda": -0.3412
+ },
+ {
+  "regra": "act:take(alvo) se alvo sem ação anterior; alvo foi revelado  [confiança 0.20, testes 589, revisada]",
+  "atualizacoes_registradas": 19,
+  "gradiente_total": 0.4056,
+  "variacao_media_da_perda": -0.4881
+ }
+]
