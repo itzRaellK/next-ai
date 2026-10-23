@@ -37,15 +37,17 @@ button:focus-visible { outline: 1px solid var(--lilac); outline-offset: 2px; }
 .log-box, .card { app-region: no-drag; user-select: text; border: 1px solid var(--line); border-radius: 14px; background: var(--box); }
 .log-box { padding: 14px 18px; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .box-title { margin: 0 0 6px; font: 10px var(--mono); letter-spacing: 3px; color: var(--faint); }
-.cards { min-height: 0; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 2px; }
+.cards { min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 14px; padding-right: 2px; }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; grid-template-rows: max-content max-content; overflow-x: hidden; overflow-y: auto; }
   .left { grid-template-rows: 300px 190px; }
   .cards { overflow: visible; }
 }
 
-.card { padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+.card { padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; min-width: 0; }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+/* O título encolhe e corta o nome com reticências: nomes longos alargavam o card e a coluna rolava de lado. */
+.card-head > div { flex: 1; min-width: 0; }
 .status { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: 2px; color: #f1e7fb; }
 .status.failed { color: #e0708f; }
 .run { margin: 4px 0 0; font: 11px var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
