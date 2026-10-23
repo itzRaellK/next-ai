@@ -30,7 +30,11 @@ Não há plasticidade guiada nos pesos nesta versão; ela é o passo seguinte da
 
 ## Hipótese e regra (registradas antes de rodar)
 
-**PN1 — a ponte melhora as decisões sem regra confiável.** Teste: 1 semente, 16.000 experiências por braço, avaliação **sem demonstração** nas famílias com chave dos pares novos.
+**PN1 — a ponte melhora as decisões sem regra confiável.** Teste: 1 semente, **10.000 experiências por braço**, avaliação **sem demonstração** nas famílias com chave dos pares novos (30 tarefas externas por família).
+
+**Mudanças antes de qualquer resultado (23/10/2026):**
+- A quantidade passou de 16.000 para 10.000 experiências por braço, igual em A e P, para caber nas 2 h pedidas. Medido: nas primeiras 1.000 experiências, A levou 199 s e P 431 s (a ponte custa ~2,2× no treino).
+- No primeiro registro de decisões (teste mínimo de funcionamento), a ponte propôs "destrancar uma chave com outra chave": a analogia violava o **tipo** do objeto. Agora a condição que pode faltar nunca é o tipo do objeto.
 
 Braços:
 - A: acoplado atual;

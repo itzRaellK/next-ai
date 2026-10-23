@@ -204,6 +204,19 @@ class Transformer(nn.Module):
         return self.lm_head(self.norm(x)), present
 
 
+    def hidden_and_logits(self, input_ids):
+        """Estado interno final de cada posição (antes da leitura em tokens) e os logits.
+
+        Usado pela ponte neural (plano 10) como o "z" da rede; não muda nada no resto.
+        """
+        x = self.embed(input_ids)
+        cos, sin = self.rope_cos[: input_ids.shape[1]], self.rope_sin[: input_ids.shape[1]]
+        for block in self.blocks:
+            x, _ = block(x, cos, sin, None)
+        hidden = self.norm(x)
+        return hidden, self.lm_head(hidden)
+
+
 def parameter_breakdown(model: Transformer) -> dict[str, int]:
     """Pesos por componente; o peso compartilhado entra uma única vez."""
     groups = {"embeddings": 0, "atencao": 0, "swiglu": 0, "normalizacao": 0}

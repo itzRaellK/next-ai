@@ -1,0 +1,554 @@
+{
+ "fonte": "Wikidata, domínio público (CC0); consulta em data/real/wikidata-atualidades/consulta.rq",
+ "baixado_em": "2026-10-23T18:03:02Z",
+ "organizacoes": [
+  "European Union",
+  "NATO",
+  "BRICS",
+  "G20",
+  "G7",
+  "Arab League",
+  "Shanghai Cooperation Organisation",
+  "Schengen Area",
+  "Commonwealth of Nations"
+ ],
+ "paises": [
+  "Australia",
+  "Austria",
+  "Belgium",
+  "Brazil",
+  "Bulgaria",
+  "Canada",
+  "Croatia",
+  "Cyprus",
+  "Czech Republic",
+  "Egypt",
+  "Estonia",
+  "Finland",
+  "France",
+  "Germany",
+  "Greece",
+  "Hungary",
+  "Iceland",
+  "India",
+  "Indonesia",
+  "Italy",
+  "Japan",
+  "Kingdom of Denmark",
+  "Latvia",
+  "Lithuania",
+  "Luxembourg",
+  "Malta",
+  "Norway",
+  "Pakistan",
+  "People's Republic of China",
+  "Poland",
+  "Portugal",
+  "Romania",
+  "Russia",
+  "Saudi Arabia",
+  "Slovakia",
+  "Slovenia",
+  "South Africa",
+  "Spain",
+  "Sweden",
+  "Turkey",
+  "United Arab Emirates",
+  "United Kingdom",
+  "United States"
+ ],
+ "filiacoes": [
+  [
+   "Australia",
+   "Commonwealth of Nations"
+  ],
+  [
+   "Australia",
+   "G20"
+  ],
+  [
+   "Austria",
+   "European Union"
+  ],
+  [
+   "Austria",
+   "Schengen Area"
+  ],
+  [
+   "Belgium",
+   "European Union"
+  ],
+  [
+   "Belgium",
+   "NATO"
+  ],
+  [
+   "Belgium",
+   "Schengen Area"
+  ],
+  [
+   "Brazil",
+   "BRICS"
+  ],
+  [
+   "Brazil",
+   "G20"
+  ],
+  [
+   "Bulgaria",
+   "European Union"
+  ],
+  [
+   "Bulgaria",
+   "NATO"
+  ],
+  [
+   "Bulgaria",
+   "Schengen Area"
+  ],
+  [
+   "Canada",
+   "Commonwealth of Nations"
+  ],
+  [
+   "Canada",
+   "G20"
+  ],
+  [
+   "Canada",
+   "G7"
+  ],
+  [
+   "Canada",
+   "NATO"
+  ],
+  [
+   "Croatia",
+   "European Union"
+  ],
+  [
+   "Croatia",
+   "NATO"
+  ],
+  [
+   "Croatia",
+   "Schengen Area"
+  ],
+  [
+   "Cyprus",
+   "Commonwealth of Nations"
+  ],
+  [
+   "Cyprus",
+   "European Union"
+  ],
+  [
+   "Czech Republic",
+   "European Union"
+  ],
+  [
+   "Czech Republic",
+   "NATO"
+  ],
+  [
+   "Czech Republic",
+   "Schengen Area"
+  ],
+  [
+   "Egypt",
+   "Arab League"
+  ],
+  [
+   "Egypt",
+   "BRICS"
+  ],
+  [
+   "Estonia",
+   "European Union"
+  ],
+  [
+   "Estonia",
+   "NATO"
+  ],
+  [
+   "Estonia",
+   "Schengen Area"
+  ],
+  [
+   "Finland",
+   "European Union"
+  ],
+  [
+   "Finland",
+   "NATO"
+  ],
+  [
+   "Finland",
+   "Schengen Area"
+  ],
+  [
+   "France",
+   "European Union"
+  ],
+  [
+   "France",
+   "G20"
+  ],
+  [
+   "France",
+   "G7"
+  ],
+  [
+   "France",
+   "NATO"
+  ],
+  [
+   "France",
+   "Schengen Area"
+  ],
+  [
+   "Germany",
+   "European Union"
+  ],
+  [
+   "Germany",
+   "G20"
+  ],
+  [
+   "Germany",
+   "G7"
+  ],
+  [
+   "Germany",
+   "NATO"
+  ],
+  [
+   "Germany",
+   "Schengen Area"
+  ],
+  [
+   "Greece",
+   "European Union"
+  ],
+  [
+   "Greece",
+   "NATO"
+  ],
+  [
+   "Greece",
+   "Schengen Area"
+  ],
+  [
+   "Hungary",
+   "European Union"
+  ],
+  [
+   "Hungary",
+   "NATO"
+  ],
+  [
+   "Hungary",
+   "Schengen Area"
+  ],
+  [
+   "Iceland",
+   "NATO"
+  ],
+  [
+   "Iceland",
+   "Schengen Area"
+  ],
+  [
+   "India",
+   "BRICS"
+  ],
+  [
+   "India",
+   "Commonwealth of Nations"
+  ],
+  [
+   "India",
+   "G20"
+  ],
+  [
+   "India",
+   "Shanghai Cooperation Organisation"
+  ],
+  [
+   "Indonesia",
+   "BRICS"
+  ],
+  [
+   "Indonesia",
+   "G20"
+  ],
+  [
+   "Italy",
+   "European Union"
+  ],
+  [
+   "Italy",
+   "G20"
+  ],
+  [
+   "Italy",
+   "G7"
+  ],
+  [
+   "Italy",
+   "NATO"
+  ],
+  [
+   "Italy",
+   "Schengen Area"
+  ],
+  [
+   "Japan",
+   "G20"
+  ],
+  [
+   "Japan",
+   "G7"
+  ],
+  [
+   "Kingdom of Denmark",
+   "NATO"
+  ],
+  [
+   "Kingdom of Denmark",
+   "Schengen Area"
+  ],
+  [
+   "Latvia",
+   "European Union"
+  ],
+  [
+   "Latvia",
+   "NATO"
+  ],
+  [
+   "Latvia",
+   "Schengen Area"
+  ],
+  [
+   "Lithuania",
+   "European Union"
+  ],
+  [
+   "Lithuania",
+   "NATO"
+  ],
+  [
+   "Lithuania",
+   "Schengen Area"
+  ],
+  [
+   "Luxembourg",
+   "European Union"
+  ],
+  [
+   "Luxembourg",
+   "NATO"
+  ],
+  [
+   "Luxembourg",
+   "Schengen Area"
+  ],
+  [
+   "Malta",
+   "Commonwealth of Nations"
+  ],
+  [
+   "Malta",
+   "European Union"
+  ],
+  [
+   "Malta",
+   "Schengen Area"
+  ],
+  [
+   "Norway",
+   "NATO"
+  ],
+  [
+   "Norway",
+   "Schengen Area"
+  ],
+  [
+   "Pakistan",
+   "Commonwealth of Nations"
+  ],
+  [
+   "Pakistan",
+   "Shanghai Cooperation Organisation"
+  ],
+  [
+   "People's Republic of China",
+   "BRICS"
+  ],
+  [
+   "People's Republic of China",
+   "G20"
+  ],
+  [
+   "People's Republic of China",
+   "Shanghai Cooperation Organisation"
+  ],
+  [
+   "Poland",
+   "European Union"
+  ],
+  [
+   "Poland",
+   "NATO"
+  ],
+  [
+   "Poland",
+   "Schengen Area"
+  ],
+  [
+   "Portugal",
+   "European Union"
+  ],
+  [
+   "Portugal",
+   "NATO"
+  ],
+  [
+   "Portugal",
+   "Schengen Area"
+  ],
+  [
+   "Romania",
+   "European Union"
+  ],
+  [
+   "Romania",
+   "NATO"
+  ],
+  [
+   "Romania",
+   "Schengen Area"
+  ],
+  [
+   "Russia",
+   "BRICS"
+  ],
+  [
+   "Russia",
+   "G20"
+  ],
+  [
+   "Russia",
+   "Shanghai Cooperation Organisation"
+  ],
+  [
+   "Saudi Arabia",
+   "Arab League"
+  ],
+  [
+   "Saudi Arabia",
+   "G20"
+  ],
+  [
+   "Slovakia",
+   "European Union"
+  ],
+  [
+   "Slovakia",
+   "NATO"
+  ],
+  [
+   "Slovakia",
+   "Schengen Area"
+  ],
+  [
+   "Slovenia",
+   "European Union"
+  ],
+  [
+   "Slovenia",
+   "NATO"
+  ],
+  [
+   "Slovenia",
+   "Schengen Area"
+  ],
+  [
+   "South Africa",
+   "BRICS"
+  ],
+  [
+   "South Africa",
+   "Commonwealth of Nations"
+  ],
+  [
+   "South Africa",
+   "G20"
+  ],
+  [
+   "Spain",
+   "European Union"
+  ],
+  [
+   "Spain",
+   "NATO"
+  ],
+  [
+   "Spain",
+   "Schengen Area"
+  ],
+  [
+   "Sweden",
+   "European Union"
+  ],
+  [
+   "Sweden",
+   "NATO"
+  ],
+  [
+   "Sweden",
+   "Schengen Area"
+  ],
+  [
+   "Turkey",
+   "G20"
+  ],
+  [
+   "Turkey",
+   "NATO"
+  ],
+  [
+   "United Arab Emirates",
+   "Arab League"
+  ],
+  [
+   "United Arab Emirates",
+   "BRICS"
+  ],
+  [
+   "United Kingdom",
+   "G20"
+  ],
+  [
+   "United Kingdom",
+   "G7"
+  ],
+  [
+   "United Kingdom",
+   "NATO"
+  ],
+  [
+   "United States",
+   "G20"
+  ],
+  [
+   "United States",
+   "G7"
+  ],
+  [
+   "United States",
+   "NATO"
+  ]
+ ]
+}

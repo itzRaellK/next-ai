@@ -1,0 +1,9 @@
+SELECT ?pais ?paisNome ?org ?orgNome WHERE {
+  ?pais wdt:P31 wd:Q3624078 .
+  ?pais p:P463 ?filiacao .
+  ?filiacao ps:P463 ?org .
+  FILTER NOT EXISTS { ?filiacao pq:P582 ?fim }
+  FILTER NOT EXISTS { ?pais wdt:P576 ?dissolvido }
+  ?pais rdfs:label ?paisNome . FILTER(lang(?paisNome) = "en")
+  ?org rdfs:label ?orgNome . FILTER(lang(?orgNome) = "en")
+}

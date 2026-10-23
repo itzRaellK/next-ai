@@ -161,7 +161,7 @@ class AbstractionEngine:
     """Aprendiz com abstrações explícitas. Cumpre a interface `Learner` do protocolo."""
 
     def __init__(self, vocab: Vocabulary, config: EngineConfig = EngineConfig(), seed: int = 0, net=None,
-                 memory=None):
+                 memory=None, bridge=None):
         self.config = config
         self.perception = Perception(vocab)
         self.rng = random.Random(seed)
@@ -177,6 +177,7 @@ class AbstractionEngine:
         self.version = 0
         self.stats = {"proposals": 0, "accepted": 0, "created": 0, "revised": 0, "archived": 0}
         self.mmn = memory  # Rede Morfogênica de Memória (plano 08); None: o motor do plano 04
+        self.bridge = bridge  # ponte neural (plano 10): só no acoplado, quando nenhuma regra é confiável
         if memory is not None:
             memory.attach(self)
 
@@ -191,6 +192,8 @@ class AbstractionEngine:
             parts.append("sem-evidencia")
         if self.mmn is not None:
             parts += ["mmn", self.mmn.label]
+        if self.bridge is not None:
+            parts.append("ponte")
         return "-".join(parts)
 
     # ------------------------------------------------------------------
@@ -300,6 +303,8 @@ class AbstractionEngine:
                 unit, action = self.mmn.consult(observed, scene, unit, action, len(self.units))
         if self.net is not None:
             if unit is None or (self.config.evidence and unit.confidence() < self.config.confidence):
+                if self.bridge is not None:
+                    return self.bridge.decide(self, observed, scene)
                 return self.net.act(observed)
         if action is None and self.config.analogy:
             action = self._analogy(scene)
@@ -331,6 +336,17 @@ class AbstractionEngine:
                         best = key
         return best[2] if best else None
 
+    def perception_ids(self, action: tuple) -> list[int]:
+        """Ação (ID da ação, posições) -> IDs, como o mundo espera."""
+        head, *slots = action
+        return [head] + [self.perception.object_ids[slot] for slot in slots]
+
+    def perception_action(self, ids) -> tuple | None:
+        """IDs -> ação (ID da ação, posições); None se não for uma ação bem formada."""
+        if not ids or ids[0] not in self.perception.actions or not all(i in self.perception.slot_of for i in ids[1:]):
+            return None
+        return (ids[0], *(self.perception.slot_of[i] for i in ids[1:]))
+
     def _explore(self, scene: Scene):
         visible = sorted(scene.attrs)
         options = [(head, target) for head in sorted(self.perception.actions - {self.perception.unlock})
@@ -340,6 +356,8 @@ class AbstractionEngine:
 
     def learn(self, attempt: list[int], demonstration: list[int], corrections: list = ()) -> None:
         """Aprende com as ações do professor na demonstração e nos estados da própria tentativa."""
+        if self.bridge is not None:
+            self.bridge.learn(self, corrections)
         if self.net is not None:
             self.net.learn(attempt, demonstration, corrections)
         if self.mmn is not None:
@@ -366,6 +384,7 @@ class AbstractionEngine:
             "stats": dict(self.stats),
             "net": self.net.snapshot() if self.net is not None else None,
             "mmn": self.mmn.snapshot() if self.mmn is not None else None,
+            "bridge": self.bridge.snapshot() if self.bridge is not None else None,
         }
 
     def restore(self, state: object) -> None:
@@ -380,6 +399,8 @@ class AbstractionEngine:
             self.net.restore(state["net"])
         if self.mmn is not None:
             self.mmn.restore(state["mmn"])
+        if self.bridge is not None:
+            self.bridge.restore(state["bridge"])
 
     # ------------------------------------------------------------------
     # Formação: testar, propor, revisar

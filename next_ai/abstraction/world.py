@@ -10,7 +10,7 @@ Níveis escondidos:
 3. Objetivos: pegar um item pode exigir abrir recipientes em cadeia.
 """
 
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass
 import json
 import os
@@ -22,11 +22,14 @@ import random
 #            chave e fechadura têm padrões diferentes. A relação envolve três objetos.
 #   v3-taxonomia: o "padrão" é um conceito de uma taxonomia real de animais (Wikidata, CC0);
 #            a chave abre se o conceito dela é um tipo do conceito da fechadura.
+#   v3-atualidades: países e organizações internacionais reais (Wikidata, CC0);
+#            a chave (país) abre a fechadura (organização) se o país é membro dela.
 VARIANT = os.environ.get("NEXT_AI_WORLD", "v2")
-if VARIANT not in ("v2", "v3-mapa", "v3-taxonomia"):
+if VARIANT not in ("v2", "v3-mapa", "v3-taxonomia", "v3-atualidades"):
     raise ValueError(f"Variante de mundo desconhecida: {VARIANT}.")
 MAP_WORLD = VARIANT == "v3-mapa"
 TAX_WORLD = VARIANT == "v3-taxonomia"
+NEWS_WORLD = VARIANT == "v3-atualidades"
 
 
 ACTIONS = ("take", "unlock", "turn", "pull", "lift", "push")
@@ -68,6 +71,32 @@ if TAX_WORLD:
         TAX_HELD_PAIRS += _pairs[: len(_pairs) // 2]
         TAX_TRAIN_PAIRS += _pairs[len(_pairs) // 2:]
     TAX_TRAIN_PAIRS, TAX_HELD_PAIRS = tuple(sorted(TAX_TRAIN_PAIRS)), tuple(sorted(TAX_HELD_PAIRS))
+    TRAIN_PATTERNS, RESERVED_PATTERNS = tuple(range(len(CONCEPTS))), ()
+
+if NEWS_WORLD:
+    # Conceitos: as organizações primeiro, depois os países. Filiações reais, como estão no Wikidata.
+    _NEWS = json.loads((Path(__file__).resolve().parents[2] / "data" / "real" / "atualidades.json")
+                       .read_text(encoding="utf-8"))
+    ORGANIZATIONS = tuple(_NEWS["organizacoes"])
+    CONCEPTS = ORGANIZATIONS + tuple(_NEWS["paises"])
+    _INDEX = {name: index for index, name in enumerate(CONCEPTS)}
+    MEMBERSHIPS = frozenset((_INDEX[country], _INDEX[org]) for country, org in _NEWS["filiacoes"])
+    ORGS_OF = {c: frozenset(o for k, o in MEMBERSHIPS if k == c) for c in range(len(ORGANIZATIONS), len(CONCEPTS))}
+    # Um quarto das filiações fica reservado, sem tirar de nenhum país a última filiação de
+    # treino nem deixar uma organização com menos de 2 membros no treino.
+    _split = random.Random("v3-atualidades|filiacoes")
+    _pairs = sorted(MEMBERSHIPS)
+    _split.shuffle(_pairs)
+    _held, _left_country, _left_org = [], Counter(c for c, _ in _pairs), Counter(o for _, o in _pairs)
+    for _country, _org in _pairs:
+        if len(_held) >= len(_pairs) // 4:
+            break
+        if _left_country[_country] > 1 and _left_org[_org] > 2:
+            _held.append((_country, _org))
+            _left_country[_country] -= 1
+            _left_org[_org] -= 1
+    NEWS_HELD_PAIRS = tuple(sorted(_held))
+    NEWS_TRAIN_PAIRS = tuple(sorted(MEMBERSHIPS - set(_held)))
     TRAIN_PATTERNS, RESERVED_PATTERNS = tuple(range(len(CONCEPTS))), ()
 MAX_OBJECTS = 10 if MAP_WORLD else 8  # no v3-mapa, os mapas ocupam vagas: mais espaço para chaves erradas
 MAX_STEPS = 40
@@ -198,6 +227,8 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         raise ValueError(f"Origem de tarefas desconhecida: {stream}.")
     if TAX_WORLD:
         return _make_task_taxonomy(family, seed, group, stream, decoy_rate)
+    if NEWS_WORLD:
+        return _make_task_news(family, seed, group, stream, decoy_rate)
     rng = random.Random(f"{WORLD_VERSION}|{stream}|{family}|{group}|{seed}")
     free = list(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
     rng.shuffle(free)
@@ -368,6 +399,75 @@ def _make_task_taxonomy(family: str, seed: int, group: str, stream: str, decoy_r
     return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
 
 
+def _make_task_news(family: str, seed: int, group: str, stream: str, decoy_rate: float) -> Task:
+    """Tarefa do v3-atualidades: fechaduras são organizações; chaves, países membros."""
+    rng = random.Random(f"{WORLD_VERSION}|{stream}|{family}|{group}|{seed}")
+    allowed = {}  # organização -> países permitidos neste grupo
+    for country, org in (NEWS_HELD_PAIRS if group == "new_pattern" else NEWS_TRAIN_PAIRS):
+        allowed.setdefault(org, []).append(country)
+    used = set()
+
+    def pick(options):
+        options = sorted(set(options) - used)
+        if not options:
+            return None
+        choice = rng.choice(options)
+        used.add(choice)
+        return choice
+
+    def wrong_country(org, key):
+        """País que não é membro; de preferência "parecido" com a chave certa (outra organização em comum)."""
+        wrong = [c for c in ORGS_OF if (c, org) not in MEMBERSHIPS]
+        near = [c for c in wrong if key is not None and ORGS_OF[c] & ORGS_OF[key] and c not in used]
+        return pick(near) if near else pick(wrong)
+
+    rules = Rules.default()
+    goal_kind, spec = family.split(":")
+    chain = spec.split(">")
+    specs, keys = {}, {}
+    for index, kind in enumerate(chain):
+        if rules.needs_key(kind):
+            org = pick(o for o, cs in allowed.items() if set(cs) - used)
+            specs[f"c{index}"] = (kind, org, None)
+            keys[index] = pick(allowed[org])  # logo depois da fechadura (lição do v3-taxonomia)
+        else:
+            specs[f"c{index}"] = (kind, pick(range(len(CONCEPTS))), None)
+    for index, kind in enumerate(chain):
+        if rules.needs_key(kind):
+            specs[f"key{index}"] = ("key", keys[index], None if index == 0 else f"c{index - 1}")
+        elif index > 0:
+            raise ValueError(f"Na família {family}, o recipiente {kind} precisaria de chave.")
+    last = f"c{len(chain) - 1}"
+    if goal_kind == "open":
+        goal_role = last
+    else:
+        specs["gem"] = ("gem", None, last)
+        goal_role = "gem"
+    for index, kind in enumerate(chain):
+        if f"key{index}" in specs and len(specs) < MAX_OBJECTS and rng.random() < decoy_rate:
+            concept = wrong_country(specs[f"c{index}"][1], keys[index])
+            if concept is not None:
+                specs[f"decoy{index}"] = ("key", concept, specs[f"key{index}"][2])
+    for index in range(rng.randint(0, 2)):
+        if len(specs) < MAX_OBJECTS:
+            concept = pick(range(len(CONCEPTS)))
+            if concept is not None:
+                specs[f"extra{index}"] = (rng.choice(TRAIN_KINDS), concept, None)
+    if rng.random() < SPARE_KEY_RATE and len(specs) < MAX_OBJECTS:
+        concept = pick(ORGS_OF)
+        if concept is not None:
+            holders = [None] + [role for role in specs if role.startswith("extra")]
+            specs["spare"] = ("key", concept, rng.choice(holders))
+
+    order = list(specs)
+    rng.shuffle(order)
+    slot = {role: index for index, role in enumerate(order)}
+    objects = tuple(Obj(kind, concept, None if holder is None else slot[holder])
+                    for kind, concept, holder in (specs[role] for role in order))
+    goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
+    return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
+
+
 def counterfactual(task: Task) -> Task | None:
     """Gêmeo da tarefa em que só muda qual chave é compatível.
 
@@ -447,6 +547,8 @@ class World:
     def compatible(self, key_slot: int, lock_slot: int) -> bool:
         """A chave abre a fechadura? v2: padrões iguais. v3-mapa: um mapa visível liga os dois. v3-taxonomia: é um tipo de."""
         key, lock = self.task.objects[key_slot], self.task.objects[lock_slot]
+        if NEWS_WORLD:  # o país é membro da organização
+            return (key.pattern, lock.pattern) in MEMBERSHIPS
         if TAX_WORLD:  # "é um tipo de": o conceito da chave descende do da fechadura
             return key.pattern is not None and lock.pattern is not None and key.pattern in DESCENDANTS[lock.pattern]
         if not MAP_WORLD:
