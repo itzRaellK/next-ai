@@ -76,3 +76,51 @@ Leitura (interpretação, não conclusão):
 - Custo: 1,7× o tempo de treino do A.
 - A v0 fica preservada como experimento concluído e não vai ser transformada na v1.
 
+## Ponte sempre ativa (v1) — desenho registrado antes de implementar (23/10/2026)
+
+Pedido do usuário: a ponte deve ser o padrão, conectando memórias e pesos em todas as decisões, e não um recurso para quando há dúvida. Orientação do revisor: não transformar a v0 nela; experimento novo, com três controles.
+
+| | v0 | v1 |
+|---|---|---|
+| Quando age | Só sem regra confiável | Em **todas** as decisões |
+| O que faz | Escolhe entre regra e rede | Injeta a memória no **estado interno** da rede; a ação sai desse estado |
+| Aprendizado | Indireto, pelas ações | **Gradientes** atualizam os pesos do Transformer e os vetores da memória |
+| Regras | Candidatas | Conteúdo da memória; continuam formadas e verificadas pelo motor, sem gradiente |
+
+**Conta, a cada decisão:**
+
+$$\alpha = \operatorname{softmax}\!\left(\frac{(W_q h_t) K^\top}{\sqrt d}\right), \qquad m_t = \alpha V, \qquad h'_t = h_t + g_t \, W_m m_t, \qquad g_t = \sigma(w_g^\top h_t + b_g)$$
+
+Aqui $h_t$ é o estado interno do Transformer no ponto da decisão. A ação (tipo e objetos) é lida de $h'_t$ pela mesma cabeça de saída da rede.
+
+**Entradas da memória**, refeitas a cada decisão: as regras que se aplicam ou quase se aplicam (no máximo 1 condição a menos, nunca o tipo do objeto), até 16, mais uma entrada nula. Cada entrada combina:
+- o vetor aprendido da regra ($k_u$ na chave, $v_u$ no valor, por linhagem);
+- a **embedding da própria rede** para a ação e os objetos que a regra propõe (pesos compartilhados);
+- a confiança e as condições que faltam.
+
+**Aprendizado:** a cada experiência, nos estados corrigidos pelo professor, uma passagem com gradiente pela rede inteira e pela memória, com a perda nas ações do professor lidas de $h'$. É somada ao treino normal da rede.
+
+**Decisão:** no braço com ponte, toda ação vem da rede com memória. As regras não decidem mais diretamente; viram informação.
+
+**Registros:**
+- cada decisão da avaliação: entradas, pesos de atenção, abertura $g_t$, a ação escolhida e a que a rede escolheria **sem** a memória (a memória mudou a decisão?);
+- no treino, a cada atualização: que vetores de regra o gradiente mudou, quanto, e se a perda no mesmo lote caiu ou subiu depois da mudança.
+
+**Braços:**
+
+| Braço | O que é |
+|---|---|
+| A | Acoplado atual (regras decidem quando confiáveis) |
+| M | Ponte sempre ativa, completa |
+| S | Mesma arquitetura, com a correspondência regra → vetor **embaralhada desde o treino** |
+| Z | Mesma arquitetura e parâmetros, **sem conteúdo**: as entradas não carregam regra, ação nem confiança |
+
+**PN2 — a memória integrada contribui para a representação da rede.** Medida principal: sucesso sem demonstração nos pares novos com chave.
+
+- **Apoiada** se M − A ≥ 0,05, M − S ≥ 0,03 e M − Z ≥ 0,03.
+- **Refutada** se M ≤ A, ou se M ≤ max(S, Z).
+- **Inconclusiva** no resto.
+- Secundária: cadeias de 3, para ver se tirar das regras a decisão direta prejudica os procedimentos (M ≥ A − 0,05).
+
+A quantidade de experiências, igual nos 4 braços, é fixada depois de medir o custo e antes de rodar, para caber em 2 h. Fora desta versão: a matriz de plasticidade guiada.
+
