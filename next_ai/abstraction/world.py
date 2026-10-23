@@ -12,7 +12,16 @@ Níveis escondidos:
 
 from collections import deque
 from dataclasses import dataclass
+import os
 import random
+
+# Variante do mundo, escolhida antes de importar (plano 09). Sem a variável, é o v2 de sempre.
+#   v3-mapa: a chave certa é a indicada por um mapa (padrão da fechadura, padrão da chave);
+#            chave e fechadura têm padrões diferentes. A relação envolve três objetos.
+VARIANT = os.environ.get("NEXT_AI_WORLD", "v2")
+if VARIANT not in ("v2", "v3-mapa"):
+    raise ValueError(f"Variante de mundo desconhecida: {VARIANT}.")
+MAP_WORLD = VARIANT == "v3-mapa"
 
 
 ACTIONS = ("take", "unlock", "turn", "pull", "lift", "push")
@@ -20,9 +29,10 @@ TRAIN_KINDS = ("door", "drawer", "box", "safe", "cabinet")
 NEW_KINDS = ("chest",)  # mecanismo reservado: só aparece na avaliação
 CONTAINER_KINDS = TRAIN_KINDS + NEW_KINDS
 ITEM_KINDS = ("key", "gem")
+OTHER_KINDS = ("map",) if MAP_WORLD else ()  # mapa: não se pega nem se abre; só informa
 TRAIN_PATTERNS = tuple(range(12))
 RESERVED_PATTERNS = tuple(range(12, 16))
-MAX_OBJECTS = 8
+MAX_OBJECTS = 10 if MAP_WORLD else 8  # no v3-mapa, os mapas ocupam vagas: mais espaço para chaves erradas
 MAX_STEPS = 40
 
 # Regra escondida de abertura. Ação fora da ordem falha e reinicia o progresso.
@@ -40,7 +50,7 @@ RULE_CHANGES = {
 }
 # Cadeias "chave dentro de A abre B" que nunca aparecem no treino.
 RESERVED_PAIRS = (("drawer", "safe"), ("box", "cabinet"), ("safe", "cabinet"))
-WORLD_VERSION = "v2"  # decisão 018; a v1 correlacionava tipo e padrão
+WORLD_VERSION = "v2" if VARIANT == "v2" else VARIANT  # v2: decisão 018; a v1 correlacionava tipo e padrão
 # Pares (tipo, padrão) que nunca aparecem como fechadura no treino. Esses
 # padrões aparecem em outros tipos e em chaves, então seus embeddings são
 # treinados: o diagnóstico "new_pairing" testa padrões conhecidos em pares novos.
@@ -68,7 +78,7 @@ def pattern_symbol(pattern) -> str:
 SYMBOLS = (
     EVENT_TYPES
     + tuple(f"act:{name}" for name in ACTIONS)
-    + tuple(f"kind:{kind}" for kind in CONTAINER_KINDS + ITEM_KINDS)
+    + tuple(f"kind:{kind}" for kind in CONTAINER_KINDS + ITEM_KINDS + OTHER_KINDS)
     + ("pattern:none",)
     + tuple(pattern_symbol(value) for value in TRAIN_PATTERNS + RESERVED_PATTERNS)
     + tuple(obj_symbol(slot) for slot in range(MAX_OBJECTS))
@@ -100,6 +110,7 @@ class Obj:
     kind: str
     pattern: int | None = None  # fechadura do recipiente ou formato da chave
     inside: int | None = None   # posição do recipiente que guarda o item
+    pattern2: int | None = None  # só no mapa (v3-mapa): o padrão da chave que abre a fechadura `pattern`
 
 
 # Origens independentes de tarefas. "external" é exclusiva da avaliação final:
@@ -157,7 +168,7 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         if group == "new_pairing" and kind in RESERVED_LOCK_PAIRS:
             options = [value for value in RESERVED_LOCK_PAIRS[kind] if value in free]
         elif group == "new_pattern":
-            options = list(free)
+            options = [value for value in free if value in RESERVED_PATTERNS]  # no v2, são todos
         else:
             options = [value for value in free if value not in RESERVED_LOCK_PAIRS.get(kind, ())]
         if not options:
@@ -165,6 +176,20 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         choice = rng.choice(options)
         free.remove(choice)
         return choice
+
+    def fresh():
+        """Padrão ainda não usado na tarefa (v3-mapa): chaves e mapas não seguem o padrão da fechadura."""
+        pool = [value for value in free if value in RESERVED_PATTERNS] if group == "new_pattern" else []
+        pool = pool or list(free)
+        if not pool:
+            return None
+        choice = rng.choice(pool)
+        free.remove(choice)
+        return choice
+
+    if MAP_WORLD and group == "new_pattern":
+        free.extend(value for value in TRAIN_PATTERNS)  # fechaduras nunca vistas; chaves podem usar os outros
+        rng.shuffle(free)
 
     rules = Rules.default()
     goal_kind, spec = family.split(":")
@@ -177,7 +202,12 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         if rules.needs_key(kind):
             # A chave do primeiro recipiente fica no chão; as outras, dentro do anterior.
             holder = None if index == 0 else f"c{index - 1}"
-            specs[f"key{index}"] = ("key", specs[f"c{index}"][1], holder)
+            if MAP_WORLD:
+                key_pattern = fresh()
+                specs[f"key{index}"] = ("key", key_pattern, holder)
+                specs[f"map{index}"] = ("map", (specs[f"c{index}"][1], key_pattern), None)
+            else:
+                specs[f"key{index}"] = ("key", specs[f"c{index}"][1], holder)
         elif index > 0:
             raise ValueError(f"Na família {family}, o recipiente {kind} precisaria de chave.")
     last = f"c{len(chain) - 1}"
@@ -188,11 +218,17 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         goal_role = "gem"
 
     # Chaves erradas junto da certa: só a igualdade de padrões distingue as duas.
+    # No v3-mapa, a chave errada também aparece num mapa, que aponta para outra fechadura:
+    # "pegue a chave que está num mapa" não basta; é preciso o mapa da fechadura certa.
     for index, kind in enumerate(chain):
-        if f"key{index}" in specs and len(specs) < MAX_OBJECTS and rng.random() < decoy_rate:
-            pattern = lock_pattern(kind)
-            if pattern is not None:
+        room = MAX_OBJECTS - (2 if MAP_WORLD else 1)
+        if f"key{index}" in specs and len(specs) <= room and rng.random() < decoy_rate:
+            pattern = fresh() if MAP_WORLD else lock_pattern(kind)
+            other = fresh() if MAP_WORLD else None
+            if pattern is not None and (not MAP_WORLD or other is not None):
                 specs[f"decoy{index}"] = ("key", pattern, specs[f"key{index}"][2])
+                if MAP_WORLD:
+                    specs[f"decoymap{index}"] = ("map", (other, pattern), None)
     # Distratores: recipientes extras e, às vezes, uma chave que não abre nada necessário.
     for index in range(rng.randint(0, 2)):
         kind = rng.choice(TRAIN_KINDS)
@@ -206,10 +242,13 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
     order = list(specs)
     rng.shuffle(order)  # a posição não revela o papel
     slot = {role: index for index, role in enumerate(order)}
-    objects = tuple(
-        Obj(kind, pattern, None if holder is None else slot[holder])
-        for kind, pattern, holder in (specs[role] for role in order)
-    )
+    def build(kind, pattern, holder):
+        inside = None if holder is None else slot[holder]
+        if kind == "map":
+            return Obj(kind, pattern[0], inside, pattern[1])
+        return Obj(kind, pattern, inside)
+
+    objects = tuple(build(*specs[role]) for role in order)
     goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
     return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
 
@@ -286,7 +325,17 @@ class World:
 
     def _see(self, slot: int) -> tuple:
         obj = self.task.objects[slot]
+        if obj.kind == "map":
+            return ("ev:see", obj_symbol(slot), "kind:map", pattern_symbol(obj.pattern), pattern_symbol(obj.pattern2))
         return ("ev:see", obj_symbol(slot), f"kind:{obj.kind}", pattern_symbol(obj.pattern))
+
+    def compatible(self, key_slot: int, lock_slot: int) -> bool:
+        """A chave abre a fechadura? v2: padrões iguais. v3-mapa: um mapa visível liga os dois."""
+        key, lock = self.task.objects[key_slot], self.task.objects[lock_slot]
+        if not MAP_WORLD:
+            return key.pattern == lock.pattern
+        return any(item.kind == "map" and item.pattern == lock.pattern and item.pattern2 == key.pattern
+                   and self.visible(slot) for slot, item in enumerate(self.task.objects))
 
     def step(self, action: tuple) -> list[tuple]:
         if self.done:
@@ -330,8 +379,8 @@ class World:
             return fail
         sequence = self.rules.sequence(obj.kind)
         if name == "unlock":
-            # Relação, não par decorado: qualquer chave segurada com o mesmo padrão serve.
-            correct = len(extra) == 1 and extra[0] in self.held and objects[extra[0]].pattern == obj.pattern
+            # Relação, não par decorado: qualquer chave segurada e compatível serve.
+            correct = len(extra) == 1 and extra[0] in self.held and self.compatible(extra[0], target)
         else:
             correct = not extra
         if name != sequence[self.progress[target]] or not correct:
@@ -357,7 +406,7 @@ class World:
             if obj.kind in ITEM_KINDS:
                 if slot not in self.held:
                     actions.append(("take", slot))
-            elif not self.opened[slot]:
+            elif obj.kind in CONTAINER_KINDS and not self.opened[slot]:
                 actions += [(name, slot) for name in ACTIONS[2:]]
                 actions += [("unlock", slot, key) for key in sorted(self.held) if self.task.objects[key].kind == "key"]
         return actions

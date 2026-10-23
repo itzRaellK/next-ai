@@ -6,7 +6,7 @@ de uma ação. Cumpre a interface `Learner` do protocolo.
 """
 
 import copy
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 import random
 
 import torch
@@ -45,6 +45,8 @@ class TransformerLearner:
     def __init__(self, vocab: Vocabulary, config: BaselineConfig = BaselineConfig(), seed: int = 0):
         torch.manual_seed(seed)
         self.rng = random.Random(seed)
+        if config.model.vocab_size != vocab.size:  # mundos com outro vocabulário (plano 09); o v2 tem 48
+            config = replace(config, model=replace(config.model, vocab_size=vocab.size))
         self.config = config
         device = config.device
         if device == "auto":

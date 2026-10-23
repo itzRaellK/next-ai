@@ -97,7 +97,7 @@ class RetrievalTransformerLearner(TransformerLearner):
     def __init__(self, vocab: Vocabulary, config: RetrievalConfig = RetrievalConfig(), seed: int = 0):
         super().__init__(vocab, config.base, seed)
         self.retrieval = config
-        self.memory = RetrievalMemory(config.base.model.vocab_size, set(self.action_ids.tolist()), config.memory_size)
+        self.memory = RetrievalMemory(self.config.model.vocab_size, set(self.action_ids.tolist()), config.memory_size)
         self.experience = 0
         self._context_for: tuple | None = None  # (começo do episódio, contexto recuperado)
         # Custos medidos na execução inteira; não voltam com `restore`.
