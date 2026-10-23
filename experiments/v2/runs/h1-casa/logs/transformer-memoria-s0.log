@@ -1,0 +1,16 @@
+C:\Dev\Developer\next-ai\next_ai\abstraction\transformer.py:106: UserWarning: Flash Efficient attention on Current AMD GPU is still experimental. Enable it with TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1. (Triggered internally at C:\b\pytorch\aten\src\ATen\native\transformers\hip\sdp_utils.cpp:310.)
+  mixed = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+C:\Dev\Developer\next-ai\next_ai\abstraction\transformer.py:106: UserWarning: Mem Efficient attention on Current AMD GPU is still experimental. Enable it with TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1. (Triggered internally at C:\b\pytorch\aten\src\ATen\native\transformers\hip\sdp_utils.cpp:361.)
+  mixed = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+Estado: ok  duracao: 5037 s  experiencias: 17427  consultas ao professor: 217061
+Pesos: 810112  RAM pico: 1078 MB  VRAM pico reservada: 3574 MB
+Memoria: {'config': {'neighbors': 2, 'memory_size': 20000}, 'memory_items': 16064, 'memory_key_bytes': 7680000, 'costs': {'acts': 362931, 'searches': 31599, 'search_s': 25.408588100261113, 'act_tokens': 21820947, 'context_tokens': 33431150, 'train_tokens': 167851998, 'context_per_act': 92.11434129352412, 'episode_per_act': 60.12423022558007}}
+Curva em validacao: {500: 0.2, 1000: 0.3, 1500: 0.37, 2000: 0.37, 2500: 0.5, 3000: 0.57, 3500: 0.7, 4000: 0.67, 4500: 0.77, 5000: 0.8, 5500: 0.7, 6000: 0.6, 6500: 0.73, 7000: 0.77, 7500: 0.77, 8000: 0.7, 8500: 0.8, 9000: 0.9, 9500: 0.83, 10000: 0.73, 10500: 0.9, 11000: 0.8, 11500: 0.83, 12000: 0.9, 12500: 0.87, 13000: 0.83, 13500: 0.83, 14000: 0.87, 14500: 0.93, 15000: 0.87, 15500: 0.9, 16000: 0.93}
+Acerto externo no treino: 0.88
+  new_combination  E90 por familia: [None, None, None]
+  chain3           E90 por familia: [None, None, None, None, None, None]
+  new_mechanism    E90 por familia: [None, None, None, None]
+  new_pattern      E90 por familia: [0, 2, 0, 0, 0, 0, 0, None, 1, None, 2, 4, 8, None, None]
+  new_pairing      E90 por familia: [0, 64, 0, 1, 1, None, 0, None, None]
+Mudanca de regra E90: None  retencao: 0.87
+Registro: C:\Dev\Developer\next-ai\experiments\v2\runs\h1-casa\20261023T114415+0000-transformer-memoria-seed0.json

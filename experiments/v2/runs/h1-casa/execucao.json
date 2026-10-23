@@ -1,0 +1,141 @@
+{
+  "sessions": [
+    {
+      "started_at": "2026-10-22T23:15:32+00:00",
+      "machine": {
+        "host": "itzkesslerdev",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+        "cpu_count": 12,
+        "python": "3.12.10"
+      },
+      "code": {
+        "commit": "ee5db6a28631ae7cb137eed71196797b3607cc63",
+        "dirty": true
+      },
+      "args": {
+        "maquina": "casa",
+        "seeds": "0",
+        "learners": "motor,motor-transformer,transformer-fixo,transformer-memoria",
+        "experiences": 16000,
+        "time_limit": 5400.0,
+        "external_seed": null,
+        "rapido": false,
+        "parallel": 1
+      },
+      "jobs": [
+        {
+          "learner": "motor",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "0",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-casa",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 163.9
+        }
+      ]
+    },
+    {
+      "started_at": "2026-10-23T10:33:55+00:00",
+      "machine": {
+        "host": "itzkesslerdev",
+        "os": "Windows-11-10.0.26300-SP0",
+        "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+        "cpu_count": 12,
+        "python": "3.12.10"
+      },
+      "code": {
+        "commit": "3fb72ef800436d8eacd3fa8c3a74c2cb43180e55",
+        "dirty": false
+      },
+      "args": {
+        "maquina": "casa",
+        "seeds": "0",
+        "learners": "motor,motor-transformer,transformer-fixo,transformer-memoria",
+        "experiences": 16000,
+        "time_limit": 5400.0,
+        "external_seed": null,
+        "rapido": false,
+        "parallel": 1
+      },
+      "jobs": [
+        {
+          "learner": "motor-transformer",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "0",
+            "--acoplado",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-casa",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 946.1
+        },
+        {
+          "learner": "transformer-fixo",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "0",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-casa",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 3267.7
+        },
+        {
+          "learner": "transformer-memoria",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "0",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--memoria",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-casa",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 5043.6
+        }
+      ],
+      "ended_at": "2026-10-23T13:08:13+00:00"
+    }
+  ]
+}
