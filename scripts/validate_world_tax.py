@@ -20,6 +20,11 @@ def check(count_per_group: int = 40) -> dict:
     for d, a in held:  # cada par reservado decorre de pares diretos do treino
         chain = [d] + list(world.ANCESTORS[d][: world.ANCESTORS[d].index(a) + 1])
         assert all((x, y) in train for x, y in zip(chain, chain[1:]))
+    # Todas as tarefas de treino do protocolo (não só a amostra): toda chave tem conceito.
+    # Uma amostra pequena deixou passar 7 em 16.000 sem solução (23/10/2026).
+    for task in sample_tasks("train", 16000, 0, "train"):
+        roles = dict(task.roles)
+        assert all(task.objects[roles[f"key{i}"]].pattern is not None for i in range(3) if f"key{i}" in roles), task
     stats = Counter()
     for group in FAMILIES:
         for stream in ("train", "external"):

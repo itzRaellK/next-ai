@@ -321,13 +321,20 @@ def _make_task_taxonomy(family: str, seed: int, group: str, stream: str, decoy_r
     rules = Rules.default()
     goal_kind, spec = family.split(":")
     chain = spec.split(">")
-    specs = {}
+    specs, keys = {}, {}
     for index, kind in enumerate(chain):
-        specs[f"c{index}"] = (kind, lock_concept() if rules.needs_key(kind) else pick(range(len(CONCEPTS))), None)
+        if rules.needs_key(kind):
+            # A chave é sorteada logo depois da fechadura: sorteada depois de todas, a fechadura
+            # seguinte podia consumir o único conceito que servia, e a tarefa ficava sem solução.
+            lock = lock_concept()
+            specs[f"c{index}"] = (kind, lock, None)
+            keys[index] = pick(allowed[lock])
+        else:
+            specs[f"c{index}"] = (kind, pick(range(len(CONCEPTS))), None)
     for index, kind in enumerate(chain):
         if rules.needs_key(kind):
             holder = None if index == 0 else f"c{index - 1}"
-            specs[f"key{index}"] = ("key", pick(allowed[specs[f"c{index}"][1]]), holder)
+            specs[f"key{index}"] = ("key", keys[index], holder)
         elif index > 0:
             raise ValueError(f"Na família {family}, o recipiente {kind} precisaria de chave.")
     last = f"c{len(chain) - 1}"
