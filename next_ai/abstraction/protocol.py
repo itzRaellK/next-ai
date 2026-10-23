@@ -155,12 +155,19 @@ def peak_vram_bytes() -> dict:
     return {"allocated": int(torch.cuda.max_memory_allocated()), "reserved": int(torch.cuda.max_memory_reserved())}
 
 
+CODE_PATHS = ("next_ai", "scripts", "tests", "desktop", "requirements.txt", "requirements-cuda.txt")
+
+
 def code_version() -> dict:
     def git(*args):
         result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
         return result.stdout.strip() if result.returncode == 0 else None
-    status = git("status", "--porcelain")
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(status) if status is not None else None}
+    # Só o código conta: resultados (experiments/) e documentos mudam durante as execuções
+    # e não alteram o que roda. A lista mostra o que difere do commit.
+    status = git("status", "--porcelain", "--", *CODE_PATHS)
+    files = status.splitlines() if status else []
+    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(files) if status is not None else None,
+            "dirty_files": files[:50]}
 
 
 def machine_info() -> dict:

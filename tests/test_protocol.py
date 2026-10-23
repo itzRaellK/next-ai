@@ -175,6 +175,19 @@ class ProtocolTests(unittest.TestCase):
         self.assertTrue(record["status"].startswith("orcamento excedido"))
 
 
+class CodeVersionTests(unittest.TestCase):
+    def test_results_and_documents_do_not_mark_the_code_as_modified(self):
+        from next_ai.abstraction.protocol import ROOT, code_version
+        probe = ROOT / "experiments" / "_detector_de_alteracoes.tmp"
+        probe.write_text("resultado de teste", encoding="utf-8")
+        try:
+            version = code_version()
+        finally:
+            probe.unlink()
+        self.assertFalse(any("_detector_de_alteracoes" in line for line in version["dirty_files"]))
+        self.assertIn("commit", version)
+
+
 def fake_record(seed, e90, duration=10.0, retention=0.95, train=0.95, status="ok"):
     few_shot = {f"{group}:{index}": {"group": group, "e90": e90} for group in RESERVED_GROUPS for index in range(3)}
     return {"seed": seed, "status": status, "train_success": train, "retention": retention,
