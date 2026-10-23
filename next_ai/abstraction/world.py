@@ -12,16 +12,21 @@ Níveis escondidos:
 
 from collections import deque
 from dataclasses import dataclass
+import json
 import os
+from pathlib import Path
 import random
 
 # Variante do mundo, escolhida antes de importar (plano 09). Sem a variável, é o v2 de sempre.
 #   v3-mapa: a chave certa é a indicada por um mapa (padrão da fechadura, padrão da chave);
 #            chave e fechadura têm padrões diferentes. A relação envolve três objetos.
+#   v3-taxonomia: o "padrão" é um conceito de uma taxonomia real de animais (Wikidata, CC0);
+#            a chave abre se o conceito dela é um tipo do conceito da fechadura.
 VARIANT = os.environ.get("NEXT_AI_WORLD", "v2")
-if VARIANT not in ("v2", "v3-mapa"):
+if VARIANT not in ("v2", "v3-mapa", "v3-taxonomia"):
     raise ValueError(f"Variante de mundo desconhecida: {VARIANT}.")
 MAP_WORLD = VARIANT == "v3-mapa"
+TAX_WORLD = VARIANT == "v3-taxonomia"
 
 
 ACTIONS = ("take", "unlock", "turn", "pull", "lift", "push")
@@ -32,6 +37,38 @@ ITEM_KINDS = ("key", "gem")
 OTHER_KINDS = ("map",) if MAP_WORLD else ()  # mapa: não se pega nem se abre; só informa
 TRAIN_PATTERNS = tuple(range(12))
 RESERVED_PATTERNS = tuple(range(12, 16))
+
+if TAX_WORLD:
+    # Conceitos reais: o número do padrão é a posição do conceito no arquivo processado.
+    _TAXONOMY = json.loads((Path(__file__).resolve().parents[2] / "data" / "real" / "taxonomia-animais.json")
+                           .read_text(encoding="utf-8"))["conceitos"]
+    CONCEPTS = tuple(item["nome"] for item in _TAXONOMY)
+    _INDEX = {name: index for index, name in enumerate(CONCEPTS)}
+    PARENT = tuple(_INDEX.get(item["pai"]) for item in _TAXONOMY)
+    ANCESTORS = []
+    for _index in range(len(CONCEPTS)):
+        _chain, _up = [], PARENT[_index]
+        while _up is not None:
+            _chain.append(_up)
+            _up = PARENT[_up]
+        ANCESTORS.append(tuple(_chain))  # do pai à raiz
+    DESCENDANTS = tuple(frozenset(d for d in range(len(CONCEPTS)) if a in ANCESTORS[d]) for a in range(len(CONCEPTS)))
+    # Pares "d é um tipo de a". Os diretos vão todos para o treino; os de distância >= 2 são
+    # sorteados (metade por distância) entre treino e reservados, que só a transitividade alcança.
+    _far = {}
+    TAX_TRAIN_PAIRS = []
+    for _d in range(len(CONCEPTS)):
+        for _distance, _a in enumerate(ANCESTORS[_d], 1):
+            (TAX_TRAIN_PAIRS.append((_d, _a)) if _distance == 1 else _far.setdefault(_distance, []).append((_d, _a)))
+    TAX_HELD_PAIRS = []
+    _split = random.Random("v3-taxonomia|pares")
+    for _distance in sorted(_far):
+        _pairs = sorted(_far[_distance])
+        _split.shuffle(_pairs)
+        TAX_HELD_PAIRS += _pairs[: len(_pairs) // 2]
+        TAX_TRAIN_PAIRS += _pairs[len(_pairs) // 2:]
+    TAX_TRAIN_PAIRS, TAX_HELD_PAIRS = tuple(sorted(TAX_TRAIN_PAIRS)), tuple(sorted(TAX_HELD_PAIRS))
+    TRAIN_PATTERNS, RESERVED_PATTERNS = tuple(range(len(CONCEPTS))), ()
 MAX_OBJECTS = 10 if MAP_WORLD else 8  # no v3-mapa, os mapas ocupam vagas: mais espaço para chaves erradas
 MAX_STEPS = 40
 
@@ -159,6 +196,8 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
         raise ValueError(f"A família {family} não pertence ao grupo {group}.")
     if stream not in STREAMS:
         raise ValueError(f"Origem de tarefas desconhecida: {stream}.")
+    if TAX_WORLD:
+        return _make_task_taxonomy(family, seed, group, stream, decoy_rate)
     rng = random.Random(f"{WORLD_VERSION}|{stream}|{family}|{group}|{seed}")
     free = list(RESERVED_PATTERNS if group == "new_pattern" else TRAIN_PATTERNS)
     rng.shuffle(free)
@@ -253,6 +292,75 @@ def make_task(family: str, seed: int, group: str = "train", stream: str = "train
     return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
 
 
+def _make_task_taxonomy(family: str, seed: int, group: str, stream: str, decoy_rate: float) -> Task:
+    """Tarefa do v3-taxonomia: a mesma estrutura do v2, com conceitos reais no lugar dos padrões."""
+    rng = random.Random(f"{WORLD_VERSION}|{stream}|{family}|{group}|{seed}")
+    allowed = {}  # fechadura -> chaves permitidas neste grupo
+    for descendant, ancestor in (TAX_HELD_PAIRS if group == "new_pattern" else TAX_TRAIN_PAIRS):
+        allowed.setdefault(ancestor, []).append(descendant)
+    used = set()
+
+    def pick(options):
+        options = sorted(set(options) - used)
+        if not options:
+            return None
+        choice = rng.choice(options)
+        used.add(choice)
+        return choice
+
+    def lock_concept():
+        return pick(a for a, ds in allowed.items() if set(ds) - used)
+
+    def wrong_concept(lock):
+        """Chave errada, de preferência "quase certa": do ramo vizinho, sob o mesmo pai."""
+        wrong = [c for c in range(len(CONCEPTS)) if c != lock and c not in DESCENDANTS[lock]]
+        up = PARENT[lock]
+        near = [c for c in wrong if up is not None and c in DESCENDANTS[up] and c not in used]
+        return pick(near) if near else pick(wrong)
+
+    rules = Rules.default()
+    goal_kind, spec = family.split(":")
+    chain = spec.split(">")
+    specs = {}
+    for index, kind in enumerate(chain):
+        specs[f"c{index}"] = (kind, lock_concept() if rules.needs_key(kind) else pick(range(len(CONCEPTS))), None)
+    for index, kind in enumerate(chain):
+        if rules.needs_key(kind):
+            holder = None if index == 0 else f"c{index - 1}"
+            specs[f"key{index}"] = ("key", pick(allowed[specs[f"c{index}"][1]]), holder)
+        elif index > 0:
+            raise ValueError(f"Na família {family}, o recipiente {kind} precisaria de chave.")
+    last = f"c{len(chain) - 1}"
+    if goal_kind == "open":
+        goal_role = last
+    else:
+        specs["gem"] = ("gem", None, last)
+        goal_role = "gem"
+    for index, kind in enumerate(chain):
+        if f"key{index}" in specs and len(specs) < MAX_OBJECTS and rng.random() < decoy_rate:
+            concept = wrong_concept(specs[f"c{index}"][1])
+            if concept is not None:
+                specs[f"decoy{index}"] = ("key", concept, specs[f"key{index}"][2])
+    for index in range(rng.randint(0, 2)):
+        if len(specs) < MAX_OBJECTS:
+            concept = pick(range(len(CONCEPTS)))
+            if concept is not None:
+                specs[f"extra{index}"] = (rng.choice(TRAIN_KINDS), concept, None)
+    if rng.random() < SPARE_KEY_RATE and len(specs) < MAX_OBJECTS:
+        concept = pick(range(len(CONCEPTS)))
+        if concept is not None:
+            holders = [None] + [role for role in specs if role.startswith("extra")]
+            specs["spare"] = ("key", concept, rng.choice(holders))
+
+    order = list(specs)
+    rng.shuffle(order)
+    slot = {role: index for index, role in enumerate(order)}
+    objects = tuple(Obj(kind, concept, None if holder is None else slot[holder])
+                    for kind, concept, holder in (specs[role] for role in order))
+    goal = ("open" if goal_kind == "open" else "hold", slot[goal_role])
+    return Task(family, group, seed, objects, goal, tuple(sorted(slot.items())), stream)
+
+
 def counterfactual(task: Task) -> Task | None:
     """Gêmeo da tarefa em que só muda qual chave é compatível.
 
@@ -330,8 +438,10 @@ class World:
         return ("ev:see", obj_symbol(slot), f"kind:{obj.kind}", pattern_symbol(obj.pattern))
 
     def compatible(self, key_slot: int, lock_slot: int) -> bool:
-        """A chave abre a fechadura? v2: padrões iguais. v3-mapa: um mapa visível liga os dois."""
+        """A chave abre a fechadura? v2: padrões iguais. v3-mapa: um mapa visível liga os dois. v3-taxonomia: é um tipo de."""
         key, lock = self.task.objects[key_slot], self.task.objects[lock_slot]
+        if TAX_WORLD:  # "é um tipo de": o conceito da chave descende do da fechadura
+            return key.pattern is not None and lock.pattern is not None and key.pattern in DESCENDANTS[lock.pattern]
         if not MAP_WORLD:
             return key.pattern == lock.pattern
         return any(item.kind == "map" and item.pattern == lock.pattern and item.pattern2 == key.pattern

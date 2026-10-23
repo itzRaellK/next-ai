@@ -21,6 +21,13 @@ class VariantTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("v3-mapa OK", done.stdout)
 
+    def test_taxonomy_world_uses_real_hierarchy_and_held_out_pairs(self):
+        env = {**os.environ, "NEXT_AI_WORLD": "v3-taxonomia", "PYTHONIOENCODING": "utf-8"}
+        done = subprocess.run([sys.executable, "-m", "scripts.validate_world_tax", "8"], cwd=ROOT, env=env,
+                              capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("v3-taxonomia OK", done.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
