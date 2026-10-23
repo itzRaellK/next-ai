@@ -1,0 +1,451 @@
+{
+  "sessions": [
+    {
+      "started_at": "2026-10-22T21:27:35+00:00",
+      "machine": {
+        "host": "P0236",
+        "os": "Windows-10-10.0.26200-SP0",
+        "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "cpu_count": 12,
+        "python": "3.11.9"
+      },
+      "code": {
+        "commit": "ee5db6a28631ae7cb137eed71196797b3607cc63",
+        "dirty": true
+      },
+      "args": {
+        "maquina": "trabalho",
+        "seeds": "0,1,2,3,4",
+        "learners": "motor,motor-transformer,transformer-fixo,transformer-memoria",
+        "experiences": 16000,
+        "time_limit": 5400.0,
+        "external_seed": null,
+        "rapido": false,
+        "parallel": 1
+      },
+      "jobs": [
+        {
+          "learner": "motor",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "0",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 151.6
+        },
+        {
+          "learner": "motor-transformer",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "0",
+            "--acoplado",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 939.0
+        },
+        {
+          "learner": "transformer-fixo",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "0",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 2439.6
+        },
+        {
+          "learner": "transformer-memoria",
+          "seed": 0,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "0",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--memoria",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 3632.9
+        },
+        {
+          "learner": "motor",
+          "seed": 1,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "1",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 119.4
+        },
+        {
+          "learner": "motor-transformer",
+          "seed": 1,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "1",
+            "--acoplado",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 957.8
+        },
+        {
+          "learner": "transformer-fixo",
+          "seed": 1,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "1",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 2705.9
+        },
+        {
+          "learner": "transformer-memoria",
+          "seed": 1,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "1",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--memoria",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 3377.6
+        },
+        {
+          "learner": "motor",
+          "seed": 2,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "2",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 138.8
+        },
+        {
+          "learner": "motor-transformer",
+          "seed": 2,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "2",
+            "--acoplado",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 939.8
+        },
+        {
+          "learner": "transformer-fixo",
+          "seed": 2,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "2",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 2388.7
+        },
+        {
+          "learner": "transformer-memoria",
+          "seed": 2,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "2",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--memoria",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 3670.3
+        },
+        {
+          "learner": "motor",
+          "seed": 3,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "3",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 115.2
+        },
+        {
+          "learner": "motor-transformer",
+          "seed": 3,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "3",
+            "--acoplado",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 942.9
+        },
+        {
+          "learner": "transformer-fixo",
+          "seed": 3,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "3",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 2536.7
+        },
+        {
+          "learner": "transformer-memoria",
+          "seed": 3,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "3",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--memoria",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 3837.8
+        },
+        {
+          "learner": "motor",
+          "seed": 4,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "4",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 140.4
+        },
+        {
+          "learner": "motor-transformer",
+          "seed": 4,
+          "command": [
+            "-m",
+            "scripts.run_engine",
+            "--seed",
+            "4",
+            "--acoplado",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 930.8
+        },
+        {
+          "learner": "transformer-fixo",
+          "seed": 4,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "4",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 2517.4
+        },
+        {
+          "learner": "transformer-memoria",
+          "seed": 4,
+          "command": [
+            "-m",
+            "scripts.run_baseline",
+            "--seed",
+            "4",
+            "--dagger",
+            "--recent-fraction",
+            "0.5",
+            "--correction-fraction",
+            "0.9",
+            "--memoria",
+            "--time-limit",
+            "5400.0",
+            "--pasta",
+            "h1-trabalho",
+            "--experiences",
+            "16000"
+          ],
+          "exit": 0,
+          "wall_s": 3545.0
+        }
+      ],
+      "ended_at": "2026-10-23T07:28:03+00:00"
+    }
+  ]
+}

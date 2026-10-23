@@ -1,0 +1,11 @@
+Estado: ok  duracao: 2532 s  experiencias: 17376  consultas ao professor: 167671
+Pesos: 810112  RAM pico: 1169 MB  VRAM pico reservada: 344 MB
+Curva em validacao: {500: 0.33, 1000: 0.53, 1500: 0.63, 2000: 0.67, 2500: 0.67, 3000: 0.77, 3500: 0.83, 4000: 0.73, 4500: 0.73, 5000: 0.7, 5500: 0.77, 6000: 0.8, 6500: 0.8, 7000: 0.87, 7500: 0.87, 8000: 0.9, 8500: 0.93, 9000: 0.97, 9500: 0.9, 10000: 0.93, 10500: 0.9, 11000: 0.9, 11500: 0.87, 12000: 0.97, 12500: 0.9, 13000: 0.97, 13500: 0.97, 14000: 1.0, 14500: 0.93, 15000: 0.93, 15500: 1.0, 16000: 1.0}
+Acerto externo no treino: 0.94
+  new_combination  E90 por familia: [4, 2, None]
+  chain3           E90 por familia: [None, 64, None, 64, None, 64]
+  new_mechanism    E90 por familia: [None, None, None, None]
+  new_pattern      E90 por familia: [0, 2, 0, 0, 4, 4, None, None, None, None, None, None, None, None, None]
+  new_pairing      E90 por familia: [0, 0, 0, 0, 0, 0, 0, 0, 16]
+Mudanca de regra E90: None  retencao: 0.96
+Registro: C:\Dev\next-ai\experiments\v2\runs\h1-trabalho\20261023T034259+0000-transformer-fixo-seed3.json

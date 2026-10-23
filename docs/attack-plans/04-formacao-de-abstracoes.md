@@ -541,3 +541,25 @@ Leitura (interpretação, não conclusão, com 1 semente):
 
 **Critério de robustez, registrado antes de rodar (22/10/2026; o usuário mandou seguir com os testes):** a referência é considerada robusta se o acerto final em 600 tarefas de validação ficar ≥ 0,90 nas 5 sementes, com média ≥ 0,92. Se não ficar, não há recalibração automática: as opções voltam ao usuário.
 
+### 22–23/10/2026 — Ensaio completo de H1 no PC do trabalho
+
+**Ensaio, não avaliação formal:** conjunto externo de desenvolvimento (semente 0, já conhecido do desenvolvedor), PC do trabalho, configurações não congeladas formalmente e sem avaliador separado. Código `ee5db6a` (os registros marcam "modificado" só por causa dos arquivos de resultado ainda não versionados; o código não mudou). Um aprendiz por vez, cubo aberto. Registros em [experiments/v2/runs/h1-trabalho/](../../experiments/v2/runs/h1-trabalho/); a fila toda levou ~10 h, e não as 18–22 h estimadas.
+
+**Robustez da referência** (validação, 16.000 experiências, 5 sementes em paralelo): acerto final em 600 tarefas de 0,957 · 0,940 · 0,957 · 0,915 · 0,975, média 0,949. **Cumpre o critério registrado** (≥ 0,90 em todas, média ≥ 0,92).
+
+| Aprendiz (5 sementes) | Acerto externo no treino | Retenção | Famílias reservadas dominadas (de 28) | Mudança de regra dominada | Correções (mil) | Tempo (min) |
+|---|---|---|---|---|---|---|
+| Transformer | 0,90–0,96 (média 0,94) | 0,92–0,96 | 9–16 | 1 de 5 (E90 = 64) | 144–172 | 40–45 |
+| Transformer com memória | 0,84–0,93 (**média 0,90**) | 0,86–0,92 | 9–14 | 0 de 5 | 175–233 | 56–64 |
+| Motor isolado | 0,87–0,99 (0,96) | 0,89–0,98 | 26–28 | 4 de 5 (E90 4–16) | 81–102 | ~2 |
+| Motor acoplado | 0,99 | 0,95–0,98 | **28 em todas** | 5 de 5 (E90 4–16) | 74–75 | ~16 |
+
+**`protocol.decide`, sem alterações:** **confirmada** nos 4 pareamentos (motor isolado e acoplado contra o Transformer e contra a memória consultável). Razão das demonstrações até dominar entre 0,008 e 0,105 em todos os grupos reservados; custo de 0,05× (isolado) e 0,37× (acoplado) o da referência.
+
+Leitura (do ensaio, não de H1):
+
+- Com 16.000 experiências, a referência ficou competente (0,94 no externo; retenção 0,92–0,96) e passou a dominar 9 a 16 famílias novas, mas continua precisando de muito mais demonstrações que o motor, e quase não se readapta à mudança de regra.
+- A memória consultável cabe no orçamento (60 min de 90; 1,43× a referência), mas foi pior que a referência sem memória em quase tudo.
+- **Riscos para a avaliação formal:** a média da memória consultável ficou em 0,902, colada no mínimo de 0,90, com uma semente em 0,84; num conjunto externo novo, a comparação contra ela pode sair "inválida". A referência sem memória teve uma semente exatamente em 0,90.
+- Próximo: o mesmo no PC de casa (bench, robustez e `run_h1 --maquina casa`); depois, congelamento e avaliador separado.
+

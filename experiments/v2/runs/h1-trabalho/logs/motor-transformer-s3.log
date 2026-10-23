@@ -1,0 +1,11 @@
+Estado: ok  duracao: 938 s  experiencias: 16025  consultas ao professor: 74692
+Biblioteca: 110 unidades, 2293 no arquivo, {'proposals': 5424, 'accepted': 286, 'created': 1688, 'revised': 429, 'archived': 1470, 'absorbed': 108}
+Curva em validacao: {500: 0.93, 1000: 0.93, 1500: 0.97, 2000: 1.0, 2500: 1.0, 3000: 1.0, 3500: 1.0, 4000: 1.0, 4500: 1.0, 5000: 1.0, 5500: 1.0, 6000: 1.0, 6500: 1.0, 7000: 0.97, 7500: 1.0, 8000: 1.0, 8500: 1.0, 9000: 1.0, 9500: 1.0, 10000: 1.0, 10500: 1.0, 11000: 1.0, 11500: 1.0, 12000: 0.97, 12500: 1.0, 13000: 1.0, 13500: 0.97, 14000: 1.0, 14500: 1.0, 15000: 1.0, 15500: 1.0, 16000: 1.0}
+Acerto externo no treino: 0.99
+  new_combination  E90 por familia: [2, 0, 0]
+  chain3           E90 por familia: [0, 0, 0, 0, 0, 0]
+  new_mechanism    E90 por familia: [4, 4, 4, 4]
+  new_pattern      E90 por familia: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0]
+  new_pairing      E90 por familia: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+Mudanca de regra E90: 4  retencao: 0.98
+Registro: C:\Dev\next-ai\experiments\v2\runs\h1-trabalho\20261023T032716+0000-motor-transformer-seed3.json
