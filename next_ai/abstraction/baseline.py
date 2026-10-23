@@ -162,6 +162,7 @@ class TransformerLearner:
         self._cached: list[int] = []
         self._kv = None
         self._last = None
+        self._last_hidden = None  # estado interno do último token (usado pela ponte sempre ativa)
 
     @torch.no_grad()
     def _next_logits(self, sequence: list[int]) -> torch.Tensor:
@@ -177,6 +178,7 @@ class TransformerLearner:
         new = torch.tensor([sequence[len(self._cached):]], device=self.act_device)
         logits, self._kv = self.act_model.extend(new, self._kv)
         self._cached, self._last = list(sequence), logits[0, -1]
+        self._last_hidden = self.act_model.last_hidden[0, -1]
         return self._last
 
     def _choose(self, sequence: list[int], allowed: torch.Tensor) -> int:

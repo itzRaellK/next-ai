@@ -122,5 +122,7 @@ Aqui $h_t$ é o estado interno do Transformer no ponto da decisão. A ação (ti
 - **Inconclusiva** no resto.
 - Secundária: cadeias de 3, para ver se tirar das regras a decisão direta prejudica os procedimentos (M ≥ A − 0,05).
 
-A quantidade de experiências, igual nos 4 braços, é fixada depois de medir o custo e antes de rodar, para caber em 2 h. Fora desta versão: a matriz de plasticidade guiada.
+**Quantidade fixada antes de rodar: 6.000 experiências por braço**, igual nos 4. Num teste mínimo de funcionamento (300 experiências, sem valor de resultado), o treino levou 61 s no A, 230 s no M, 180 s no S e 135 s no Z: a ponte custa ~3,8× no começo, quando a rede ainda decide tudo e as tentativas são longas. Com 6.000 por braço, a estimativa é ~1h50 no total. Fora desta versão: a matriz de plasticidade guiada.
+
+**Implementado** ([bridge_v1.py](../../next_ai/abstraction/bridge_v1.py), [teste](../../scripts/run_bridge_v1_test.py), 5 testes em [test_bridge_v1.py](../../tests/test_bridge_v1.py)). O teste mínimo mostrou o registro funcionando. Exemplo: sem a memória, a rede tentaria "pegar o cofre União Europeia", uma ação impossível; com a memória, pegou a chave Letônia, que aproximou da solução, com abertura g = 0,86. Também corrigido, nos três scripts de teste, um defeito na conferência "aproximou da solução": ela chamava o planejador num episódio já encerrado. Não afeta resultados anteriores, em que esse caso não ocorreu.
 

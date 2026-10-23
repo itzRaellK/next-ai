@@ -201,7 +201,10 @@ class Transformer(nn.Module):
         for index, block in enumerate(self.blocks):
             x, kv = block(x, cos, sin, None if cache is None else cache[index])
             present.append(kv)
-        return self.lm_head(self.norm(x)), present
+        hidden = self.norm(x)
+        if not torch.is_grad_enabled():
+            self.last_hidden = hidden  # estado interno ao agir, para a ponte sempre ativa (plano 10)
+        return self.lm_head(hidden), present
 
 
     def hidden_and_logits(self, input_ids):

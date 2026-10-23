@@ -109,7 +109,7 @@ def evaluate(engine, vocab: Vocabulary, tasks: list, rules: Rules, arm: str, log
                 distance = remaining(world)
                 after = world.copy()
                 after.step(action)
-                good = bool(after.success or (distance is not None and remaining(after) == distance - 1))
+                good = bool(after.success or (not after.done and distance is not None and remaining(after) == distance - 1))  # episódio encerrado sem sucesso: não aproximou
                 counts[(source, kind)][0] += 1
                 counts[(source, kind)][1] += good
                 entry = {"braco": arm, "tarefa": number, "familia": task.family, "passo": world.steps,

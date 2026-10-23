@@ -80,7 +80,7 @@ def evaluate(engine, vocab: Vocabulary, tasks: list, rules: Rules) -> dict:
                 distance = remaining(world)
                 after = world.copy()
                 events = after.step(action)
-                good = after.success or (distance is not None and remaining(after) == distance - 1)
+                good = bool(after.success or (not after.done and distance is not None and remaining(after) == distance - 1))  # episódio encerrado sem sucesso: não aproximou
                 counts[(source, kind)][0] += 1
                 counts[(source, kind)][1] += good
                 used_net_on_key |= key_step and source == "rede"

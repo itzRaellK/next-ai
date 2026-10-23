@@ -193,7 +193,7 @@ class AbstractionEngine:
         if self.mmn is not None:
             parts += ["mmn", self.mmn.label]
         if self.bridge is not None:
-            parts.append("ponte")
+            parts += ["ponte-v1", self.bridge.config.mode] if getattr(self.bridge, "always", False) else ["ponte"]
         return "-".join(parts)
 
     # ------------------------------------------------------------------
@@ -294,6 +294,8 @@ class AbstractionEngine:
 
     def act(self, observed: list[int]) -> list[int]:
         _, scene = self.perception.walk(observed)
+        if self.bridge is not None and getattr(self.bridge, "always", False):
+            return self.bridge.act(self, observed, scene)  # ponte sempre ativa: a rede decide com a memória
         found = self.mmn.shortcut(scene) if self.mmn is not None else None
         if found is not None:
             unit, action = found
@@ -356,10 +358,13 @@ class AbstractionEngine:
 
     def learn(self, attempt: list[int], demonstration: list[int], corrections: list = ()) -> None:
         """Aprende com as ações do professor na demonstração e nos estados da própria tentativa."""
-        if self.bridge is not None:
+        always = self.bridge is not None and getattr(self.bridge, "always", False)
+        if self.bridge is not None and not always:
             self.bridge.learn(self, corrections)
         if self.net is not None:
             self.net.learn(attempt, demonstration, corrections)
+        if always:
+            self.bridge.learn(self, attempt, corrections)  # passo com gradiente pela rede e pela memória
         if self.mmn is not None:
             self.mmn.on_learn()
         examples = [(scene, action, "demonstracao")
