@@ -90,3 +90,4 @@ Desenvolvido num worktree separado enquanto o ensaio do v3-mapa rodava; depois j
 
 **Instrumentação do acoplado** ([achado 4b](../plans/diagnostico-v3-taxonomia.md#achado-4b--medição-quem-decide-cada-ação-no-acoplado-23102026)): nos pares novos, a rede decidiu 76% das escolhas de chave, com 0,51 de acerto, e as regras conduziram 82% dos procedimentos, com 0,89. Isso sustenta a divisão de trabalho, mas a rede não deduz com precisão no primeiro gesto. A contribuição causal exige ablação. **Plano encerrado por enquanto; prioridade volta à avaliação formal de H1.**
 
+**Continuação proposta (depois de H1):** [direção de pesquisa sobre novos símbolos, relações e operações](../plans/direcao-simbolos-e-relacoes.md), que usa estes mundos como ambiente.
