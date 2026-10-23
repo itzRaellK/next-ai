@@ -1,0 +1,10 @@
+SELECT ?name ?anc ?ancName ?rank WHERE {
+  VALUES ?name { "Felis catus" "Panthera leo" "Panthera tigris" "Canis lupus" "Vulpes vulpes"
+                 "Homo sapiens" "Pan troglodytes" "Gorilla gorilla" "Mus musculus" "Rattus norvegicus"
+                 "Corvus corax" "Pica pica" "Passer domesticus" "Aquila chrysaetos" "Haliaeetus leucocephalus" "Falco peregrinus" }
+  ?item wdt:P225 ?name .
+  ?item wdt:P171* ?anc .
+  ?anc wdt:P105 ?rank .
+  ?anc wdt:P225 ?ancName .
+  VALUES ?rank { wd:Q7432 wd:Q35409 wd:Q36602 wd:Q37517 }
+}

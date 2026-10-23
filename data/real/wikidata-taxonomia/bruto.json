@@ -1,0 +1,1198 @@
+{
+  "head" : {
+    "vars" : [ "name", "anc", "ancName", "rank" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25265"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Felis catus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Felidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q635162"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pan troglodytes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Hominidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q635162"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Homo sapiens"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Hominidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4126704"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pan troglodytes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Pan troglodytes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q15978631"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Homo sapiens"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Homo sapiens"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q20980826"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Felis catus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Felis catus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q21736"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Haliaeetus leucocephalus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Accipitriformes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25510"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Haliaeetus leucocephalus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Accipitridae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25916"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Mus musculus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Muridae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25916"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Rattus norvegicus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Muridae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q83310"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Mus musculus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mus musculus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q127216"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Haliaeetus leucocephalus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Haliaeetus leucocephalus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q184224"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Rattus norvegicus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Rattus norvegicus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q635162"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Gorilla gorilla"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Hominidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q737838"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Gorilla gorilla"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Gorilla gorilla"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q8332"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Vulpes vulpes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Vulpes vulpes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q14683"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Passer domesticus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Passer domesticus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q18498"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Canis lupus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Canis lupus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q19939"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera tigris"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Panthera tigris"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25265"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera tigris"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Felidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25307"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pica pica"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Pica pica"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25324"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Vulpes vulpes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Canidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25565"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pica pica"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Corvidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q28922"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Passer domesticus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Passeridae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q140"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera leo"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Panthera leo"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q21736"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Aquila chrysaetos"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Accipitriformes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q21744"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Falco peregrinus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Falconidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25265"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera leo"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Felidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25357"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Corvus corax"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Corvus corax"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25370"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Falco peregrinus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Falconiformes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25510"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Aquila chrysaetos"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Accipitridae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25565"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Corvus corax"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Corvidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q30535"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Falco peregrinus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Falco peregrinus"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q41181"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Aquila chrysaetos"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7432"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aquila chrysaetos"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7380"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Gorilla gorilla"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Primates"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7380"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pan troglodytes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Primates"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10850"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Mus musculus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Rodentia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10850"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Rattus norvegicus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Rodentia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Felis catus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Vulpes vulpes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25306"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Felis catus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Carnivora"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25306"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Vulpes vulpes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Carnivora"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera tigris"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25306"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Canis lupus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Carnivora"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25306"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera tigris"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Carnivora"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25324"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Canis lupus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q35409"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Canidae"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25341"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Passer domesticus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Passeriformes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25341"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pica pica"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Passeriformes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera leo"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25306"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Panthera leo"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Carnivora"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25341"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Corvus corax"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Passeriformes"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5113"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Haliaeetus leucocephalus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aves"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7380"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Homo sapiens"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q36602"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Primates"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Canis lupus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5113"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Falco peregrinus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aves"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5113"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Aquila chrysaetos"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aves"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5113"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pica pica"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aves"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5113"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Corvus corax"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aves"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pan troglodytes"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Homo sapiens"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Mus musculus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Rattus norvegicus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7377"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Gorilla gorilla"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Mammalia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5113"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Passer domesticus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Aves"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10811"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Haliaeetus leucocephalus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Reptilia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10811"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Falco peregrinus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Reptilia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10811"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Aquila chrysaetos"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Reptilia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10811"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Corvus corax"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Reptilia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10811"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Passer domesticus"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Reptilia"
+      }
+    }, {
+      "anc" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10811"
+      },
+      "name" : {
+        "type" : "literal",
+        "value" : "Pica pica"
+      },
+      "rank" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q37517"
+      },
+      "ancName" : {
+        "type" : "literal",
+        "value" : "Reptilia"
+      }
+    } ]
+  }
+}

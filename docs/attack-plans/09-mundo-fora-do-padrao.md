@@ -18,7 +18,7 @@ Se a vantagem desaparecer quando a relação muda, ela vem sobretudo das primiti
 |---|---|---|---|
 | **v3-mapa** | A chave certa é a que aparece num **mapa** junto do padrão da fechadura: mapa (padrão da fechadura, padrão da chave). Chave e fechadura têm padrões diferentes, e há chaves erradas com mapas que apontam para outras fechaduras. | A relação envolve **três objetos** (fechadura, mapa e chave). O motor só relaciona o alvo com um parceiro, e nenhuma igualdade direta entre chave e fechadura vale. É uma relação "expressável por composição", o primeiro degrau sugerido pelo revisor. | Este plano |
 | v3-ordem | Abre a chave cujo número é o seguinte ao da fechadura, com números observáveis (por exemplo, em unário), para a ordem ser descobrível. | Exige uma primitiva que o motor não tem (ordem), não só composição. | Proposta |
-| v3-dados-reais | Relações de uma taxonomia real ("é um tipo de"), trazidas de uma fonte aberta da internet, como compatibilidade. | Relação transitiva e hierárquica, de dados não desenhados por nós. Exige definir, com o usuário, a fonte, a licença e o recorte (AGENTS: dados reais precisam de etapa explícita). | Proposta |
+| **v3-taxonomia** | A chave abre a fechadura se o conceito da chave **é um tipo de** conceito da fechadura, numa taxonomia real de animais (Wikidata). | Relação hierárquica e transitiva, de dados que não desenhamos, que não aparece na cena e precisa ser aprendida com a experiência. | Aprovado pelo usuário em 23/10/2026; seção abaixo |
 
 O mesmo vocabulário de eventos, ações e objetos é mantido, com um tipo novo (`kind:map`). Todos os aprendizes, o protocolo e a regra de decisão ficam como estão; o motor **não** é alterado (a linguagem fica congelada, decisão 026).
 
@@ -47,3 +47,23 @@ Ensaio: 1 semente (0), os 4 aprendizes, 16.000 experiências, 90 min por execuç
 |---|---|
 | Agente | Implementar, verificar, rodar, registrar e explicar |
 | Usuário | Escolher os próximos mundos e, para dados reais, a fonte e o recorte |
+
+## v3-taxonomia: dados reais (aprovado pelo usuário em 23/10/2026)
+
+Desenvolvido num worktree separado (`C:\Dev
+ext-ai-v3dados`, branch `research/mundo-v3-dados`), para não alterar o código do ensaio do v3-mapa em andamento.
+
+- **Fonte:** Wikidata, domínio público (CC0). Consulta SPARQL em [consulta.rq](../../data/real/wikidata-taxonomia/consulta.rq), baixada em 23/10/2026: 16 espécies conhecidas de mamíferos e aves, com família, ordem e classe reais. Uma segunda consulta confirmou que, no Wikidata, Aves está dentro de Reptilia (classificação filogenética); a árvore respeita isso. Arquivo processado: [taxonomia-animais.json](../../data/real/taxonomia-animais.json), gerado por [build_taxonomy.py](../../scripts/build_taxonomy.py).
+- **Árvore:** 33 conceitos (16 espécies, 8 famílias, 6 ordens, 3 classes) e 84 pares "X é um tipo de Y".
+- **Regra escondida:** uma chave abre a fechadura se o conceito da chave descende do conceito da fechadura. Fechaduras usam conceitos com descendentes; as chaves erradas são, de preferência, "quase certas" (do ramo vizinho, como um canídeo numa fechadura de felídeo).
+- **Divisão dos pares:** os 31 pares diretos (filho → pai) ficam todos no treino. Os 53 de distância ≥ 2 são sorteados, metade para o treino e metade **reservada**. O grupo `new_pattern` usa só os pares reservados: cada um decorre, por transitividade, de pares diretos vistos no treino, mas nunca apareceu. Os outros grupos (combinações, cadeias de 3, baú) usam os pares de treino e medem a transferência de procedimentos. `new_pairing` não tem significado aqui e é só relatado.
+- **O que fica igual:** eventos, ações, objetos, protocolo, regra de decisão e o motor, cuja linguagem continua congelada. O vocabulário troca os 16 padrões pelos 33 conceitos (65 IDs).
+
+**P2 — registrada antes de rodar.** A primitiva de igualdade não serve (chave e fechadura nunca têm o mesmo conceito), e o motor não tem como representar ancestralidade. A previsão é que ele só memorize pares e não infira os reservados.
+
+- Medida principal: famílias dominadas no grupo `new_pattern` (pares por transitividade, de 15).
+- **P2 apoiada** (a vantagem do motor depende das primitivas) se o motor isolado dominar no máximo tantas famílias de `new_pattern` quanto o Transformer sem memória.
+- **P2 refutada** se dominar pelo menos o dobro, e pelo menos 8.
+- **Inconclusiva** no resto.
+- Também relatadas: as 28 famílias reservadas, os outros grupos e o motor acoplado. Ensaio de 1 semente, ~2 h, depois do v3-mapa; sinal de direção, não conclusão.
+

@@ -1,0 +1,1 @@
+ASK { ?aves wdt:P225 "Aves" ; wdt:P105 wd:Q37517 . ?rep wdt:P225 "Reptilia" ; wdt:P105 wd:Q37517 . ?aves wdt:P171+ ?rep . }

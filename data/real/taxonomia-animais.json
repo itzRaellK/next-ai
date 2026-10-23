@@ -1,0 +1,171 @@
+{
+ "fonte": "Wikidata, domínio público (CC0); consultas em data/real/wikidata-taxonomia/",
+ "baixado_em": "2026-10-23T12:28:30Z",
+ "conceitos": [
+  {
+   "nome": "Aves",
+   "nivel": "classe",
+   "pai": "Reptilia"
+  },
+  {
+   "nome": "Mammalia",
+   "nivel": "classe",
+   "pai": null
+  },
+  {
+   "nome": "Reptilia",
+   "nivel": "classe",
+   "pai": null
+  },
+  {
+   "nome": "Accipitriformes",
+   "nivel": "ordem",
+   "pai": "Aves"
+  },
+  {
+   "nome": "Carnivora",
+   "nivel": "ordem",
+   "pai": "Mammalia"
+  },
+  {
+   "nome": "Falconiformes",
+   "nivel": "ordem",
+   "pai": "Aves"
+  },
+  {
+   "nome": "Passeriformes",
+   "nivel": "ordem",
+   "pai": "Aves"
+  },
+  {
+   "nome": "Primates",
+   "nivel": "ordem",
+   "pai": "Mammalia"
+  },
+  {
+   "nome": "Rodentia",
+   "nivel": "ordem",
+   "pai": "Mammalia"
+  },
+  {
+   "nome": "Accipitridae",
+   "nivel": "familia",
+   "pai": "Accipitriformes"
+  },
+  {
+   "nome": "Canidae",
+   "nivel": "familia",
+   "pai": "Carnivora"
+  },
+  {
+   "nome": "Corvidae",
+   "nivel": "familia",
+   "pai": "Passeriformes"
+  },
+  {
+   "nome": "Falconidae",
+   "nivel": "familia",
+   "pai": "Falconiformes"
+  },
+  {
+   "nome": "Felidae",
+   "nivel": "familia",
+   "pai": "Carnivora"
+  },
+  {
+   "nome": "Hominidae",
+   "nivel": "familia",
+   "pai": "Primates"
+  },
+  {
+   "nome": "Muridae",
+   "nivel": "familia",
+   "pai": "Rodentia"
+  },
+  {
+   "nome": "Passeridae",
+   "nivel": "familia",
+   "pai": "Passeriformes"
+  },
+  {
+   "nome": "Aquila chrysaetos",
+   "nivel": "especie",
+   "pai": "Accipitridae"
+  },
+  {
+   "nome": "Canis lupus",
+   "nivel": "especie",
+   "pai": "Canidae"
+  },
+  {
+   "nome": "Corvus corax",
+   "nivel": "especie",
+   "pai": "Corvidae"
+  },
+  {
+   "nome": "Falco peregrinus",
+   "nivel": "especie",
+   "pai": "Falconidae"
+  },
+  {
+   "nome": "Felis catus",
+   "nivel": "especie",
+   "pai": "Felidae"
+  },
+  {
+   "nome": "Gorilla gorilla",
+   "nivel": "especie",
+   "pai": "Hominidae"
+  },
+  {
+   "nome": "Haliaeetus leucocephalus",
+   "nivel": "especie",
+   "pai": "Accipitridae"
+  },
+  {
+   "nome": "Homo sapiens",
+   "nivel": "especie",
+   "pai": "Hominidae"
+  },
+  {
+   "nome": "Mus musculus",
+   "nivel": "especie",
+   "pai": "Muridae"
+  },
+  {
+   "nome": "Pan troglodytes",
+   "nivel": "especie",
+   "pai": "Hominidae"
+  },
+  {
+   "nome": "Panthera leo",
+   "nivel": "especie",
+   "pai": "Felidae"
+  },
+  {
+   "nome": "Panthera tigris",
+   "nivel": "especie",
+   "pai": "Felidae"
+  },
+  {
+   "nome": "Passer domesticus",
+   "nivel": "especie",
+   "pai": "Passeridae"
+  },
+  {
+   "nome": "Pica pica",
+   "nivel": "especie",
+   "pai": "Corvidae"
+  },
+  {
+   "nome": "Rattus norvegicus",
+   "nivel": "especie",
+   "pai": "Muridae"
+  },
+  {
+   "nome": "Vulpes vulpes",
+   "nivel": "especie",
+   "pai": "Canidae"
+  }
+ ]
+}
