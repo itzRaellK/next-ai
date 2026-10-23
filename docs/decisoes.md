@@ -274,6 +274,16 @@ Data: 23/10/2026. Estado: confirmado pelo usuário.
 - A `main` continua separada e sem merge: guarda o teste de nível 2 com o mundo v3 de etiquetas, cuja numeração de decisões (023 e 024) difere desta linha.
 - Daqui em diante, a avaliação formal de H1 e os planos 08 a 10 seguem nesta branch. As menções a branches nos planos são históricas.
 
+## 028 — Congelamento e regras da avaliação formal de H1
+
+Data: 23/10/2026. Estado: confirmado pelo usuário ("fechar os pontos"), antes de qualquer avaliação externa. A avaliação ainda **não** foi autorizada a rodar.
+
+- **Código congelado:** tag `h1-congelado`, commit `d117206`. O único ajuste foi o detector de alterações, que agora só considera o código. O commit seguinte só traz documentação. Verificado antes de congelar: o mundo v2 do código atual é idêntico ao do ensaio (símbolos, vocabulário, famílias, objetos, objetivos e soluções), e o motor isolado e o acoplado reproduzem exatamente os registros do bench feito com o código do ensaio (`ee5db6a`). O código da ponte neural (plano 10) não muda o comportamento padrão dos aprendizes.
+- **Comparação principal:** motor isolado × Transformer. O acoplado e as comparações contra a memória consultável são secundárias. Fixado antes de ver resultados, para não escolher depois a comparação mais favorável.
+- **Controle abaixo de 0,90:** vale o contrato de `protocol.decide` (média das sementes). Se a comparação contra a memória consultável sair inválida, o resultado contra a referência é relatado, mas H1 não é declarada completa (decisão 017).
+- **Orçamento da memória:** 2 vizinhos, congelados (84 min em casa, 56 a 64 min no trabalho). Execução formal em sequência, com o PC dedicado e o cubo fechado. Passou de 90 min: `orcamento excedido`, sem repetir nem trocar para 1 vizinho.
+- **Avaliador separado:** segue o [roteiro](plans/avaliacao-formal-h1.md), que define a escolha e a guarda da semente, os comandos, a leitura do resultado e a publicação, inclusive de falhas.
+
 ## Propostas aguardando definição
 
 - A emenda ao protocolo de 21/10/2026 (90 min e 16.000 experiências) foi aprovada na decisão 025.

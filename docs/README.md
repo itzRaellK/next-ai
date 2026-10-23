@@ -13,6 +13,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 
 ## Pesquisa
 
+- [Avaliação formal de H1 — roteiro do avaliador separado](plans/avaliacao-formal-h1.md): o que está congelado, os comandos e como ler o resultado (decisão 028).
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): princípios, unidade de três faces, hipóteses H1 a H5, precedentes, protocolo registrado e referência.
 - [Parecer do agente local de 22/10/2026](plans/parecer-2026-10-22.md): estrutura, resultados, testes e perguntas para o revisor, cobrindo o motor, o plano 08, o diagnóstico e o controle com memória.
 - [Parecer do revisor de 23/10/2026](plans/parecer-revisor-2026-10-23.md): leitura do ensaio de H1, pontos de cuidado e resposta sobre o contrato de `protocol.decide`.

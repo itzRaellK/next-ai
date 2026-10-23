@@ -464,9 +464,9 @@ O plano 08 terminou com M1 a M3 refutadas e a configuração B preservada como i
 Roteiro, na ordem:
 
 - [x] **Controle com memória consultável** (decisões 017 e 025): implementado em [retrieval_baseline.py](../../next_ai/abstraction/retrieval_baseline.py), com testes; descrição abaixo.
-- [ ] **Referência calibrada:** C + DAgger 0,9 com 16.000 experiências.
-- [ ] **Congelar** as configurações do motor, da referência e do controle, sem novos ajustes.
-- [ ] **Semente externa final** escolhida por um avaliador separado, depois do congelamento (decisão 017).
+- [x] **Referência calibrada:** C + DAgger 0,9 com 16.000 experiências; robusta na validação nos dois PCs (médias 0,949 e 0,948 em 600 tarefas).
+- [x] **Congelar** as configurações do motor, da referência e do controle, sem novos ajustes: tag `h1-congelado` (decisão 028).
+- [ ] **Semente externa final** escolhida por um avaliador separado, depois do congelamento (decisão 017). Roteiro pronto em [avaliacao-formal-h1.md](../plans/avaliacao-formal-h1.md).
 - [ ] **Avaliação formal:** pelo menos 5 sementes por aprendiz, regra de decisão de `protocol.decide`, todos na mesma máquina.
 
 **Decididos pelo usuário em 22/10/2026 (decisão 025):** orçamento de 90 min e até 16.000 experiências por execução formal; avaliação formal no PC de casa; avaliador separado obrigatório. Os bloqueios abaixo ficam como histórico.
@@ -593,3 +593,11 @@ Leitura (do ensaio, não de H1):
 - Com 1 semente, `protocol.decide` declara as comparações inválidas (mínimo de 5 sementes), como esperado: o ensaio mede tempo e viabilidade, não H1.
 
 **Pendências para o usuário antes de congelar:** (1) aceitar a memória consultável com 6 min de folga ou otimizar sem mudar o comportamento (decisão 026); (2) o que fazer se o controle ficar abaixo de 0,90; (3) acionar o avaliador separado.
+
+### 23/10/2026 — Pontos fechados e congelamento (decisão 028)
+
+- Detector de alterações corrigido (só o código conta, com a lista do que difere) e testado.
+- Verificação antes de congelar: mundo v2 idêntico ao do ensaio; motor e acoplado reproduzem exatamente os registros do bench do código do ensaio.
+- Código congelado na tag `h1-congelado` (`d117206`); este registro é documentação.
+- Regras fixadas antes da avaliação: comparação principal motor isolado × Transformer; controle com memória obrigatório para declarar H1 completa; memória consultável com 2 vizinhos e sem repetição se passar de 90 min. Roteiro do avaliador separado em [avaliacao-formal-h1.md](../plans/avaliacao-formal-h1.md).
+- **A avaliação formal não foi rodada** (pedido do usuário). Próximo: acionar o avaliador separado quando o usuário autorizar.
