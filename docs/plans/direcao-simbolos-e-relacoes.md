@@ -110,3 +110,114 @@ Os mundos do [plano 09](../attack-plans/09-mundo-fora-do-padrao.md) servem de am
 - Relações causais exigem cuidado extra: padrões observacionais podem não bastar para identificar o mecanismo, e intervenções ajudam.
 - Registrar quem decide (como no acoplado instrumentado) sustenta hipóteses, mas a contribuição causal exige ablação.
 - Avaliar com regra de decisão registrada antes, referência comparável e mundos com relações que o aprendiz não conhece de antemão, como manda o [AGENTS.md](../../AGENTS.md).
+
+## Continuação: ponte neural–memória e plasticidade guiada por conceitos
+
+Registro: 23/10/2026, mesma origem (texto do revisor trazido pelo usuário) e mesmo estado: **proposta para depois de H1**, sem implementação. A teoria de sistemas complementares de aprendizagem e os trabalhos de metaplasticidade e aprendizagem contínua foram citados pelo revisor e não conferidos pelo agente.
+
+**Ideia:** não pensar nas memórias como recipientes que alimentam uma rede, mas ligar **os próprios pesos** aos sistemas de memória. Experiências formam representações, representações ativam conceitos, conceitos orientam decisões, e as evidências regulam como o conhecimento se consolida nos parâmetros.
+
+### Arquitetura proposta
+
+```
+REDE NEURAL PRINCIPAL         pesos compartilhados θ · representações · previsão
+        ↕ ativações e sinais de aprendizagem
+PONTE NEURAL–MEMÓRIA          identifica conceitos relevantes · recupera · regula atualizações
+        ↕
+Trabalho (estado temporário)  ·  Episódica (experiências e resultados)
+Semântica (conceitos e relações)  ·  Procedural (habilidades e políticas)
+        ↕
+MOTOR DE ABSTRAÇÕES E CONSOLIDAÇÃO   propõe · testa · integra · revisa · preserva
+```
+
+A parte nova é a **ponte**, com duas responsabilidades:
+1. ligar as ativações da rede aos conceitos e experiências relevantes;
+2. ligar o conhecimento aprendido aos grupos de parâmetros que participam dele, para orientar futuras atualizações. É a parte mais experimental.
+
+### Símbolos ligados a representações distribuídas, sem correspondência de um para um
+
+Um conceito não corresponde a um neurônio ou peso: as representações são distribuídas, e os mesmos parâmetros participam de vários conceitos. Uma unidade, por exemplo `U_42 = relação de compatibilidade entre dois objetos`, teria:
+
+$$U_i = (k_i, \phi_i, E_i)$$
+
+Os componentes são: o vetor neural da unidade ($k_i$), a definição estrutural ou simbólica ($\phi_i$) e as evidências ($E_i$). A rede produz $z_t = f_\theta(o_t)$, e a ponte faz uma **atenção sobre conceitos**:
+
+$$s_i = \frac{(W_q z_t)^\top k_i}{\sqrt d}, \qquad \alpha_i = \operatorname{softmax}(s_i)$$
+
+Os pesos $\alpha_i$ dizem quais conceitos são relevantes para a observação. Isso liga ativações e memória semântica, mas ainda não liga as abstrações à plasticidade dos pesos.
+
+### Matriz de vínculos entre conceitos e grupos de pesos
+
+Os parâmetros são divididos em $G$ grupos (blocos, projeções de atenção, MLPs ou adaptadores), e a ponte estima:
+
+$$B \in [0, 1]^{N \times G}$$
+
+Aqui $B_{ij}$ estima a participação do grupo $j$ na representação da abstração $i$. Exemplo ilustrativo do revisor (valores inventados):
+
+| | G1 | G2 | G3 | G4 |
+|---|---|---|---|---|
+| U1 | 0,90 | 0,20 | 0,10 | 0,30 |
+| U2 | 0,20 | 0,85 | 0,70 | 0,10 |
+| U3 | 0,10 | 0,30 | 0,65 | 0,90 |
+
+A matriz seria aprendida por roteamento e **verificada por intervenção**: desativar grupos e ver que capacidades caem. Ativação alta não prova responsabilidade.
+
+### Três velocidades de aprendizagem
+
+| Velocidade | Mecanismo | O que muda |
+|---|---|---|
+| Rápida | Memória de trabalho e episódica | Estado e registros, sem mudar os pesos na hora |
+| Intermediária | Conceitos e adaptadores | Representações e especializações revisáveis |
+| Lenta | Consolidação neural | Pesos compartilhados, depois de validação e testes de retenção |
+
+Regra de atualização candidata, com plasticidade por grupo:
+
+$$\theta_{g,t+1} = \theta_{g,t} - \eta \, p_{g,t} \, \nabla_{\theta_g} \mathcal{L}$$
+
+Aqui $p_{g,t}$ controla quanto o grupo $g$ pode mudar: grupos ligados a competências consolidadas mudam menos, e grupos com capacidade livre aprendem mais rápido. **Risco:** proteger demais tira a plasticidade. A proposta precisa ser comparada com replay e com a atualização convencional, e não pode ser uma máscara fixa.
+
+### Exemplo no v3-taxonomia
+
+Diante de "Muridae é um Rodentia" e "Rodentia é um Mammalia", com a pergunta "Muridae abre Mammalia?":
+
+1. a episódica guarda as experiências;
+2. a rede aprende representações que sugerem regularidades;
+3. a ponte as liga às abstrações e propõe candidatos;
+4. o motor estrutural experimenta composições;
+5. a face experimental verifica as composições em exemplos não usados para formá-las;
+6. a semântica incorpora a relação validada;
+7. a consolidação melhora os pesos aos poucos, conferindo a retenção.
+
+A descoberta não dependeria de programar `É_UM`, mas de uma linguagem de composição geral o bastante. Essa linguagem mínima é ela mesma uma hipótese de projeto.
+
+### Primeiro experimento proposto
+
+Não a arquitetura inteira, mas três componentes no Transformer atual (~810 mil pesos):
+
+1. o encoder existente;
+2. uma memória de abstrações (unidades com vetor e evidências);
+3. uma ponte aprendível que recupera conceitos a partir das ativações e devolve informação útil para a decisão.
+
+Comparação com três braços:
+1. o motor atual;
+2. com recuperação neural das unidades;
+3. com atualização neural guiada pelos vínculos.
+
+Medidas: recuperação, transferência e retenção. A modulação da plasticidade só vem depois. **Controle obrigatório:** vínculos embaralhados. Se a ponte ganhar mesmo com associações erradas, não está aprendendo o que imaginamos. Tudo numa linha nova, preservando o código congelado de H1.
+
+### Parecer do agente local (comentário, não decisão)
+
+- **O que já existe para isso:**
+  - a face neural do acoplado (o Transformer decide quando nenhuma regra é confiável);
+  - a configuração B do plano 08 (linhagem e evidência por regra, o "$E_i$");
+  - a memória consultável (busca por semelhança, parecida com a atenção sobre conceitos);
+  - o acoplado instrumentado, que já mede quem decide cada ação.
+- **Granularidade:** o Transformer atual tem 4 blocos, cada um com atenção e MLP. São uns 8 a 12 grupos naturais. Com tão poucos grupos, a matriz $B$ será grosseira; adaptadores pequenos por conceito dariam mais resolução, mas acrescentam parâmetros, e isso precisa entrar na comparação de custo.
+- **Precedentes próximos, não conferidos nesta sessão:** a regra de plasticidade por grupo lembra a proteção de parâmetros importantes da aprendizagem contínua (por exemplo, consolidação elástica de pesos). A comparação justa precisa incluir um desses métodos, além de replay, para não atribuir à ponte um ganho que um regularizador simples já daria.
+- **O ponto mais frágil, já apontado pelo revisor:** ligar conceitos a pesos exige **intervenção** (desligar grupos, embaralhar vínculos). Correlação de ativação não basta, como registrar quem decide não bastou para provar causa no acoplado.
+- **Ordem sugerida, coerente com o que já foi decidido:**
+  1. H1 formal;
+  2. correção da evidência (validade × relevância), medida que o diagnóstico de revisões já justifica;
+  3. a ponte com recuperação e controle embaralhado;
+  4. só então a plasticidade guiada.
+
