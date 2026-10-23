@@ -563,3 +563,5 @@ Leitura (do ensaio, não de H1):
 - **Riscos para a avaliação formal:** a média da memória consultável ficou em 0,902, colada no mínimo de 0,90, com uma semente em 0,84; num conjunto externo novo, a comparação contra ela pode sair "inválida". A referência sem memória teve uma semente exatamente em 0,90.
 - Próximo: o mesmo no PC de casa (bench, robustez e `run_h1 --maquina casa`); depois, congelamento e avaliador separado.
 
+**Parecer do revisor sobre o ensaio** ([documento](../plans/parecer-revisor-2026-10-23.md)). H1 foi confirmada pelo critério **no ensaio**, não na avaliação formal. A vantagem pode vir em parte das primitivas do motor, e a conclusão fica restrita ao ambiente v2. Contrato conferido: o mínimo de 0,90 da referência vale **pela média** das sementes, como registrado; a regra usa intervalo de 95% pareado; a supervisão fica fora da regra (decisão 026). Pendências antes de congelar: corrigir o detector de alterações e observar a memória consultável no PC de casa.
+
