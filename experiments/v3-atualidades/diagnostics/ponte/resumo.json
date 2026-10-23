@@ -1,0 +1,352 @@
+{
+  "seed": 0,
+  "world_version": "v3-atualidades",
+  "experiences": 10000,
+  "code": {
+    "commit": "54af619b7b2871c1b11a95a1d9df9343cd0fc860",
+    "dirty": false
+  },
+  "machine": {
+    "host": "P0236",
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.11.9",
+    "torch": "2.12.1+cu130",
+    "cuda": "13.0",
+    "hip": null,
+    "threads": 6,
+    "gpu": "NVIDIA GeForce RTX 3050"
+  },
+  "bracos": {
+    "A": {
+      "pares_novos_com_chave": {
+        "sucesso": 0.8074074074074075,
+        "tarefas": 270,
+        "acoes": {
+          "rede/chave": {
+            "acoes": 628,
+            "certas": 271,
+            "taxa": 0.432
+          },
+          "rede/procedimento": {
+            "acoes": 294,
+            "certas": 79,
+            "taxa": 0.269
+          },
+          "regra/chave": {
+            "acoes": 340,
+            "certas": 213,
+            "taxa": 0.626
+          },
+          "regra/procedimento": {
+            "acoes": 659,
+            "certas": 589,
+            "taxa": 0.894
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.8055555555555556,
+        "tarefas": 180,
+        "acoes": {
+          "rede/chave": {
+            "acoes": 392,
+            "certas": 93,
+            "taxa": 0.237
+          },
+          "rede/procedimento": {
+            "acoes": 252,
+            "certas": 103,
+            "taxa": 0.409
+          },
+          "regra/chave": {
+            "acoes": 632,
+            "certas": 410,
+            "taxa": 0.649
+          },
+          "regra/procedimento": {
+            "acoes": 712,
+            "certas": 621,
+            "taxa": 0.872
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.9111111111111111,
+        "tarefas": 90,
+        "acoes": {
+          "rede/chave": {
+            "acoes": 64,
+            "certas": 32,
+            "taxa": 0.5
+          },
+          "rede/procedimento": {
+            "acoes": 50,
+            "certas": 24,
+            "taxa": 0.48
+          },
+          "regra/chave": {
+            "acoes": 94,
+            "certas": 77,
+            "taxa": 0.819
+          },
+          "regra/procedimento": {
+            "acoes": 212,
+            "certas": 187,
+            "taxa": 0.882
+          }
+        }
+      },
+      "avaliacao_s": 28.5,
+      "treino_s": 1102.9,
+      "correcoes": 71674
+    },
+    "P": {
+      "pares_novos_com_chave": {
+        "sucesso": 0.9333333333333333,
+        "tarefas": 270,
+        "acoes": {
+          "ponte→rede/chave": {
+            "acoes": 500,
+            "certas": 280,
+            "taxa": 0.56
+          },
+          "ponte→rede/procedimento": {
+            "acoes": 97,
+            "certas": 78,
+            "taxa": 0.804
+          },
+          "ponte→regra/chave": {
+            "acoes": 43,
+            "certas": 26,
+            "taxa": 0.605
+          },
+          "ponte→regra/procedimento": {
+            "acoes": 25,
+            "certas": 13,
+            "taxa": 0.52
+          },
+          "regra/chave": {
+            "acoes": 392,
+            "certas": 245,
+            "taxa": 0.625
+          },
+          "regra/procedimento": {
+            "acoes": 731,
+            "certas": 679,
+            "taxa": 0.929
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.8444444444444444,
+        "tarefas": 180,
+        "acoes": {
+          "ponte→rede/chave": {
+            "acoes": 272,
+            "certas": 71,
+            "taxa": 0.261
+          },
+          "ponte→rede/procedimento": {
+            "acoes": 152,
+            "certas": 107,
+            "taxa": 0.704
+          },
+          "ponte→regra/chave": {
+            "acoes": 64,
+            "certas": 22,
+            "taxa": 0.344
+          },
+          "ponte→regra/procedimento": {
+            "acoes": 22,
+            "certas": 14,
+            "taxa": 0.636
+          },
+          "regra/chave": {
+            "acoes": 656,
+            "certas": 439,
+            "taxa": 0.669
+          },
+          "regra/procedimento": {
+            "acoes": 723,
+            "certas": 638,
+            "taxa": 0.882
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.9777777777777777,
+        "tarefas": 90,
+        "acoes": {
+          "ponte→rede/chave": {
+            "acoes": 40,
+            "certas": 25,
+            "taxa": 0.625
+          },
+          "ponte→rede/procedimento": {
+            "acoes": 28,
+            "certas": 22,
+            "taxa": 0.786
+          },
+          "ponte→regra/chave": {
+            "acoes": 8,
+            "certas": 6,
+            "taxa": 0.75
+          },
+          "ponte→regra/procedimento": {
+            "acoes": 10,
+            "certas": 3,
+            "taxa": 0.3
+          },
+          "rede/procedimento": {
+            "acoes": 4,
+            "certas": 4,
+            "taxa": 1.0
+          },
+          "regra/chave": {
+            "acoes": 100,
+            "certas": 85,
+            "taxa": 0.85
+          },
+          "regra/procedimento": {
+            "acoes": 223,
+            "certas": 195,
+            "taxa": 0.874
+          }
+        }
+      },
+      "avaliacao_s": 41.7,
+      "treino_s": 1886.1,
+      "correcoes": 60450,
+      "ponte": {
+        "decisoes": 27116,
+        "escolheu_regra": 6375,
+        "atualizacoes": 5914,
+        "sem_candidata_certa": 965
+      }
+    },
+    "C": {
+      "pares_novos_com_chave": {
+        "sucesso": 0.9222222222222223,
+        "tarefas": 270,
+        "acoes": {
+          "ponte→rede/chave": {
+            "acoes": 509,
+            "certas": 281,
+            "taxa": 0.552
+          },
+          "ponte→rede/procedimento": {
+            "acoes": 119,
+            "certas": 84,
+            "taxa": 0.706
+          },
+          "ponte→regra/chave": {
+            "acoes": 44,
+            "certas": 22,
+            "taxa": 0.5
+          },
+          "ponte→regra/procedimento": {
+            "acoes": 13,
+            "certas": 7,
+            "taxa": 0.538
+          },
+          "regra/chave": {
+            "acoes": 394,
+            "certas": 242,
+            "taxa": 0.614
+          },
+          "regra/procedimento": {
+            "acoes": 728,
+            "certas": 670,
+            "taxa": 0.92
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.8388888888888889,
+        "tarefas": 180,
+        "acoes": {
+          "ponte→rede/chave": {
+            "acoes": 344,
+            "certas": 69,
+            "taxa": 0.201
+          },
+          "ponte→rede/procedimento": {
+            "acoes": 160,
+            "certas": 106,
+            "taxa": 0.662
+          },
+          "ponte→regra/chave": {
+            "acoes": 19,
+            "certas": 15,
+            "taxa": 0.789
+          },
+          "ponte→regra/procedimento": {
+            "acoes": 15,
+            "certas": 11,
+            "taxa": 0.733
+          },
+          "regra/chave": {
+            "acoes": 643,
+            "certas": 433,
+            "taxa": 0.673
+          },
+          "regra/procedimento": {
+            "acoes": 711,
+            "certas": 629,
+            "taxa": 0.885
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.9777777777777777,
+        "tarefas": 90,
+        "acoes": {
+          "ponte→rede/chave": {
+            "acoes": 33,
+            "certas": 21,
+            "taxa": 0.636
+          },
+          "ponte→rede/procedimento": {
+            "acoes": 24,
+            "certas": 20,
+            "taxa": 0.833
+          },
+          "ponte→regra/chave": {
+            "acoes": 11,
+            "certas": 9,
+            "taxa": 0.818
+          },
+          "ponte→regra/procedimento": {
+            "acoes": 11,
+            "certas": 5,
+            "taxa": 0.455
+          },
+          "rede/procedimento": {
+            "acoes": 4,
+            "certas": 4,
+            "taxa": 1.0
+          },
+          "regra/chave": {
+            "acoes": 99,
+            "certas": 86,
+            "taxa": 0.869
+          },
+          "regra/procedimento": {
+            "acoes": 221,
+            "certas": 195,
+            "taxa": 0.882
+          }
+        }
+      },
+      "avaliacao_s": 40.7,
+      "ponte": {
+        "decisoes": 28418,
+        "escolheu_regra": 6488,
+        "atualizacoes": 5914,
+        "sem_candidata_certa": 965
+      }
+    }
+  }
+}
