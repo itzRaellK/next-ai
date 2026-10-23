@@ -50,6 +50,23 @@ O acoplado dominou 8 das 9 famílias com chave, 6 delas sem nenhuma demonstraç�
 
 **Hipótese (não medida):** as regras do motor cuidam do procedimento (que recipiente abrir, em que ordem, onde está a chave), e a rede cuida da relação que a linguagem do motor não expressa (qual chave serve). Confirmá-la exige registrar, nas tarefas de pares novos, **quem decidiu cada ação** (regra ou rede). Isso pede uma execução instrumentada do acoplado, de ~40 min.
 
+## Achado 4b — medição: quem decide cada ação no acoplado (23/10/2026)
+
+Execução instrumentada ([diagnose_coupled.py](../../scripts/diagnose_coupled.py), [registro](../../experiments/v3-taxonomia/diagnostics/acoplado-instrumentado-seed0.json)), autorizada pelo usuário e pelo revisor. O acoplado foi treinado de novo pelo caminho do protocolo (16.000 experiências, semente 0) e avaliado **sem nenhuma demonstração** das famílias reservadas (50 tarefas externas por família). A chamada à rede é interceptada por fora, sem mudar o comportamento. Uma ação é "certa" se aproxima o mundo da solução, segundo o planejador.
+
+| Conjunto | Sucesso | Escolhas de chave decididas pela rede | Acerto dessas escolhas (rede · regras) | Procedimentos decididos pelas regras | Acerto dos procedimentos (regras · rede) |
+|---|---|---|---|---|---|
+| Pares novos com chave (450 tarefas) | 0,88 | **76%** | **0,51** · 0,71 | **82%** | **0,89** · 0,49 |
+| Cadeias de 3 (300) | 0,83 | 54% | 0,26 · 0,85 | 76% | 0,92 · 0,54 |
+| Treino (150) | 0,98 | 32% | 0,62 · 0,96 | 82% | 0,93 · 0,65 |
+
+Leitura (sustenta, não prova; a contribuição causal exige ablação):
+
+- **A divisão de trabalho aparece.** Nos pares novos, onde nenhuma regra decorada se aplica, a rede assumiu 3 de cada 4 escolhas de chave. As regras conduziram 82% dos procedimentos, com 89% de acerto.
+- **A rede não deduz com precisão no primeiro gesto.** Só 51% das escolhas de chave dela aproximaram da solução. O sucesso de 0,88 vem em parte de tentar de novo: a avaliação permite até 2× os passos mínimos, e uma chave errada só gasta um passo antes de a seguinte ser tentada. A complementaridade, portanto, é "regras para o procedimento, rede para cobrir o que as regras não alcançam", e não "rede que deduz a hierarquia".
+- **Nas cadeias de 3, a rede atrapalha quando escolhe a chave** (0,26). As regras acertam 0,85 das escolhas de chave que fazem, com os pares de treino que decoraram, e o conjunto ainda chega a 0,83 de sucesso.
+- Limitações: 1 semente; o treino não é idêntico ao do ensaio (a GPU não é determinística); "certa" mede progresso, não separa a primeira tentativa das seguintes.
+
 ## Achado 5 — o Transformer deduz parte da hierarquia, mas não aprende procedimentos novos
 
 O Transformer acertou 0,58 a 0,96 dos pares novos antes de qualquer demonstração, e dominou 2 sem demonstração. Aprendeu algo da hierarquia real só com a experiência. Mas continua sem dominar cadeias de 3 (0 de 6, acerto de 0,26 a 0,66) e o baú (acerto ≤ 0,16), como no v2.
@@ -64,7 +81,7 @@ O Transformer acertou 0,58 a 0,96 dos pares novos antes de qualquer demonstraç�
 
 1. **P2 apoiada** pela regra registrada: sem a primitiva de igualdade, o motor isolado não tem vantagem nos pares novos. O diagnóstico reforça isso: ele não deduziu nenhum par; só decorou.
 2. **A vantagem do motor em procedimentos sobrevive** neste mundo (cadeias e combinações novas), porque não depende da relação entre chave e fechadura.
-3. **O resultado mais interessante é o acoplado:** regras explícitas e rede se complementaram, e o conjunto deduziu pares novos melhor que a rede sozinha. Falta a medida que diga quem decide o quê.
+3. **O resultado mais interessante é o acoplado:** regras explícitas e rede se complementaram. A medição (achado 4b) mostra a divisão de trabalho: regras no procedimento, rede nas escolhas que as regras não alcançam, mas com acerto modesto no primeiro gesto.
 4. **Implicação para a pesquisa:** o limite está na linguagem do motor. A regra que ele precisaria ("chave cujo conceito descende do da fechadura") exige uma relação que ele não sabe representar nem descobrir. É a pergunta que o usuário e o revisor colocaram para depois de H1: como descobrir novos tipos de relação.
 5. **Implicação para H1:** o grupo `new_pattern` mistura 6 famílias sem chave. O relatório formal de H1 deve mostrar, além da regra registrada, que não muda, a leitura separada das famílias com chave.
 
@@ -74,6 +91,6 @@ O Transformer acertou 0,58 a 0,96 dos pares novos antes de qualquer demonstraç�
 
 ## Próximas medições possíveis (decisão do usuário)
 
-1. Execução instrumentada do motor acoplado (~40 min): quem decidiu cada ação nas tarefas de pares novos.
+1. ~~Execução instrumentada do motor acoplado~~: feita (achado 4b).
 2. Mais sementes no v3-taxonomia (~2,7 h cada), para saber se o padrão se mantém.
 3. Diagnóstico de revisões no v3-taxonomia (~20 min): por que a retenção do motor caiu.

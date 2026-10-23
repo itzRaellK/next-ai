@@ -125,6 +125,7 @@ def main():
         for name, tasks in sets.items():
             result["conjuntos"][name] = evaluate(engine, vocab, tasks, rules)
             live.log(f"{name}: sucesso {result['conjuntos'][name]['sucesso']:.2f}")
+        live.end("ok", sucesso_pares_novos=result["conjuntos"]["pares_novos_com_chave"]["sucesso"])  # sem isto, o cubo mostrava "interrompido"
     directory = ROOT / "experiments" / WORLD_VERSION / "diagnostics"
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"acoplado-instrumentado-seed{args.seed}.json"

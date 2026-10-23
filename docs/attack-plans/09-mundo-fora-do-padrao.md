@@ -2,7 +2,7 @@
 
 Data de criação: 23/10/2026.
 
-Estado: **em execução.** Branch `research/mundo-v3`, a partir de `94486cf`. A linha de H1 (`research/morphogenic-memory`) não muda: o congelamento e a avaliação formal seguem nela.
+Estado: **encerrado por enquanto em 23/10/2026** (orientação do revisor): v3-taxonomia ensaiado, diagnosticado e instrumentado; P2 apoiada. Sem primitiva de taxonomia nova; mais sementes, o v3-mapa e o diagnóstico de retenção ficam para depois de H1. Branch `research/mundo-v3`, a partir de `94486cf`. A linha de H1 (`research/morphogenic-memory`) não muda: o congelamento e a avaliação formal seguem nela.
 
 ## Objetivo
 
@@ -87,4 +87,6 @@ Desenvolvido num worktree separado enquanto o ensaio do v3-mapa rodava; depois j
 - Nas 9 com chave, o motor isolado **não deduziu nenhum par**: decorou 4 com 64 demonstrações. As regras dele viraram 702 pares decorados, presos ao tipo de recipiente.
 - O acoplado dominou 8 das 9, 6 sem nenhuma demonstração.
 - A vantagem do motor em procedimentos (cadeias de 3, combinações novas) sobreviveu.
+
+**Instrumentação do acoplado** ([achado 4b](../plans/diagnostico-v3-taxonomia.md#achado-4b--medição-quem-decide-cada-ação-no-acoplado-23102026)): nos pares novos, a rede decidiu 76% das escolhas de chave, com 0,51 de acerto, e as regras conduziram 82% dos procedimentos, com 0,89. Isso sustenta a divisão de trabalho, mas a rede não deduz com precisão no primeiro gesto. A contribuição causal exige ablação. **Plano encerrado por enquanto; prioridade volta à avaliação formal de H1.**
 

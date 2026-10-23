@@ -1,0 +1,107 @@
+{
+  "seed": 0,
+  "world_version": "v3-taxonomia",
+  "experiences": 16000,
+  "code": {
+    "commit": "d8decf1a2a6e18b4316274176523dd3cb590c4ad",
+    "dirty": false
+  },
+  "machine": {
+    "host": "P0236",
+    "os": "Windows-10-10.0.26200-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.11.9",
+    "torch": "2.12.1+cu130",
+    "cuda": "13.0",
+    "hip": null,
+    "threads": 6,
+    "gpu": "NVIDIA GeForce RTX 3050"
+  },
+  "conjuntos": {
+    "pares_novos_com_chave": {
+      "acoes": {
+        "rede/chave": {
+          "acoes": 1205,
+          "certas": 612,
+          "taxa": 0.5078838174273859
+        },
+        "rede/procedimento": {
+          "acoes": 272,
+          "certas": 133,
+          "taxa": 0.4889705882352941
+        },
+        "regra/chave": {
+          "acoes": 374,
+          "certas": 266,
+          "taxa": 0.7112299465240641
+        },
+        "regra/procedimento": {
+          "acoes": 1212,
+          "certas": 1080,
+          "taxa": 0.8910891089108911
+        }
+      },
+      "sucesso": 0.8822222222222222,
+      "tarefas": 450,
+      "tarefas_em_que_a_rede_escolheu_chave": 399,
+      "sucesso_nessas_tarefas": 0.8696741854636592
+    },
+    "cadeias_de_3": {
+      "acoes": {
+        "rede/chave": {
+          "acoes": 1008,
+          "certas": 258,
+          "taxa": 0.25595238095238093
+        },
+        "rede/procedimento": {
+          "acoes": 400,
+          "certas": 217,
+          "taxa": 0.5425
+        },
+        "regra/chave": {
+          "acoes": 858,
+          "certas": 731,
+          "taxa": 0.8519813519813519
+        },
+        "regra/procedimento": {
+          "acoes": 1238,
+          "certas": 1142,
+          "taxa": 0.9224555735056543
+        }
+      },
+      "sucesso": 0.83,
+      "tarefas": 300,
+      "tarefas_em_que_a_rede_escolheu_chave": 227,
+      "sucesso_nessas_tarefas": 0.788546255506608
+    },
+    "treino": {
+      "acoes": {
+        "rede/chave": {
+          "acoes": 73,
+          "certas": 45,
+          "taxa": 0.6164383561643836
+        },
+        "rede/procedimento": {
+          "acoes": 80,
+          "certas": 52,
+          "taxa": 0.65
+        },
+        "regra/chave": {
+          "acoes": 154,
+          "certas": 148,
+          "taxa": 0.961038961038961
+        },
+        "regra/procedimento": {
+          "acoes": 354,
+          "certas": 328,
+          "taxa": 0.9265536723163842
+        }
+      },
+      "sucesso": 0.98,
+      "tarefas": 150,
+      "tarefas_em_que_a_rede_escolheu_chave": 41,
+      "sucesso_nessas_tarefas": 0.975609756097561
+    }
+  }
+}
