@@ -50,8 +50,7 @@ Ensaio: 1 semente (0), os 4 aprendizes, 16.000 experiências, 90 min por execuç
 
 ## v3-taxonomia: dados reais (aprovado pelo usuário em 23/10/2026)
 
-Desenvolvido num worktree separado (`C:\Dev
-ext-ai-v3dados`, branch `research/mundo-v3-dados`), para não alterar o código do ensaio do v3-mapa em andamento.
+Desenvolvido num worktree separado enquanto o ensaio do v3-mapa rodava; depois juntado na branch `research/mundo-v3` e o worktree removido.
 
 - **Fonte:** Wikidata, domínio público (CC0). Consulta SPARQL em [consulta.rq](../../data/real/wikidata-taxonomia/consulta.rq), baixada em 23/10/2026: 16 espécies conhecidas de mamíferos e aves, com família, ordem e classe reais. Uma segunda consulta confirmou que, no Wikidata, Aves está dentro de Reptilia (classificação filogenética); a árvore respeita isso. Arquivo processado: [taxonomia-animais.json](../../data/real/taxonomia-animais.json), gerado por [build_taxonomy.py](../../scripts/build_taxonomy.py).
 - **Árvore:** 33 conceitos (16 espécies, 8 famílias, 6 ordens, 3 classes) e 84 pares "X é um tipo de Y".
@@ -66,4 +65,26 @@ ext-ai-v3dados`, branch `research/mundo-v3-dados`), para não alterar o código 
 - **P2 refutada** se dominar pelo menos o dobro, e pelo menos 8.
 - **Inconclusiva** no resto.
 - Também relatadas: as 28 famílias reservadas, os outros grupos e o motor acoplado. Ensaio de 1 semente, ~2 h, depois do v3-mapa; sinal de direção, não conclusão.
+
+## 23/10/2026 — Ensaios
+
+**v3-mapa:** interrompido a pedido do usuário, que priorizou o mundo com dados reais. Nenhum aprendiz tinha terminado; o motor ficou visivelmente mais lento (metade do treino em 16 min, contra 2 min para a execução inteira no v2).
+
+**v3-taxonomia:** a primeira tentativa falhou no início, nos 4 aprendizes: 7 de 16.000 tarefas de treino não tinham solução, porque a chave de uma fechadura era sorteada depois da fechadura seguinte. Corrigido em `f439a57`; a verificação passou a conferir as 16.000 tarefas de treino. Na segunda tentativa, os 4 aprendizes terminaram dentro do orçamento (semente 0, 16.000 experiências, PC do trabalho, um por vez; [registros](../../experiments/v3-taxonomia/runs/h1-trabalho/)).
+
+| Aprendiz | Acerto no treino | Retenção | Pares novos (de 15) | Cadeias de 3 | Combinações novas | Baú | Readaptação | Tempo |
+|---|---|---|---|---|---|---|---|---|
+| Transformer | 0,90 | 0,91 | 12 | 0/6 | 2/3 | 1/4 | não | 63 min |
+| Transformer com memória | 0,87 | 0,86 | 11 | 0/6 | 1/3 | 0/4 | não | 89 min |
+| Motor isolado | 0,97 | 0,79 | 10 | 6/6 | 3/3 | 1/4 | não | 17 min |
+| Motor acoplado | 0,97 | 0,92 | 14 | 5/6 | 3/3 | 3/4 | sim (E90 = 4) | 38 min |
+
+**P2 apoiada** pela regra registrada: o motor isolado dominou 10 famílias de pares novos, menos que as 12 do Transformer. Sem a primitiva de igualdade, ele perde a vantagem justamente onde a relação importa.
+
+[Diagnóstico](../plans/diagnostico-v3-taxonomia.md):
+
+- 6 das 15 famílias não usam chave.
+- Nas 9 com chave, o motor isolado **não deduziu nenhum par**: decorou 4 com 64 demonstrações. As regras dele viraram 702 pares decorados, presos ao tipo de recipiente.
+- O acoplado dominou 8 das 9, 6 sem nenhuma demonstração.
+- A vantagem do motor em procedimentos (cadeias de 3, combinações novas) sobreviveu.
 

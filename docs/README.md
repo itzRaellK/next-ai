@@ -19,6 +19,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 - [Parecer do revisor de 22/10/2026](plans/parecer-revisor-2026-10-22.md): preparação de H1 (orçamento, validade da referência, avaliador separado); decisão 026.
 - [Contexto da revisão de 21/10/2026](plans/contexto-formacao-abstracoes-2026-10-21.md): documento do agente revisor sobre direção, plasticidade, comparação justa e próximos passos; orientação, não decisão.
 - [Rede Morfogênica de Memória](plans/memoria-morfogenica.md): proposta de memória auto-organizável (contratos, ligações, hipóteses M1 a M3), com a auditoria das memórias atuais do motor.
+- [Diagnóstico do v3-taxonomia](plans/diagnostico-v3-taxonomia.md): como cada aprendiz lidou com a taxonomia real; o motor isolado decorou, o acoplado deduziu.
 - [Diagnóstico das revisões](plans/diagnostico-revisoes.md): por que o motor perde competências na mudança de regra, com exemplos rastreáveis e intervenções (decisão 024).
 - [Fundamentos de IA](estudo/fundamentos-de-ia.md): material de estudo, de como um LLM funciona às ideias que levaram à formação de abstrações.
 
@@ -27,6 +28,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 | Plano | Estado |
 |---|---|
 | [04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md) | **Ativo.** Ambiente v2 e protocolo prontos; referência calibrada; emenda de orçamento proposta; motor de abstrações implementado, com piloto favorável (3 sementes, sem validade formal); próxima entrega: avaliação formal de H1 |
+| [09 — Mundo fora do padrão](attack-plans/09-mundo-fora-do-padrao.md) | **Em execução** na branch `research/mundo-v3`: v3-taxonomia com dados reais do Wikidata; P2 apoiada (1 semente) |
 | [08 — Rede Morfogênica de Memória](attack-plans/08-memoria-morfogenica.md) | Concluído na branch `research/morphogenic-memory`: camada de ligações funciona sem mudar o motor; M1 a M3 refutadas |
 | [05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md) | Concluído: janela que acompanha testes e treinos |
 | [06 — Ambiente no PC de casa](attack-plans/06-ambiente-pc-de-casa.md) | Concluído: Radeon RX 7600 com ROCm |

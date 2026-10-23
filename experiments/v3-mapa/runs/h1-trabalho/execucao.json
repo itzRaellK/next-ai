@@ -1,0 +1,29 @@
+{
+  "sessions": [
+    {
+      "started_at": "2026-10-23T12:18:22+00:00",
+      "machine": {
+        "host": "P0236",
+        "os": "Windows-10-10.0.26200-SP0",
+        "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "cpu_count": 12,
+        "python": "3.11.9"
+      },
+      "code": {
+        "commit": "337797d7deda5b75b42c90065e92e9199aa7b169",
+        "dirty": true
+      },
+      "args": {
+        "maquina": "trabalho",
+        "seeds": "0",
+        "learners": "motor,motor-transformer,transformer-fixo,transformer-memoria",
+        "experiences": 16000,
+        "time_limit": 5400.0,
+        "external_seed": null,
+        "rapido": false,
+        "parallel": 1
+      },
+      "jobs": []
+    }
+  ]
+}

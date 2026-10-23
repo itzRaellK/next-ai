@@ -1,0 +1,12 @@
+Estado: ok  duracao: 342 s  experiencias: 896  consultas ao professor: 27966
+Pesos: 810496  RAM pico: 1185 MB  VRAM pico reservada: 604 MB
+Memoria: {'config': {'neighbors': 2, 'memory_size': 20000}, 'memory_items': 316, 'memory_key_bytes': 8160000, 'costs': {'acts': 39772, 'searches': 1766, 'search_s': 3.1103893002728, 'act_tokens': 3065107, 'context_tokens': 4395150, 'train_tokens': 9676313, 'context_per_act': 110.5086493010158, 'episode_per_act': 77.06695665292165}}
+Curva em validacao: {100: 0.23, 200: 0.23, 300: 0.23}
+Acerto externo no treino: 0.24
+  new_combination  E90 por familia: [None, None, None]
+  chain3           E90 por familia: [None, None, None, None, None, None]
+  new_mechanism    E90 por familia: [None, None, None, None]
+  new_pattern      E90 por familia: [4, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+  new_pairing      E90 por familia: [None, None, None, None, None, None, None, None, None]
+Mudanca de regra E90: None  retencao: 0.24
+Registro: C:\Dev\next-ai\experiments\v3-mapa\runs\h1-trabalho\quick\20261023T121216+0000-transformer-memoria-seed0.json
