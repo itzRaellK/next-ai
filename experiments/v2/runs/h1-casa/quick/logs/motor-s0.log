@@ -1,0 +1,11 @@
+Estado: ok  duracao: 6 s  experiencias: 364  consultas ao professor: 3770
+Biblioteca: 45 unidades, 266 no arquivo, {'proposals': 415, 'accepted': 203, 'created': 79, 'revised': 29, 'archived': 15, 'absorbed': 19}
+Curva em validacao: {100: 0.97, 200: 0.83, 300: 0.97}
+Acerto externo no treino: 1.00
+  new_combination  E90 por familia: [0, 0, 0]
+  chain3           E90 por familia: [0, 0, 0, 0, 0, 0]
+  new_mechanism    E90 por familia: [4, 4, 4, 4]
+  new_pattern      E90 por familia: [None, None, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  new_pairing      E90 por familia: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+Mudanca de regra E90: 16  retencao: 1.0
+Registro: C:\Dev\Developer\next-ai\experiments\v2\runs\h1-casa\quick\20261022T215959+0000-motor-seed0.json

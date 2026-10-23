@@ -565,3 +565,31 @@ Leitura (do ensaio, não de H1):
 
 **Parecer do revisor sobre o ensaio** ([documento](../plans/parecer-revisor-2026-10-23.md)). H1 foi confirmada pelo critério **no ensaio**, não na avaliação formal. A vantagem pode vir em parte das primitivas do motor, e a conclusão fica restrita ao ambiente v2. Contrato conferido: o mínimo de 0,90 da referência vale **pela média** das sementes, como registrado; a regra usa intervalo de 95% pareado; a supervisão fica fora da regra (decisão 026). Pendências antes de congelar: corrigir o detector de alterações e observar a memória consultável no PC de casa.
 
+### 22–23/10/2026 — Roteiro no PC de casa: etapas 1 e 2
+
+**Etapa 1, bench rápido** (`run_h1 --maquina casa --rapido --seeds 0`; protocolo reduzido, sem valor para H1). Tempo por execução, casa × trabalho: Transformer 5,3 × 4,5 min (1,16×); memória consultável 7,1 × 5,2 min (1,37×); motor 0,1 × 0,1 min (0,92×); motor acoplado 1,2 × 1,0 min (1,16×). O motor deu resultados idênticos nas duas máquinas; as redes, não (diferenças numéricas entre CUDA e ROCm). O PC de casa é mais lento para as redes; a ação roda na CPU, um token por vez. Ponto de atenção: com 1,37×, a memória consultável pode passar dos 90 min com 16.000 experiências. A etapa 3 mede isso.
+
+**Etapa 2, robustez da referência** (`diagnose_baseline --label robustez-16k`, C + DAgger 0,9, 16.000 experiências, só validação, 5 sementes em paralelo; registros `robustez-16k-casa-seed*.json` em [experiments/v2/diagnostics/](../../experiments/v2/diagnostics/); os `robustez-16k-seed*.json` sem o sufixo são do PC do trabalho).
+
+| Semente | 0 | 1 | 2 | 3 | 4 | Média |
+|---|---|---|---|---|---|---|
+| Acerto sozinho final em 600 tarefas de validação | 0,925 | 0,938 | 0,973 | 0,932 | 0,970 | 0,948 |
+| Últimos 5 pontos da curva (60 tarefas cada) | 0,82 a 0,93 | 0,88 a 0,98 | 0,90 a 0,97 | 0,87 a 0,92 | 0,92 a 0,97 | — |
+| Tempo (min, 5 em paralelo) | 62 | 54 | 58 | 61 | 59 | — |
+
+**Pelo critério registrado antes de rodar, a referência é robusta:** ≥ 0,90 nas 5 sementes (mínimo 0,925) e média ≥ 0,92 (0,948). A margem é pequena (0,025 na pior semente), e os pontos de 60 tarefas oscilam o bastante (0,82 a 0,98) para justificar a medida final com 600. Isso diz respeito à validação; o risco de a referência ficar abaixo de 0,90 no conjunto externo continua (decisão 026).
+
+**Etapa 3, ensaio completo de 1 semente** (`run_h1 --maquina casa --seeds 0`; um aprendiz por vez, 16.000 experiências sem parada antecipada, limite de 90 min, conjunto externo de desenvolvimento; [registros](../../experiments/v2/runs/h1-casa/)). Pausada a pedido do usuário depois do motor isolado e retomada em 23/10/2026. Na retomada, a `.venv` precisou ser recriada: a pasta do Python 3.12 (`C:\GameDev\Cursos`) tinha sido apagada. O Python 3.12.10 foi reinstalado a partir do pacote oficial do NuGet em `C:\Python312`, com as mesmas dependências do `requirements.txt`, e a suíte passou antes de retomar.
+
+| Aprendiz | Tempo | Treino · poucos exemplos · mudança de regra (min) | Agir · aprender (min) | Acerto externo no treino | Retenção | Famílias reservadas dominadas (de 28) | Mudança de regra, E90 | Correções do professor |
+|---|---|---|---|---|---|---|---|---|
+| Transformer | 54,4 min | 36,2 · 15,5 · 1,8 | 40,1 · 12,4 | 0,93 | 0,92 | 11 | não domina | 172 mil |
+| Transformer + memória | **84,0 min** | 58,1 · 22,0 · 2,4 | 61,9 · 19,6 | **0,88** | 0,87 | 11 | não domina | 217 mil |
+| Motor | 2,7 min | 2,5 · 0,2 · 0,0 | 0,5 · 1,3 | 0,96 | 0,98 | 26 | 8 | 102 mil |
+| Motor + Transformer | 15,7 min | 14,4 · 0,8 · 0,4 | 4,3 · 10,5 | 0,99 | 0,99 | 28 | 4 | 73 mil |
+
+- **Orçamento:** todos couberam nos 90 min. A memória consultável ficou com 6 min de folga (84,0 min); cabe, mas sem margem para variação. O tempo dela vai para agir (62 min): o contexto maior torna cada passo da decodificação mais caro.
+- **Validade:** a referência ficou em 0,93 no conjunto externo de desenvolvimento, acima do mínimo. A memória consultável ficou em 0,88 nesta semente. A regra de H1 exige o mínimo só da referência, mas um controle abaixo de 0,90 enfraquece a comparação com ele, e isso precisa ser decidido antes do congelamento.
+- Com 1 semente, `protocol.decide` declara as comparações inválidas (mínimo de 5 sementes), como esperado: o ensaio mede tempo e viabilidade, não H1.
+
+**Pendências para o usuário antes de congelar:** (1) aceitar a memória consultável com 6 min de folga ou otimizar sem mudar o comportamento (decisão 026); (2) o que fazer se o controle ficar abaixo de 0,90; (3) acionar o avaliador separado.

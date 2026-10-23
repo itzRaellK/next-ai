@@ -1,0 +1,15 @@
+C:\Dev\Developer\next-ai\next_ai\abstraction\transformer.py:106: UserWarning: Flash Efficient attention on Current AMD GPU is still experimental. Enable it with TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1. (Triggered internally at C:\b\pytorch\aten\src\ATen\native\transformers\hip\sdp_utils.cpp:310.)
+  mixed = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+C:\Dev\Developer\next-ai\next_ai\abstraction\transformer.py:106: UserWarning: Mem Efficient attention on Current AMD GPU is still experimental. Enable it with TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1. (Triggered internally at C:\b\pytorch\aten\src\ATen\native\transformers\hip\sdp_utils.cpp:361.)
+  mixed = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+Estado: ok  duracao: 71 s  experiencias: 488  consultas ao professor: 6084
+Biblioteca: 33 unidades, 253 no arquivo, {'proposals': 382, 'accepted': 183, 'created': 72, 'revised': 31, 'archived': 7, 'absorbed': 32}
+Curva em validacao: {100: 0.8, 200: 0.73, 300: 0.8}
+Acerto externo no treino: 0.80
+  new_combination  E90 por familia: [16, 4, 0]
+  chain3           E90 por familia: [16, 16, 4, 16, 4, 4]
+  new_mechanism    E90 por familia: [4, 4, 16, 4]
+  new_pattern      E90 por familia: [0, 4, 0, 4, 0, 4, 0, 0, 0, 0, 4, 4, 4, 4, 0]
+  new_pairing      E90 por familia: [0, 0, 0, 0, 16, 4, None, 0, 0]
+Mudanca de regra E90: 16  retencao: 0.87
+Registro: C:\Dev\Developer\next-ai\experiments\v2\runs\h1-casa\quick\20261022T220009+0000-motor-transformer-seed0.json
