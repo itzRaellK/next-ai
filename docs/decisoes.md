@@ -265,6 +265,15 @@ Data: 22/10/2026. Estado: orientação do revisor ([parecer](plans/parecer-revis
 - **Avaliador separado** conforme a seção 7 do parecer. O registro do congelamento distingue o commit do código do commit da documentação.
 - Nenhum mecanismo novo na arquitetura nesta etapa.
 
+## 027 — Linha única de pesquisa na branch `research/ponte-neural`
+
+Data: 23/10/2026. Estado: confirmado pelo usuário.
+
+- As branches de pesquisa foram consolidadas na `research/ponte-neural`, com a estrutura dela. Ela já continha a `research/mundo-v3` inteira e a `research/morphogenic-memory` até `94486cf`; o único commit que faltava (`a46de7b`, roteiro do PC de casa) entrou por merge, sem conflitos.
+- Depois de conferir que todos os commits estavam contidos, as branches `research/morphogenic-memory` e `research/mundo-v3` foram excluídas, no GitHub e no local. O histórico delas continua no da `ponte-neural`.
+- A `main` continua separada e sem merge: guarda o teste de nível 2 com o mundo v3 de etiquetas, cuja numeração de decisões (023 e 024) difere desta linha.
+- Daqui em diante, a avaliação formal de H1 e os planos 08 a 10 seguem nesta branch. As menções a branches nos planos são históricas.
+
 ## Propostas aguardando definição
 
 - A emenda ao protocolo de 21/10/2026 (90 min e 16.000 experiências) foi aprovada na decisão 025.

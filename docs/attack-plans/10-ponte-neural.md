@@ -2,7 +2,7 @@
 
 Data de criação: 23/10/2026.
 
-Estado: **v0 concluída em 23/10/2026** (PN1 inconclusiva); a ponte sempre ativa (v1) segue como experimento novo neste plano. Branch `research/ponte-neural` a partir de `4408bb2`. A avaliação formal de H1 continua na `research/morphogenic-memory`, intacta. Origem: proposta da [ponte neural–memória](../plans/direcao-simbolos-e-relacoes.md#continuação-ponte-neuralmemória-e-plasticidade-guiada-por-conceitos), que o usuário pediu para experimentar agora, com dados reais de atualidades e registros que expliquem cada decisão. Teste de no máximo 2 h.
+Estado: **v0 concluída em 23/10/2026** (PN1 inconclusiva); a ponte sempre ativa (v1) segue como experimento novo neste plano. Branch `research/ponte-neural` a partir de `4408bb2`. A avaliação formal de H1 continua na `research/morphogenic-memory`, intacta (desde a decisão 027, as branches de pesquisa foram consolidadas nesta, e H1 segue aqui). Origem: proposta da [ponte neural–memória](../plans/direcao-simbolos-e-relacoes.md#continuação-ponte-neuralmemória-e-plasticidade-guiada-por-conceitos), que o usuário pediu para experimentar agora, com dados reais de atualidades e registros que expliquem cada decisão. Teste de no máximo 2 h.
 
 ## Objetivo
 

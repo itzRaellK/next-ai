@@ -2,7 +2,7 @@
 
 Data de criação: 23/10/2026.
 
-Estado: **encerrado por enquanto em 23/10/2026** (orientação do revisor): v3-taxonomia ensaiado, diagnosticado e instrumentado; P2 apoiada. Sem primitiva de taxonomia nova; mais sementes, o v3-mapa e o diagnóstico de retenção ficam para depois de H1. Branch `research/mundo-v3`, a partir de `94486cf`. A linha de H1 (`research/morphogenic-memory`) não muda: o congelamento e a avaliação formal seguem nela.
+Estado: **encerrado por enquanto em 23/10/2026** (orientação do revisor): v3-taxonomia ensaiado, diagnosticado e instrumentado; P2 apoiada. Sem primitiva de taxonomia nova; mais sementes, o v3-mapa e o diagnóstico de retenção ficam para depois de H1. Branch `research/mundo-v3`, a partir de `94486cf`. A linha de H1 (`research/morphogenic-memory`) não muda: o congelamento e a avaliação formal seguem nela. Desde a decisão 027, essas branches foram consolidadas na `research/ponte-neural`.
 
 ## Objetivo
 

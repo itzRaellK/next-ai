@@ -15,7 +15,7 @@ Levantado pelo agente na própria máquina em 20/10/2026, com hardware confirmad
 | Placa de vídeo | AMD Radeon RX 7600, 8 GB, arquitetura gfx1102; driver 32.0.31041.1004 |
 | Armazenamento | SSD WD Green SN350 de 1 TB (C:, ~530 GB livres) e HD Samsung de 160 GB (D:) |
 | Sistema | Windows 11 Pro, compilação 26300 |
-| Python | CPython 3.12.10 em `C:\GameDev\Cursos\python.exe` (pasta herdada de uma instalação anterior), pelo launcher `py -3.12` |
+| Python | CPython 3.12.10 em `C:\Python312\python.exe`, do pacote oficial do NuGet (Python Software Foundation), sem instalador. Até 23/10/2026 ficava em `C:\GameDev\Cursos`, pasta que foi apagada; a `.venv` foi recriada a partir do novo local |
 | Node e npm | 24.15.0 e 11.12.1 |
 | Git | 2.56.0 |
 

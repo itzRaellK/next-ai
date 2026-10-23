@@ -28,9 +28,10 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 
 | Plano | Estado |
 |---|---|
-| [04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md) | **Ativo.** Ambiente v2 e protocolo prontos; referência calibrada; emenda de orçamento proposta; motor de abstrações implementado, com piloto favorável (3 sementes, sem validade formal); próxima entrega: avaliação formal de H1 |
-| [09 — Mundo fora do padrão](attack-plans/09-mundo-fora-do-padrao.md) | Encerrado por enquanto (branch `research/mundo-v3`): v3-taxonomia com dados reais; P2 apoiada; acoplado instrumentado (1 semente) |
-| [08 — Rede Morfogênica de Memória](attack-plans/08-memoria-morfogenica.md) | Concluído na branch `research/morphogenic-memory`: camada de ligações funciona sem mudar o motor; M1 a M3 refutadas |
+| [04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md) | **Ativo.** Emenda de 90 min e 16.000 experiências aprovada (decisão 025); referência robusta nos dois PCs; ensaio de H1 feito no PC do trabalho (5 sementes) e no de casa (1 semente), sem validade formal; próxima entrega: congelamento e avaliação formal com avaliador separado |
+| [10 — Ponte neural](attack-plans/10-ponte-neural.md) | Em andamento: v0 concluída (PN1 inconclusiva); ponte sempre ativa (v1) implementada, teste ainda não rodado |
+| [09 — Mundo fora do padrão](attack-plans/09-mundo-fora-do-padrao.md) | Encerrado por enquanto: v3-taxonomia com dados reais; P2 apoiada; acoplado instrumentado (1 semente) |
+| [08 — Rede Morfogênica de Memória](attack-plans/08-memoria-morfogenica.md) | Concluído: camada de ligações funciona sem mudar o motor; M1 a M3 refutadas |
 | [05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md) | Concluído: janela que acompanha testes e treinos |
 | [06 — Ambiente no PC de casa](attack-plans/06-ambiente-pc-de-casa.md) | Concluído: Radeon RX 7600 com ROCm |
 | [07 — Reorganização do repositório](attack-plans/07-reorganizacao-do-repositorio.md) | Concluído: foco na pesquisa e histórico arquivado |
