@@ -1,0 +1,669 @@
+{
+  "experimento": "nucleo",
+  "world_version": "v3-atualidades",
+  "seed": 0,
+  "experiences": 6000,
+  "code": {
+    "commit": "c1f07b77f3506d37b65ea58da0d76de62d63478f",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "bracos": {
+    "U": {
+      "treino_s": 1206.2,
+      "correcoes": 39381,
+      "regras": 548,
+      "pesos_da_combinacao": {
+        "rede": 0.6198,
+        "regra": 0.8112,
+        "regra_existe": 0.6043,
+        "plastica": 4.5369
+      },
+      "nucleo": {
+        "decisoes": 40635,
+        "atualizacoes": 39381,
+        "fora_das_candidatas": 0
+      },
+      "pares_novos_com_chave": {
+        "sucesso": 0.837037037037037,
+        "tarefas": 270,
+        "acoes": {
+          "chave": {
+            "acoes": 955,
+            "certas": 503,
+            "taxa": 0.527
+          },
+          "procedimento": {
+            "acoes": 853,
+            "certas": 711,
+            "taxa": 0.834
+          }
+        },
+        "fonte_decisiva": {
+          "chave/plastica": {
+            "acoes": 195,
+            "certas": 101,
+            "taxa": 0.518
+          },
+          "chave/rede": {
+            "acoes": 474,
+            "certas": 216,
+            "taxa": 0.456
+          },
+          "chave/regras": {
+            "acoes": 286,
+            "certas": 186,
+            "taxa": 0.65
+          },
+          "procedimento/plastica": {
+            "acoes": 19,
+            "certas": 5,
+            "taxa": 0.263
+          },
+          "procedimento/rede": {
+            "acoes": 417,
+            "certas": 338,
+            "taxa": 0.811
+          },
+          "procedimento/regras": {
+            "acoes": 417,
+            "certas": 368,
+            "taxa": 0.882
+          }
+        },
+        "parcela_da_contribuicao": {
+          "chave": {
+            "rede": 0.137,
+            "regras": 0.683,
+            "plastica": 0.179
+          },
+          "procedimento": {
+            "rede": 0.207,
+            "regras": 0.75,
+            "plastica": 0.043
+          }
+        },
+        "cada_fonte_sozinha": {
+          "chave/plastica": {
+            "opina": 955,
+            "concorda": 0,
+            "concorda_certas": 0,
+            "discorda": 955,
+            "discorda_certas": 503,
+            "sozinha_certas": 0,
+            "acerto_sozinha": 0.0
+          },
+          "chave/rede": {
+            "opina": 955,
+            "concorda": 702,
+            "concorda_certas": 386,
+            "discorda": 253,
+            "discorda_certas": 117,
+            "sozinha_certas": 67,
+            "acerto_sozinha": 0.474
+          },
+          "chave/regras": {
+            "opina": 611,
+            "concorda": 419,
+            "concorda_certas": 302,
+            "discorda": 192,
+            "discorda_certas": 99,
+            "sozinha_certas": 11,
+            "acerto_sozinha": 0.512
+          },
+          "procedimento/plastica": {
+            "opina": 848,
+            "concorda": 42,
+            "concorda_certas": 27,
+            "discorda": 806,
+            "discorda_certas": 679,
+            "sozinha_certas": 1,
+            "acerto_sozinha": 0.033
+          },
+          "procedimento/rede": {
+            "opina": 853,
+            "concorda": 753,
+            "concorda_certas": 673,
+            "discorda": 100,
+            "discorda_certas": 38,
+            "sozinha_certas": 30,
+            "acerto_sozinha": 0.824
+          },
+          "procedimento/regras": {
+            "opina": 775,
+            "concorda": 739,
+            "concorda_certas": 664,
+            "discorda": 36,
+            "discorda_certas": 15,
+            "sozinha_certas": 13,
+            "acerto_sozinha": 0.874
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.85,
+        "tarefas": 180,
+        "acoes": {
+          "procedimento": {
+            "acoes": 884,
+            "certas": 760,
+            "taxa": 0.86
+          },
+          "chave": {
+            "acoes": 982,
+            "certas": 557,
+            "taxa": 0.567
+          }
+        },
+        "fonte_decisiva": {
+          "chave/plastica": {
+            "acoes": 214,
+            "certas": 120,
+            "taxa": 0.561
+          },
+          "chave/rede": {
+            "acoes": 419,
+            "certas": 136,
+            "taxa": 0.325
+          },
+          "chave/regras": {
+            "acoes": 349,
+            "certas": 301,
+            "taxa": 0.862
+          },
+          "procedimento/plastica": {
+            "acoes": 8,
+            "certas": 2,
+            "taxa": 0.25
+          },
+          "procedimento/rede": {
+            "acoes": 394,
+            "certas": 311,
+            "taxa": 0.789
+          },
+          "procedimento/regras": {
+            "acoes": 482,
+            "certas": 447,
+            "taxa": 0.927
+          }
+        },
+        "parcela_da_contribuicao": {
+          "procedimento": {
+            "rede": 0.406,
+            "regras": 0.567,
+            "plastica": 0.027
+          },
+          "chave": {
+            "rede": 0.215,
+            "regras": 0.44,
+            "plastica": 0.346
+          }
+        },
+        "cada_fonte_sozinha": {
+          "chave/plastica": {
+            "opina": 982,
+            "concorda": 0,
+            "concorda_certas": 0,
+            "discorda": 982,
+            "discorda_certas": 557,
+            "sozinha_certas": 0,
+            "acerto_sozinha": 0.0
+          },
+          "chave/rede": {
+            "opina": 982,
+            "concorda": 690,
+            "concorda_certas": 385,
+            "discorda": 292,
+            "discorda_certas": 172,
+            "sozinha_certas": 27,
+            "acerto_sozinha": 0.42
+          },
+          "chave/regras": {
+            "opina": 812,
+            "concorda": 533,
+            "concorda_certas": 423,
+            "discorda": 279,
+            "discorda_certas": 115,
+            "sozinha_certas": 111,
+            "acerto_sozinha": 0.658
+          },
+          "procedimento/plastica": {
+            "opina": 863,
+            "concorda": 38,
+            "concorda_certas": 34,
+            "discorda": 825,
+            "discorda_certas": 705,
+            "sozinha_certas": 2,
+            "acerto_sozinha": 0.042
+          },
+          "procedimento/rede": {
+            "opina": 884,
+            "concorda": 685,
+            "concorda_certas": 599,
+            "discorda": 199,
+            "discorda_certas": 161,
+            "sozinha_certas": 6,
+            "acerto_sozinha": 0.684
+          },
+          "procedimento/regras": {
+            "opina": 857,
+            "concorda": 822,
+            "concorda_certas": 725,
+            "discorda": 35,
+            "discorda_certas": 13,
+            "sozinha_certas": 20,
+            "acerto_sozinha": 0.869
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.9666666666666667,
+        "tarefas": 90,
+        "acoes": {
+          "procedimento": {
+            "acoes": 260,
+            "certas": 220,
+            "taxa": 0.846
+          },
+          "chave": {
+            "acoes": 122,
+            "certas": 114,
+            "taxa": 0.934
+          }
+        },
+        "fonte_decisiva": {
+          "chave/plastica": {
+            "acoes": 20,
+            "certas": 20,
+            "taxa": 1.0
+          },
+          "chave/rede": {
+            "acoes": 48,
+            "certas": 42,
+            "taxa": 0.875
+          },
+          "chave/regras": {
+            "acoes": 54,
+            "certas": 52,
+            "taxa": 0.963
+          },
+          "procedimento/plastica": {
+            "acoes": 1,
+            "certas": 0,
+            "taxa": 0.0
+          },
+          "procedimento/rede": {
+            "acoes": 145,
+            "certas": 120,
+            "taxa": 0.828
+          },
+          "procedimento/regras": {
+            "acoes": 114,
+            "certas": 100,
+            "taxa": 0.877
+          }
+        },
+        "parcela_da_contribuicao": {
+          "procedimento": {
+            "rede": 0.108,
+            "regras": 0.886,
+            "plastica": 0.006
+          },
+          "chave": {
+            "rede": 0.141,
+            "regras": 0.364,
+            "plastica": 0.494
+          }
+        },
+        "cada_fonte_sozinha": {
+          "chave/plastica": {
+            "opina": 122,
+            "concorda": 0,
+            "concorda_certas": 0,
+            "discorda": 122,
+            "discorda_certas": 114,
+            "sozinha_certas": 0,
+            "acerto_sozinha": 0.0
+          },
+          "chave/rede": {
+            "opina": 122,
+            "concorda": 92,
+            "concorda_certas": 85,
+            "discorda": 30,
+            "discorda_certas": 29,
+            "sozinha_certas": 2,
+            "acerto_sozinha": 0.713
+          },
+          "chave/regras": {
+            "opina": 112,
+            "concorda": 90,
+            "concorda_certas": 86,
+            "discorda": 22,
+            "discorda_certas": 20,
+            "sozinha_certas": 1,
+            "acerto_sozinha": 0.777
+          },
+          "procedimento/plastica": {
+            "opina": 199,
+            "concorda": 16,
+            "concorda_certas": 8,
+            "discorda": 183,
+            "discorda_certas": 158,
+            "sozinha_certas": 0,
+            "acerto_sozinha": 0.04
+          },
+          "procedimento/rede": {
+            "opina": 260,
+            "concorda": 247,
+            "concorda_certas": 213,
+            "discorda": 13,
+            "discorda_certas": 7,
+            "sozinha_certas": 4,
+            "acerto_sozinha": 0.835
+          },
+          "procedimento/regras": {
+            "opina": 233,
+            "concorda": 217,
+            "concorda_certas": 198,
+            "discorda": 16,
+            "discorda_certas": 5,
+            "sozinha_certas": 5,
+            "acerto_sozinha": 0.871
+          }
+        }
+      }
+    },
+    "U-p": {
+      "treino_s": 1448.5,
+      "correcoes": 49554,
+      "regras": 712,
+      "pesos_da_combinacao": {
+        "rede": 0.6219,
+        "regra": 0.7245,
+        "regra_existe": 1.4452,
+        "plastica": 0.0
+      },
+      "nucleo": {
+        "decisoes": 51449,
+        "atualizacoes": 49554,
+        "fora_das_candidatas": 0
+      },
+      "pares_novos_com_chave": {
+        "sucesso": 0.8703703703703703,
+        "tarefas": 270,
+        "acoes": {
+          "chave": {
+            "acoes": 1042,
+            "certas": 529,
+            "taxa": 0.508
+          },
+          "procedimento": {
+            "acoes": 819,
+            "certas": 723,
+            "taxa": 0.883
+          }
+        },
+        "fonte_decisiva": {
+          "chave/rede": {
+            "acoes": 773,
+            "certas": 312,
+            "taxa": 0.404
+          },
+          "chave/regras": {
+            "acoes": 269,
+            "certas": 217,
+            "taxa": 0.807
+          },
+          "procedimento/rede": {
+            "acoes": 295,
+            "certas": 246,
+            "taxa": 0.834
+          },
+          "procedimento/regras": {
+            "acoes": 524,
+            "certas": 477,
+            "taxa": 0.91
+          }
+        },
+        "parcela_da_contribuicao": {
+          "chave": {
+            "rede": 0.111,
+            "regras": 0.889,
+            "plastica": 0.0
+          },
+          "procedimento": {
+            "rede": 0.115,
+            "regras": 0.885,
+            "plastica": 0.0
+          }
+        },
+        "cada_fonte_sozinha": {
+          "chave/rede": {
+            "opina": 1042,
+            "concorda": 905,
+            "concorda_certas": 449,
+            "discorda": 137,
+            "discorda_certas": 80,
+            "sozinha_certas": 33,
+            "acerto_sozinha": 0.463
+          },
+          "chave/regras": {
+            "opina": 670,
+            "concorda": 424,
+            "concorda_certas": 293,
+            "discorda": 246,
+            "discorda_certas": 122,
+            "sozinha_certas": 73,
+            "acerto_sozinha": 0.546
+          },
+          "procedimento/rede": {
+            "opina": 819,
+            "concorda": 752,
+            "concorda_certas": 697,
+            "discorda": 67,
+            "discorda_certas": 26,
+            "sozinha_certas": 21,
+            "acerto_sozinha": 0.877
+          },
+          "procedimento/regras": {
+            "opina": 762,
+            "concorda": 735,
+            "concorda_certas": 670,
+            "discorda": 27,
+            "discorda_certas": 13,
+            "sozinha_certas": 11,
+            "acerto_sozinha": 0.894
+          }
+        }
+      },
+      "cadeias_de_3": {
+        "sucesso": 0.7555555555555555,
+        "tarefas": 180,
+        "acoes": {
+          "procedimento": {
+            "acoes": 870,
+            "certas": 699,
+            "taxa": 0.803
+          },
+          "chave": {
+            "acoes": 1127,
+            "certas": 489,
+            "taxa": 0.434
+          }
+        },
+        "fonte_decisiva": {
+          "chave/rede": {
+            "acoes": 863,
+            "certas": 275,
+            "taxa": 0.319
+          },
+          "chave/regras": {
+            "acoes": 264,
+            "certas": 214,
+            "taxa": 0.811
+          },
+          "procedimento/rede": {
+            "acoes": 480,
+            "certas": 343,
+            "taxa": 0.715
+          },
+          "procedimento/regras": {
+            "acoes": 390,
+            "certas": 356,
+            "taxa": 0.913
+          }
+        },
+        "parcela_da_contribuicao": {
+          "procedimento": {
+            "rede": 0.212,
+            "regras": 0.788,
+            "plastica": 0.0
+          },
+          "chave": {
+            "rede": 0.19,
+            "regras": 0.81,
+            "plastica": 0.0
+          }
+        },
+        "cada_fonte_sozinha": {
+          "chave/rede": {
+            "opina": 1127,
+            "concorda": 919,
+            "concorda_certas": 362,
+            "discorda": 208,
+            "discorda_certas": 127,
+            "sozinha_certas": 7,
+            "acerto_sozinha": 0.327
+          },
+          "chave/regras": {
+            "opina": 943,
+            "concorda": 474,
+            "concorda_certas": 319,
+            "discorda": 469,
+            "discorda_certas": 156,
+            "sozinha_certas": 164,
+            "acerto_sozinha": 0.512
+          },
+          "procedimento/rede": {
+            "opina": 870,
+            "concorda": 688,
+            "concorda_certas": 552,
+            "discorda": 182,
+            "discorda_certas": 147,
+            "sozinha_certas": 6,
+            "acerto_sozinha": 0.641
+          },
+          "procedimento/regras": {
+            "opina": 737,
+            "concorda": 713,
+            "concorda_certas": 640,
+            "discorda": 24,
+            "discorda_certas": 9,
+            "sozinha_certas": 15,
+            "acerto_sozinha": 0.889
+          }
+        }
+      },
+      "treino": {
+        "sucesso": 0.9444444444444444,
+        "tarefas": 90,
+        "acoes": {
+          "procedimento": {
+            "acoes": 259,
+            "certas": 216,
+            "taxa": 0.834
+          },
+          "chave": {
+            "acoes": 147,
+            "certas": 113,
+            "taxa": 0.769
+          }
+        },
+        "fonte_decisiva": {
+          "chave/rede": {
+            "acoes": 97,
+            "certas": 67,
+            "taxa": 0.691
+          },
+          "chave/regras": {
+            "acoes": 50,
+            "certas": 46,
+            "taxa": 0.92
+          },
+          "procedimento/rede": {
+            "acoes": 136,
+            "certas": 116,
+            "taxa": 0.853
+          },
+          "procedimento/regras": {
+            "acoes": 123,
+            "certas": 100,
+            "taxa": 0.813
+          }
+        },
+        "parcela_da_contribuicao": {
+          "procedimento": {
+            "rede": 0.101,
+            "regras": 0.899,
+            "plastica": 0.0
+          },
+          "chave": {
+            "rede": 0.146,
+            "regras": 0.854,
+            "plastica": 0.0
+          }
+        },
+        "cada_fonte_sozinha": {
+          "chave/rede": {
+            "opina": 147,
+            "concorda": 130,
+            "concorda_certas": 99,
+            "discorda": 17,
+            "discorda_certas": 14,
+            "sozinha_certas": 5,
+            "acerto_sozinha": 0.707
+          },
+          "chave/regras": {
+            "opina": 137,
+            "concorda": 88,
+            "concorda_certas": 79,
+            "discorda": 49,
+            "discorda_certas": 29,
+            "sozinha_certas": 12,
+            "acerto_sozinha": 0.664
+          },
+          "procedimento/rede": {
+            "opina": 259,
+            "concorda": 236,
+            "concorda_certas": 205,
+            "discorda": 23,
+            "discorda_certas": 11,
+            "sozinha_certas": 7,
+            "acerto_sozinha": 0.819
+          },
+          "procedimento/regras": {
+            "opina": 227,
+            "concorda": 221,
+            "concorda_certas": 193,
+            "discorda": 6,
+            "discorda_certas": 3,
+            "sozinha_certas": 2,
+            "acerto_sozinha": 0.859
+          }
+        }
+      }
+    }
+  }
+}

@@ -146,3 +146,39 @@ Leitura (interpretação, não conclusão):
 **PU — a decisão conjunta supera a escada.** Medida principal: pares novos com chave. **Apoiada** se, nos dois mundos, U − P ≥ 0,03 e U − (U−p) ≥ 0,03, com cadeias de 3 U ≥ P − 0,05. **Refutada** se U ≤ P nos dois mundos. **Inconclusiva** no resto.
 
 Orçamento: os dois mundos em paralelo, dentro de 2 h. Se a medida do primeiro braço indicar que não cabe, as experiências são reduzidas antes de ver resultados, igualmente nos braços novos, e isso é registrado aqui.
+
+## 24/10/2026 — Resultado da fase 2 (PU)
+
+Código `c1f07b7`, PC de casa, semente 0, 6.000 experiências por braço, os dois mundos em paralelo, avaliação sem demonstração. Registros: `nucleo.json` e `nucleo-decisoes-<braço>.jsonl.gz` em `experiments/<mundo>/diagnostics/rede-plastica/`. Cerca de 50 min.
+
+| | A (fase 1) | P (fase 1) | **U — núcleo completo** | U−p — núcleo sem a rede plástica |
+|---|---|---|---|---|
+| **v3-taxonomia:** pares novos com chave | 0,807 | 0,881 | **0,970** | 0,807 |
+| cadeias de 3 | 0,672 | 0,867 | **0,898** | 0,439 |
+| treino | 0,933 | 0,933 | **0,989** | 0,911 |
+| pesos aprendidos (rede · regra · regra existe · plástica) | — | — | 0,47 · 0,76 · −0,06 · **4,38** | 0,67 · **0,07** · 0,53 · — |
+| **v3-atualidades:** pares novos com chave | 0,841 | **0,881** | 0,837 | 0,870 |
+| cadeias de 3 | 0,678 | **0,872** | 0,850 | 0,756 |
+| treino | 0,956 | 0,967 | 0,967 | 0,944 |
+| pesos aprendidos | — | — | 0,62 · 0,81 · 0,60 · **4,54** | 0,62 · 0,72 · 1,45 · — |
+
+**PU inconclusiva** pela regra registrada. Na taxonomia, todos os critérios foram cumpridos: U − P = +0,089, U − (U−p) = +0,163, e as cadeias não caíram. Nas atualidades, U ficou **abaixo** de P (−0,044) e de U−p.
+
+**Contabilidade das decisões, nos pares novos** (registrada pelo núcleo):
+
+| | Taxonomia, U | Atualidades, U |
+|---|---|---|
+| Parcela da contribuição nas escolhas de chave (rede · regras · plástica) | 16% · 50% · 34% | 14% · 68% · 18% |
+| Escolhas de chave decididas por cada fonte: quantas · acerto | regras 307 · **0,90**; plástica 127 · 0,84; rede 250 · 0,75 | regras 286 · 0,65; plástica 195 · **0,52**; rede 474 · 0,46 |
+| Procedimentos decididos por cada fonte: quantos · acerto | regras 478 · 0,90; rede 427 · 0,85 | regras 417 · 0,88; rede 417 · 0,81 |
+
+(A escolha "sozinha" da rede plástica não tem sentido próprio: ela só informa relações entre chave e fechadura, não sabe executar procedimentos. O registro confirma isso: sozinha, nunca acertaria.)
+
+Leitura (interpretação, não conclusão):
+
+- **A combinação funciona quando a evidência relacional é clara.** Na taxonomia, o núcleo aprendeu a confiar muito na rede plástica (peso 4,4) e acertou 97% dos pares novos e 90% das cadeias: a melhor marca do projeto nesses grupos. As regras continuaram decidindo a maior parte e com o maior acerto.
+- **Nas atualidades, a rede plástica decidiu chaves mal no lugar** (0,52), embora sozinha preveja 0,87 (experimento 1). Causa provável: para *pegar* uma chave, o grau usa a fechadura mais compatível entre **todas** as visíveis, e um país costuma pertencer a várias organizações. A chave certa para uma fechadura de distração leva ao passo errado. Falta ligar o grau à fechadura que importa para o objetivo, o mesmo problema da fase 1, agora amplificado pelo peso alto.
+- **Pesos globais são um defeito do desenho:** um único conjunto de pesos para todas as situações. Sem a rede plástica, na taxonomia, as regras erravam muito nas chaves; o núcleo baixou o peso delas quase a zero (0,07) e passou a confiar no Transformer **também nos procedimentos**, que despencaram (cadeias de 0,67 para 0,44). É a lição da ponte v1 aparecendo de novo. A promessa era aprender em quem confiar **em cada tipo de situação**; a implementação aprendeu um peso só.
+- O registro de contribuições cumpriu o papel: foi ele que permitiu localizar os dois problemas acima.
+
+**Melhorias indicadas pelos dados, para a próxima rodada:** (1) pesos por contexto: no mínimo, separados por tipo de ação, para a confiança nas regras de chave não arrastar a dos procedimentos; (2) grau da rede plástica ligado ao objetivo: ao pegar uma chave, usar a fechadura que bloqueia o caminho até o objetivo, e não a mais compatível de todas; (3) calibrar a escala do grau (temperatura), para o peso não precisar ficar tão alto. 1 semente: sinal de direção.
