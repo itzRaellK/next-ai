@@ -183,6 +183,8 @@ class AbstractionEngine:
         self.plastic_every = 50  # experiências entre atualizações da tabela de notas (invalida o cache)
         self._plastic_table: dict[tuple[int, int], float] = {}
         self._plastic_tokens: set[int] = set()
+        self.plastic_keys: set[int] = set()   # IDs vistos como chave e como fechadura nos destrancar do professor
+        self.plastic_locks: set[int] = set()
         self._plastic_calls = 0
         if memory is not None:
             memory.attach(self)
@@ -265,6 +267,8 @@ class AbstractionEngine:
             key, lock, others = found
             self.plastic.observe(key, lock, others)
             self._plastic_tokens.update([key, lock, *others])
+            self.plastic_keys.update([key, *others])
+            self.plastic_locks.add(lock)
         self._plastic_calls += 1
         if self._plastic_calls % self.plastic_every == 0:
             self.refresh_plastic()
@@ -442,7 +446,7 @@ class AbstractionEngine:
             "mmn": self.mmn.snapshot() if self.mmn is not None else None,
             "bridge": self.bridge.snapshot() if self.bridge is not None else None,
             "plastic": (self.plastic.snapshot(), dict(self._plastic_table), set(self._plastic_tokens),
-                        self._plastic_calls) if self.plastic is not None else None,
+                        self._plastic_calls, set(self.plastic_keys), set(self.plastic_locks)) if self.plastic is not None else None,
         }
 
     def restore(self, state: object) -> None:
@@ -460,9 +464,10 @@ class AbstractionEngine:
         if self.bridge is not None:
             self.bridge.restore(state["bridge"])
         if self.plastic is not None:
-            network, table, tokens, calls = state["plastic"]
+            network, table, tokens, calls, keys, locks = state["plastic"]
             self.plastic.restore(network)
             self._plastic_table, self._plastic_tokens, self._plastic_calls = dict(table), set(tokens), calls
+            self.plastic_keys, self.plastic_locks = set(keys), set(locks)
             self.version += 1  # as notas podem ter mudado: as características em cache deixam de valer
 
     # ------------------------------------------------------------------

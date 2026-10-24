@@ -6,6 +6,9 @@
     ensaio (PP2): o motor acoplado recebe a rede como predicado candidato. Braços A
         (acoplado atual), P (com a rede plástica) e E (com a embaralhada), avaliados sem
         demonstração, como no plano 10.
+    nucleo (PU, fase 2): o núcleo de decisão conjunta combina motor, Transformer e rede
+        plástica numa única resposta. Braços U (completo) e U-p (sem a rede plástica),
+        com o registro de quem contribuiu com o quê em cada decisão.
 
 O mundo vem da variável NEXT_AI_WORLD (v3-taxonomia ou v3-atualidades):
 
@@ -19,12 +22,17 @@ import gzip
 import json
 import time
 
+from collections import defaultdict
+
 from next_ai.abstraction.baseline import BaselineConfig, TransformerLearner
+from next_ai.abstraction.core import CoreConfig, UnifiedCore
 from next_ai.abstraction.engine import AbstractionEngine, EngineConfig, Perception
 from next_ai.abstraction.plastic import PlasticConfig, PlasticNetwork, unlock_example
-from next_ai.abstraction.protocol import ROOT, ProtocolConfig, code_version, demonstration, external_tasks, machine_info
+from next_ai.abstraction.protocol import (
+    ROOT, ProtocolConfig, code_version, decode_action, demonstration, external_tasks, machine_info,
+)
 from next_ai.abstraction.world import (
-    CONTAINER_KINDS, FAMILIES, WORLD_VERSION, Rules, Vocabulary, World, pattern_symbol, sample_tasks,
+    CONTAINER_KINDS, FAMILIES, WORLD_VERSION, Rules, Vocabulary, World, pattern_symbol, sample_tasks, solve, solve_from,
 )
 from next_ai.live import LiveRun
 from scripts.run_bridge_v1_test import evaluate, train
@@ -156,14 +164,131 @@ def rehearsal(args) -> None:
     print("Registros em", DIRECTORY)
 
 
+def approaches(world, action, plan) -> bool:
+    """A ação aproxima da solução? (Só para avaliar; o aprendiz não vê isto.)"""
+    after = world.copy()
+    after.step(action)
+    if after.success:
+        return True
+    if after.done or plan is None:
+        return False
+    rest = solve_from(after)
+    return rest is not None and len(rest) == len(plan) - 1
+
+
+def evaluate_core(core, vocab, tasks, rules, arm, log) -> dict:
+    """Sucesso e, por decisão, quem contribuiu com o quê: tipo, fonte decisiva, concordância de cada fonte."""
+    core.recording, core.trace = True, []
+    wins = 0
+    by_type = defaultdict(lambda: {"acoes": 0, "certas": 0})
+    decisive = defaultdict(lambda: {"acoes": 0, "certas": 0})
+    agree = defaultdict(lambda: {"opina": 0, "concorda": 0, "concorda_certas": 0, "discorda": 0,
+                                 "discorda_certas": 0, "sozinha_certas": 0})
+    contribution = defaultdict(lambda: defaultdict(float))
+    for number, task in enumerate(tasks):
+        world = World(task, rules, 2 * len(solve(task, rules)))
+        observed = vocab.encode(world.reset())
+        while not world.done:
+            ids = core.act(list(observed))
+            entry = core.trace[-1]
+            action = decode_action(vocab, ids)
+            if action is None:
+                observed += vocab.encode(world.fail_step())
+                continue
+            target = task.objects[action[1]] if action[1] < len(task.objects) else None
+            is_key = action[0] == "unlock" or (action[0] == "take" and target is not None and target.kind == "key")
+            kind = "chave" if is_key else "procedimento"
+            plan = solve_from(world)
+            good = approaches(world, action, plan)
+            by_type[kind]["acoes"] += 1
+            by_type[kind]["certas"] += good
+            source = entry["decisiva"] or "empate"
+            decisive[(kind, source)]["acoes"] += 1
+            decisive[(kind, source)]["certas"] += good
+            for s, value in entry["contribuicao"].items():
+                contribution[kind][s] += abs(value)
+            for s, same in entry["concorda"].items():
+                if same is None:
+                    continue
+                stats = agree[(kind, s)]
+                stats["opina"] += 1
+                if same:
+                    stats["concorda"] += 1
+                    stats["concorda_certas"] += good
+                else:
+                    stats["discorda"] += 1
+                    stats["discorda_certas"] += good
+                    solo = decode_action(vocab, core.engine.perception_ids(entry["sozinha"][s]))
+                    if solo is not None:
+                        stats["sozinha_certas"] += approaches(world, solo, plan)
+            log.write(json.dumps({"braco": arm, "tarefa": number, "familia": task.family, "tipo": kind, "aproximou": good,
+                                  "decisiva": source, "margem": round(entry["margem"], 3),
+                                  "contribuicao": {k: round(v, 3) for k, v in entry["contribuicao"].items()},
+                                  "concorda": entry["concorda"]}, ensure_ascii=False) + "\n")
+            observed += vocab.encode(world.step(action))
+        wins += world.success
+    core.recording, core.trace = False, []
+    total = {kind: sum(v.values()) or 1.0 for kind, v in contribution.items()}
+    return {
+        "sucesso": wins / len(tasks), "tarefas": len(tasks),
+        "acoes": {k: dict(v, taxa=round(v["certas"] / v["acoes"], 3)) for k, v in by_type.items()},
+        "fonte_decisiva": {f"{k}/{s}": dict(v, taxa=round(v["certas"] / v["acoes"], 3)) for (k, s), v in sorted(decisive.items())},
+        "parcela_da_contribuicao": {k: {s: round(v / total[k], 3) for s, v in c.items()} for k, c in contribution.items()},
+        "cada_fonte_sozinha": {f"{k}/{s}": dict(v, acerto_sozinha=round((v["concorda_certas"] + v["sozinha_certas"]) / v["opina"], 3))
+                               for (k, s), v in sorted(agree.items()) if v["opina"]},
+    }
+
+
+def unified(args) -> None:
+    vocab, rules = Vocabulary(0), Rules.default()
+    config = replace(ProtocolConfig(), eval_tasks_per_family=args.tasks)
+    sets = {
+        "pares_novos_com_chave": [t for f in keyed_families(rules) for t in external_tasks(config, "new_pattern", f)],
+        "cadeias_de_3": [t for f in FAMILIES["chain3"] for t in external_tasks(config, "chain3", f)],
+        "treino": [t for f in FAMILIES["train"] for t in external_tasks(config, "train", f)][::5],
+    }
+    arms = {"U": ("rede", "regras", "plastica"), "U-p": ("rede", "regras")}
+    if args.arms:
+        arms = {a: arms[a] for a in args.arms.split(",")}
+    result = {"experimento": "nucleo", "world_version": WORLD_VERSION, "seed": args.seed, "experiences": args.experiences,
+              "code": code_version(), "machine": machine_info(), "bracos": {}}
+    DIRECTORY.mkdir(parents=True, exist_ok=True)
+    with LiveRun(f"nucleo-{WORLD_VERSION}-s{args.seed}", stages=[f"Braço {a}" for a in arms],
+                 total=args.experiences, budget_s=7200) as live:
+        for stage, (arm, sources) in enumerate(arms.items()):
+            live.stage(stage)
+            began = time.perf_counter()
+            engine = make(args.seed, vocab, "plastica" if "plastica" in sources else None)
+            core = UnifiedCore(engine, CoreConfig(sources=sources))
+            run = train(core, args.seed, args.experiences, live)
+            if engine.plastic is not None:
+                engine.refresh_plastic()
+            data = {"treino_s": round(time.perf_counter() - began, 1), "correcoes": run.teacher_queries,
+                    "regras": len(engine.units), "pesos_da_combinacao": core.weights(), "nucleo": dict(core.stats)}
+            with gzip.open(DIRECTORY / f"nucleo-decisoes-{arm}.jsonl.gz", "wt", encoding="utf-8") as log:
+                for name, tasks in sets.items():
+                    data[name] = evaluate_core(core, vocab, tasks, rules, arm, log)
+            result["bracos"][arm] = data
+            live.log(f"{arm}: pares novos {data['pares_novos_com_chave']['sucesso']:.2f}, treino {data['treino_s'] / 60:.1f} min")
+            (DIRECTORY / f"nucleo{args.tag}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+                                                             encoding="utf-8", newline="\n")
+        live.end("ok", **{f"pares_novos_{a}": result["bracos"][a]["pares_novos_com_chave"]["sucesso"] for a in result["bracos"]})
+    for arm, data in result["bracos"].items():
+        print(f"== {arm}: " + ", ".join(f"{name} {data[name]['sucesso']:.2f}" for name in sets)
+              + f"  (treino {data['treino_s'] / 60:.1f} min; pesos {data['pesos_da_combinacao']})")
+    print("Registros em", DIRECTORY)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("experimento", choices=("previsao", "ensaio"))
+    parser.add_argument("experimento", choices=("previsao", "ensaio", "nucleo"))
+    parser.add_argument("--arms", default="", help="só no nucleo: braços separados por vírgula (padrão: todos)")
+    parser.add_argument("--tag", default="", help="sufixo do arquivo de resumo do nucleo")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--experiences", type=int, default=6000)
     parser.add_argument("--tasks", type=int, default=30)
     args = parser.parse_args()
-    (prediction if args.experimento == "previsao" else rehearsal)(args)
+    {"previsao": prediction, "ensaio": rehearsal, "nucleo": unified}[args.experimento](args)
 
 
 if __name__ == "__main__":
