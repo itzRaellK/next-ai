@@ -6,6 +6,16 @@ Registrado em 23/10/2026 (decisão 029). **É direção de pesquisa para depois 
 
 A rede neural, o motor de abstrações e a memória devem colaborar no aprendizado, **sem que um mecanismo precise substituir as competências do outro**.
 
+**Ideia central (23/10/2026):** a intenção não é apenas uma IA que armazena mais conhecimento, mas um sistema cuja própria organização neural e simbólica evolua com aquilo que aprende. A direção matemática está documentada; falta descobrir experimentalmente se ela produz essa capacidade.
+
+| Parte | Papel |
+|---|---|
+| Motor de abstrações | Verifica e executa conhecimentos |
+| Transformer | Aprende representações neurais (pesos lentos) |
+| Rede associativa plástica (futura) | Desenvolve conexões que se ajustam com a experiência, sem substituir as anteriores |
+
+Conexões aprendidas não são automaticamente consideradas conhecimento verdadeiro: passam pela validação experimental do motor.
+
 ## O que os experimentos mostraram, e o que não mostraram
 
 - **Ponte v0:** PN1 inconclusiva. Houve ganho, mas o controle embaralhado empatou, e o ganho é atribuível ao efeito da ponte no treino.
@@ -62,6 +72,7 @@ Experiência → mudança dos pesos rápidos → hipótese de relação → veri
 
 - **O que a rede plástica deve prever.** Não ações (seria outra política competindo com o motor), mas **relações ou consequências** entre objetos e eventos. Exemplo: no v3-taxonomia, prever a compatibilidade de pares inéditos antes de qualquer demonstração deles.
 - **Um contrato para conceitos e relações candidatos**, diferente das regras executáveis atuais. Hoje o motor não representa livremente novos predicados; sem esse contrato, a rede pode descobrir uma regularidade que o motor não tem como expressar.
+- **O que fica nos pesos rápidos e o que merece consolidação nos pesos lentos.** Pergunta acrescentada pelo revisor e considerada fundamental para investigar aprendizado contínuo e esquecimento: que critério decide se uma associação continua provisória, é descartada pelo decaimento $\lambda$ ou é consolidada? Candidatos a investigar, sem decisão: sobreviver à verificação do motor, utilidade repetida em previsão e transferência, e ausência de interferência nas competências já consolidadas (medida por replay e testes de retenção).
 - **Os quatro problemas difíceis:** atribuição de crédito (qual conexão contribuiu), estabilidade (aprender sem destruir competências; a perda de plasticidade em sequências longas de tarefas é documentada), abstração (distinguir associação acidental de relação reutilizável) e consolidação (quando a experiência muda só a memória rápida e quando merece mudar conhecimento duradouro).
 
 ## Investigação proposta, em etapas (H1 congelada e separada)
@@ -70,7 +81,9 @@ Experiência → mudança dos pesos rápidos → hipótese de relação → veri
 2. **Ligação com a memória episódica:** experiências atualizam as associações, com persistência e recuperação controladas.
 3. **Ligação com as abstrações:** a rede propõe conceitos e relações candidatos, **sem interferir nas ações**; o acoplado continua executando como antes.
 4. **Validação pelo motor:** verificar as propostas com evidências e medir previsão, transferência e retenção.
-5. **Consolidação neural:** só então investigar se o conhecimento verificado pode orientar os pesos lentos sem esquecimento.
+5. **Consolidação neural:** só então investigar se o conhecimento verificado pode orientar os pesos lentos sem esquecimento, e com que critério uma associação passa dos pesos rápidos para os lentos.
+
+Depois de H1, este documento vira um plano experimental próprio em `docs/attack-plans/`.
 
 **Primeiro experimento (rede pequena, dimensão 128, matriz plástica fora do caminho de decisão):**
 
