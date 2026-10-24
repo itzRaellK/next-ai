@@ -14,6 +14,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 ## Pesquisa
 
 - [Avaliação formal de H1 — roteiro do avaliador separado](plans/avaliacao-formal-h1.md): o que está congelado, os comandos e como ler o resultado (decisão 028).
+- [Rede associativa plástica](plans/rede-associativa-plastica.md): direção para depois de H1; rede de pesos rápidos que aprende em paralelo ao motor, três formas de ligação entre rede, memória e motor, e o primeiro experimento proposto (decisão 029).
 - [Formação de abstrações](plans/formacao-de-abstracoes.md): princípios, unidade de três faces, hipóteses H1 a H5, precedentes, protocolo registrado e referência.
 - [Parecer do agente local de 22/10/2026](plans/parecer-2026-10-22.md): estrutura, resultados, testes e perguntas para o revisor, cobrindo o motor, o plano 08, o diagnóstico e o controle com memória.
 - [Parecer do revisor de 23/10/2026](plans/parecer-revisor-2026-10-23.md): leitura do ensaio de H1, pontos de cuidado e resposta sobre o contrato de `protocol.decide`.
@@ -30,7 +31,7 @@ Aqui ficam ideias, decisões, planos, experimentos, resultados e incidentes. Pro
 | Plano | Estado |
 |---|---|
 | [04 — Formação de abstrações](attack-plans/04-formacao-de-abstracoes.md) | **Ativo.** Emenda de 90 min e 16.000 experiências aprovada (decisão 025); referência robusta nos dois PCs; ensaio de H1 feito no PC do trabalho (5 sementes) e no de casa (1 semente), sem validade formal; próxima entrega: congelamento e avaliação formal com avaliador separado |
-| [10 — Ponte neural](attack-plans/10-ponte-neural.md) | Em andamento: v0 concluída (PN1 inconclusiva); ponte sempre ativa (v1) implementada, teste ainda não rodado |
+| [10 — Ponte neural](attack-plans/10-ponte-neural.md) | Encerrado (decisão 029): PN1 inconclusiva (v0); PN2 refutada nas condições testadas (v1) |
 | [09 — Mundo fora do padrão](attack-plans/09-mundo-fora-do-padrao.md) | Encerrado por enquanto: v3-taxonomia com dados reais; P2 apoiada; acoplado instrumentado (1 semente) |
 | [08 — Rede Morfogênica de Memória](attack-plans/08-memoria-morfogenica.md) | Concluído: camada de ligações funciona sem mudar o motor; M1 a M3 refutadas |
 | [05 — Cubo ao vivo](attack-plans/05-cubo-ao-vivo.md) | Concluído: janela que acompanha testes e treinos |

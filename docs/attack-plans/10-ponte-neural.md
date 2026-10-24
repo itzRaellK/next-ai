@@ -2,7 +2,7 @@
 
 Data de criação: 23/10/2026.
 
-Estado: **v0 concluída em 23/10/2026** (PN1 inconclusiva); a ponte sempre ativa (v1) segue como experimento novo neste plano. Branch `research/ponte-neural` a partir de `4408bb2`. A avaliação formal de H1 continua na `research/morphogenic-memory`, intacta (desde a decisão 027, as branches de pesquisa foram consolidadas nesta, e H1 segue aqui). Origem: proposta da [ponte neural–memória](../plans/direcao-simbolos-e-relacoes.md#continuação-ponte-neuralmemória-e-plasticidade-guiada-por-conceitos), que o usuário pediu para experimentar agora, com dados reais de atualidades e registros que expliquem cada decisão. Teste de no máximo 2 h.
+Estado: **encerrado em 23/10/2026** (decisão 029): v0 com PN1 inconclusiva; v1 com PN2 refutada nas condições testadas. Sem ponte v2 agora. Continuação proposta em [rede-associativa-plastica.md](../plans/rede-associativa-plastica.md), para depois de H1. Histórico: v0 concluída em 23/10/2026; a ponte sempre ativa (v1) seguiu como experimento novo neste plano. Branch `research/ponte-neural` a partir de `4408bb2`. A avaliação formal de H1 continua na `research/morphogenic-memory`, intacta (desde a decisão 027, as branches de pesquisa foram consolidadas nesta, e H1 segue aqui). Origem: proposta da [ponte neural–memória](../plans/direcao-simbolos-e-relacoes.md#continuação-ponte-neuralmemória-e-plasticidade-guiada-por-conceitos), que o usuário pediu para experimentar agora, com dados reais de atualidades e registros que expliquem cada decisão. Teste de no máximo 2 h.
 
 ## Objetivo
 
@@ -146,3 +146,10 @@ Leitura (interpretação, não conclusão):
 - **Tirar das regras a decisão direta custa caro.** No A, as regras executam os procedimentos com 0,89 de acerto. Na ponte, a mesma informação passa pela rede e cai para 0,71, e as cadeias de 3 desabam (0,68 → 0,22). As regras são mais confiáveis como **executoras** do que como **informação** para a rede.
 - Combinado com a v0 (PN1 inconclusiva, ganho atribuível ao efeito no treino), a direção "integrar a memória de regras dentro da representação neural", nesta forma, não se sustentou. A divisão de trabalho do acoplado (regras executam, rede cobre o resto) continua a melhor configuração medida.
 - 1 semente: sinal de direção, como registrado.
+
+## 23/10/2026 — Encerramento (decisão 029)
+
+- Plano encerrado por enquanto; nenhuma ponte v2. Resultados negativos, controles e registros de decisões ficam preservados.
+- **Alcance das conclusões:** a PN2 vale só para a configuração e a semente avaliadas. Os experimentos mostram que as pontes v0 e v1, nas configurações testadas, não produziram a vantagem pretendida; **não** mostram que uma ligação entre rede e memória nunca possa passar pelo caminho de decisão, nem refutam a aprendizagem bidirecional entre rede e motor.
+- A ponte sem conteúdo (0,73) indica que parte da perda vem da própria integração (arquitetura e fluxo de decisão), não só dos vetores.
+- Próximo: avaliação formal de H1 com o código congelado. Depois, a direção registrada em [rede-associativa-plastica.md](../plans/rede-associativa-plastica.md).

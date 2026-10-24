@@ -284,6 +284,15 @@ Data: 23/10/2026. Estado: confirmado pelo usuário ("fechar os pontos"), antes d
 - **Orçamento da memória:** 2 vizinhos, congelados (84 min em casa, 56 a 64 min no trabalho). Execução formal em sequência, com o PC dedicado e o cubo fechado. Passou de 90 min: `orcamento excedido`, sem repetir nem trocar para 1 vizinho.
 - **Avaliador separado:** segue o [roteiro](plans/avaliacao-formal-h1.md), que define a escolha e a guarda da semente, os comandos, a leitura do resultado e a publicação, inclusive de falhas.
 
+## 029 — Encerramento do plano 10 e direção da rede associativa plástica
+
+Data: 23/10/2026. Estado: confirmado pelo usuário, a partir da orientação do revisor. Só documentação; o código congelado de H1 não muda.
+
+- **Plano 10 encerrado por enquanto**, sem ponte v2. A PN1 (v0) ficou inconclusiva, e a PN2 (v1) foi refutada nas condições testadas. As conclusões se limitam às configurações e à semente avaliadas e não constituem restrição arquitetural geral.
+- **Princípio adotado como orientação:** rede neural, motor e memória colaboram no aprendizado, sem que um mecanismo substitua as competências do outro.
+- **Direção registrada, para depois de H1** ([rede-associativa-plastica.md](plans/rede-associativa-plastica.md)): (1) memória corrigindo o motor, com a ressalva de que a proveniência sozinha não classifica regra inválida, não prioritária ou mudança do ambiente; (2) rede propondo, motor verificando; (3) motor ensinando a rede. A peça nova a investigar é uma rede associativa de pesos rápidos, com estado próprio, aprendendo em paralelo e fora do caminho de decisão no início.
+- Os quatro tipos de memória não viram módulos neurais independentes nesta fase. Ordem: H1 formal primeiro.
+
 ## Propostas aguardando definição
 
 - A emenda ao protocolo de 21/10/2026 (90 min e 16.000 experiências) foi aprovada na decisão 025.
