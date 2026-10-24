@@ -117,3 +117,32 @@ Leitura (interpretação, não conclusão):
 - **O controle embaralhado mostra que o conteúdo importa:** com associações erradas, o motor também usou o predicado (281 e 355 regras), mas sem ganho nos pares novos. A verificação do motor não impediu essas regras de existirem; elas só não ajudaram.
 - Ao contrário das pontes v0 e v1, a execução procedural não piorou: as regras de procedimento ficaram em 0,89.
 - 1 semente: sinal de direção. Próximo passo natural, se o usuário quiser: mais sementes, para separar o ganho real do ruído, sobretudo nas atualidades.
+
+## Fase 2 — Núcleo de decisão conjunta (registrado antes de implementar, 24/10/2026)
+
+**Pedido do usuário:** as peças não podem funcionar como cérebros separados, em que uma responde e a outra só entra quando a primeira desiste. Todas devem mandar informação para um núcleo central, que forma **uma única resposta**. E o núcleo deve **registrar** quem enviou o quê, com que grau e com que peso, para medir a contribuição de cada uma.
+
+**Como é hoje (escada):** regra confiável → responde sozinha; senão, o Transformer responde sozinho.
+
+**Desenho** (`next_ai/abstraction/core.py`, escolha técnica do agente, reversível):
+
+- **Candidatas:** todas as ações bem formadas sobre os objetos visíveis.
+- **Evidências de cada fonte, para cada candidata $a$:**
+  - **Transformer (pesos lentos):** $\log p_{\text{rede}}(a)$, a probabilidade da sequência de tokens da ação. Detalhada para os 3 tipos de ação mais prováveis e os 3 alvos de destrancar mais prováveis, por ramos do KV cache. As demais recebem um piso.
+  - **Motor (regras):** $\log(\varepsilon + \max_u \text{conf}(u))$ entre as regras que propõem $a$, mais um indicador de "alguma regra propõe".
+  - **Rede plástica (pesos rápidos):** **grau entre 0 e 1**, consultado **ao vivo** (a rede se atualiza a cada destrancar observado). Para destrancar a fechadura $L$ com a chave $K$: $p(K\mid L)$, o softmax das notas entre as chaves visíveis do mesmo tipo. Para pegar uma chave: o maior $p(K\mid L)$ entre as fechaduras visíveis. Neutro nas outras ações.
+- **Combinação:** $\text{nota}(a) = \sum_j w_j f_j(a)$, e a ação é a de maior nota. Os pesos $w$ são aprendidos a cada experiência (regressão logística multinomial sobre as candidatas), usando as correções do professor nos estados que o próprio núcleo visitou.
+- **Comunicação entre as peças:** a rede plástica também continua como condição nas regras do motor (fase 1, tabela a cada 50 experiências); o motor aprende com as mesmas experiências; o Transformer treina como sempre. Todas aprendem com cada experiência, cada uma na sua velocidade.
+- **Registro de cada decisão (auditoria):** a contribuição $w_j f_j$ de cada fonte para a ação escolhida; a ação que cada fonte escolheria sozinha; e a **fonte decisiva**, a de maior diferença de contribuição entre a escolhida e a segunda colocada. Agregados por tipo de decisão (chave ou procedimento), com o acerto de cada fonte quando concordam e quando discordam.
+
+**Braços** (mesmos mundos, semente 0, 6.000 experiências, avaliação sem demonstração):
+
+| Braço | O que é |
+|---|---|
+| U | Núcleo completo: regras + rede plástica + Transformer |
+| U−p | Núcleo sem a rede plástica (regras + Transformer combinados, sem escada) |
+| Referências | A (escada) e P (escada + predicado) da fase 1, já medidos com o mesmo código para esses aprendizes |
+
+**PU — a decisão conjunta supera a escada.** Medida principal: pares novos com chave. **Apoiada** se, nos dois mundos, U − P ≥ 0,03 e U − (U−p) ≥ 0,03, com cadeias de 3 U ≥ P − 0,05. **Refutada** se U ≤ P nos dois mundos. **Inconclusiva** no resto.
+
+Orçamento: os dois mundos em paralelo, dentro de 2 h. Se a medida do primeiro braço indicar que não cabe, as experiências são reduzidas antes de ver resultados, igualmente nos braços novos, e isso é registrado aqui.
