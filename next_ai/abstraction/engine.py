@@ -161,7 +161,7 @@ class AbstractionEngine:
     """Aprendiz com abstrações explícitas. Cumpre a interface `Learner` do protocolo."""
 
     def __init__(self, vocab: Vocabulary, config: EngineConfig = EngineConfig(), seed: int = 0, net=None,
-                 memory=None, bridge=None):
+                 memory=None, bridge=None, plastic=None):
         self.config = config
         self.perception = Perception(vocab)
         self.rng = random.Random(seed)
@@ -178,6 +178,12 @@ class AbstractionEngine:
         self.stats = {"proposals": 0, "accepted": 0, "created": 0, "revised": 0, "archived": 0}
         self.mmn = memory  # Rede Morfogênica de Memória (plano 08); None: o motor do plano 04
         self.bridge = bridge  # ponte neural (plano 10): só no acoplado, quando nenhuma regra é confiável
+        # Rede associativa plástica (plano 11): vira um predicado candidato; o motor decide se o usa.
+        self.plastic = plastic
+        self.plastic_every = 50  # experiências entre atualizações da tabela de notas (invalida o cache)
+        self._plastic_table: dict[tuple[int, int], float] = {}
+        self._plastic_tokens: set[int] = set()
+        self._plastic_calls = 0
         if memory is not None:
             memory.attach(self)
 
@@ -194,6 +200,8 @@ class AbstractionEngine:
             parts += ["mmn", self.mmn.label]
         if self.bridge is not None:
             parts += ["ponte-v1", self.bridge.config.mode] if getattr(self.bridge, "always", False) else ["ponte"]
+        if self.plastic is not None:
+            parts += ["plastica", self.plastic.config.mode]
         return "-".join(parts)
 
     # ------------------------------------------------------------------
@@ -225,7 +233,48 @@ class AbstractionEngine:
             mask |= self._bit(("dentro", "alvo", "parceiro"))
         if scene.parent.get(partner) == target:
             mask |= self._bit(("dentro", "parceiro", "alvo"))
+        if self._plastic_table:
+            if self._best_associated(scene, partner, target):
+                mask |= self._bit(("associa", "parceiro", "alvo"))
+            if self._best_associated(scene, target, partner):
+                mask |= self._bit(("associa", "alvo", "parceiro"))
         return mask
+
+    def _best_associated(self, scene: Scene, key: int, lock: int) -> bool:
+        """A rede plástica associa `key` a `lock` mais que a qualquer outro visível do mesmo tipo de `key`?"""
+        key_attrs, lock_attrs = scene.attrs[key], scene.attrs[lock]
+        if len(key_attrs) < 2 or len(lock_attrs) < 2:
+            return False
+        mine = self._plastic_table.get((key_attrs[1], lock_attrs[1]))
+        if mine is None or mine <= 0:
+            return False
+        for other, attrs in scene.attrs.items():
+            if other in (key, lock) or len(attrs) < 2 or attrs[0] != key_attrs[0]:
+                continue
+            if self._plastic_table.get((attrs[1], lock_attrs[1]), float("-inf")) >= mine:
+                return False
+        return True
+
+    def _plastic_observe(self, examples) -> None:
+        """Ensina a rede plástica com os destrancar do professor; atualiza a tabela de tempos em tempos."""
+        from next_ai.abstraction.plastic import unlock_example
+        for scene, action, _ in examples:
+            found = unlock_example(scene, action, self.perception.unlock)
+            if found is None:
+                continue
+            key, lock, others = found
+            self.plastic.observe(key, lock, others)
+            self._plastic_tokens.update([key, lock, *others])
+        self._plastic_calls += 1
+        if self._plastic_calls % self.plastic_every == 0:
+            self.refresh_plastic()
+
+    def refresh_plastic(self) -> None:
+        """Recalcula as notas da rede plástica; as características em cache deixam de valer."""
+        if self.plastic is None or not self._plastic_tokens:
+            return
+        self._plastic_table = self.plastic.table(sorted(self._plastic_tokens))
+        self.version += 1
 
     def features(self, scene: Scene):
         """(objetos visíveis, máscara de cada alvo, máscara de cada par alvo-parceiro)."""
@@ -375,6 +424,8 @@ class AbstractionEngine:
                 ids = wanted[position]
                 if ids and ids[0] in self.perception.actions and all(i in self.perception.slot_of for i in ids[1:]):
                     examples.append((scene, (ids[0], *(self.perception.slot_of[i] for i in ids[1:])), "correcao"))
+        if self.plastic is not None:
+            self._plastic_observe(examples)
         for scene, action, origin in examples:
             self._learn_example(scene, action, origin)
 
@@ -390,6 +441,8 @@ class AbstractionEngine:
             "net": self.net.snapshot() if self.net is not None else None,
             "mmn": self.mmn.snapshot() if self.mmn is not None else None,
             "bridge": self.bridge.snapshot() if self.bridge is not None else None,
+            "plastic": (self.plastic.snapshot(), dict(self._plastic_table), set(self._plastic_tokens),
+                        self._plastic_calls) if self.plastic is not None else None,
         }
 
     def restore(self, state: object) -> None:
@@ -406,6 +459,11 @@ class AbstractionEngine:
             self.mmn.restore(state["mmn"])
         if self.bridge is not None:
             self.bridge.restore(state["bridge"])
+        if self.plastic is not None:
+            network, table, tokens, calls = state["plastic"]
+            self.plastic.restore(network)
+            self._plastic_table, self._plastic_tokens, self._plastic_calls = dict(table), set(tokens), calls
+            self.version += 1  # as notas podem ter mudado: as características em cache deixam de valer
 
     # ------------------------------------------------------------------
     # Formação: testar, propor, revisar
@@ -624,7 +682,7 @@ class AbstractionEngine:
 
     def _bits_by_preference(self, mask: int) -> list[int]:
         """Condições estruturais antes de constantes: relações, marcas e histórico, depois atributos."""
-        order = {"igual": 0, "dentro": 0, "ultima": 1, "marca": 1, "sem-marca": 1, "revelado": 2, "atributo": 3}
+        order = {"igual": 0, "dentro": 0, "associa": 0, "ultima": 1, "marca": 1, "sem-marca": 1, "revelado": 2, "atributo": 3}
         found = []
         for literal, index in self.literal_bit.items():
             if mask >> index & 1:
@@ -658,6 +716,8 @@ class AbstractionEngine:
         def text(literal: tuple) -> str:
             if literal[0] == "igual":
                 return f"atributo {literal[1]} do alvo = atributo {literal[2]} do parceiro"
+            if literal[0] == "associa":
+                return f"a rede plástica associa o {literal[1]} (chave) ao {literal[2]} (fechadura) mais que qualquer outro do mesmo tipo"
             if literal[0] == "dentro":
                 return f"{literal[1]} estava dentro do {literal[2]}"
             role, kind, *rest = literal

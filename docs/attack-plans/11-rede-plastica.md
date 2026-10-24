@@ -60,9 +60,9 @@ Mesmos mundos, semente 0, **6.000 experiências por braço**, treino pelo caminh
 
 ## Etapas
 
-- [ ] 1. Rede plástica com testes (associação em uma escrita, encadeamento de dois passos, braços L e E, snapshot).
-- [ ] 2. Literal do motor, opcional, com testes (sem a rede, nada muda; o motor continua sem ler nomes de símbolos).
-- [ ] 3. Script dos dois experimentos, com registros.
+- [x] 1. Rede plástica com testes (associação em uma escrita, encadeamento de dois passos, braços L e E, snapshot).
+- [x] 2. Literal do motor, opcional, com testes (sem a rede, nada muda; o motor continua sem ler nomes de símbolos).
+- [x] 3. Script dos dois experimentos, com registros ([run_plastic_test.py](../../scripts/run_plastic_test.py)).
 - [ ] 4. Experimento 1 e veredito de PP1.
 - [ ] 5. Experimento 2 e veredito de PP2.
 
