@@ -1,0 +1,156 @@
+{
+  "experimento": "previsao",
+  "world_version": "v3-atualidades",
+  "seed": 0,
+  "code": {
+    "commit": "4569b1ae40d0cdcc8bec370a25f5dd6448d35cfd",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "curva": {
+    "250": {
+      "P": {
+        "pares_novos": {
+          "acerto": 0.6972,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.96,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      },
+      "L": {
+        "pares_novos": {
+          "acerto": 0.6056,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.92,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      },
+      "E": {
+        "pares_novos": {
+          "acerto": 0.4542,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.6,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      }
+    },
+    "1000": {
+      "P": {
+        "pares_novos": {
+          "acerto": 0.7131,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.96,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      },
+      "L": {
+        "pares_novos": {
+          "acerto": 0.6693,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.94,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      },
+      "E": {
+        "pares_novos": {
+          "acerto": 0.5418,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.66,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      }
+    },
+    "6000": {
+      "P": {
+        "pares_novos": {
+          "acerto": 0.8685,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 1.0,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      },
+      "L": {
+        "pares_novos": {
+          "acerto": 0.7689,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.94,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      },
+      "E": {
+        "pares_novos": {
+          "acerto": 0.5976,
+          "acaso": 0.5,
+          "decisoes": 251
+        },
+        "pares_de_treino": {
+          "acerto": 0.72,
+          "acaso": 0.5133,
+          "decisoes": 50
+        }
+      }
+    }
+  },
+  "duracao_s": 5.4,
+  "redes": {
+    "P": {
+      "positivos": 3855,
+      "negativos": 3235,
+      "escritas_rapidas": 7710
+    },
+    "L": {
+      "positivos": 3855,
+      "negativos": 3235,
+      "escritas_rapidas": 0
+    },
+    "E": {
+      "positivos": 3855,
+      "negativos": 3235,
+      "escritas_rapidas": 7710
+    }
+  }
+}

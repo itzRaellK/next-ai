@@ -2,7 +2,7 @@
 
 Data de criação: 24/10/2026.
 
-Estado: **desenho e hipóteses registrados antes de implementar e de rodar.** Branch `research/rede-plastica`, a partir do checkpoint `checkpoint-2026-10-24` da `research/ponte-neural`. Experimental: o código congelado de H1 (tag `h1-congelado`) não é usado como referência de mudança, e H1 não roda aqui. Se o resultado for bom, a qualidade é levada para a linha principal, ou H1 roda nesta branch, por decisão do usuário. Ensaio de **no máximo 2 h**, pedido do usuário. Fundamentação em [rede-associativa-plastica.md](../plans/rede-associativa-plastica.md) (decisão 029).
+Estado: **ensaio concluído em 24/10/2026**: PP1 e PP2 inconclusivas pela regra registrada, com sinais fortes a favor (ver resultados). Desenho e hipóteses foram registrados antes de implementar e de rodar. Branch `research/rede-plastica`, a partir do checkpoint `checkpoint-2026-10-24` da `research/ponte-neural`. Experimental: o código congelado de H1 (tag `h1-congelado`) não é usado como referência de mudança, e H1 não roda aqui. Se o resultado for bom, a qualidade é levada para a linha principal, ou H1 roda nesta branch, por decisão do usuário. Ensaio de **no máximo 2 h**, pedido do usuário. Fundamentação em [rede-associativa-plastica.md](../plans/rede-associativa-plastica.md) (decisão 029).
 
 ## Objetivo
 
@@ -63,9 +63,57 @@ Mesmos mundos, semente 0, **6.000 experiências por braço**, treino pelo caminh
 - [x] 1. Rede plástica com testes (associação em uma escrita, encadeamento de dois passos, braços L e E, snapshot).
 - [x] 2. Literal do motor, opcional, com testes (sem a rede, nada muda; o motor continua sem ler nomes de símbolos).
 - [x] 3. Script dos dois experimentos, com registros ([run_plastic_test.py](../../scripts/run_plastic_test.py)).
-- [ ] 4. Experimento 1 e veredito de PP1.
-- [ ] 5. Experimento 2 e veredito de PP2.
+- [x] 4. Experimento 1 e veredito de PP1: inconclusiva.
+- [x] 5. Experimento 2 e veredito de PP2: inconclusiva (cumprida na taxonomia; +0,040 nas atualidades).
 
 ## Fora do escopo
 
 Consolidação dos pesos rápidos nos lentos, plasticidade nos pesos do Transformer, novos tipos de memória como módulos neurais e qualquer mudança em H1.
+
+## 24/10/2026 — Resultado do experimento 1 (PP1)
+
+Código `4569b1a`, PC de casa, semente 0, as demonstrações de 6.000 tarefas de treino, 30 tarefas externas por família com chave do grupo de pares novos. Registros em `experiments/<mundo>/diagnostics/rede-plastica/previsao.json`. Cada mundo levou poucos minutos.
+
+| Acerto de primeira escolha nos pares novos | Demonstrações | P — plástica | L — só lentos | E — embaralhada | Acaso |
+|---|---|---|---|---|---|
+| v3-taxonomia (245 decisões) | 250 | 0,837 | 0,792 | 0,461 | 0,481 |
+| | 1.000 | 0,939 | 0,939 | 0,551 | 0,481 |
+| | **6.000** | **0,963** | **0,947** | **0,673** | **0,481** |
+| v3-atualidades (251 decisões) | 250 | 0,697 | 0,606 | 0,454 | 0,500 |
+| | 1.000 | 0,713 | 0,669 | 0,542 | 0,500 |
+| | **6.000** | **0,869** | **0,769** | **0,598** | **0,500** |
+
+**PP1 inconclusiva** pela regra registrada (medida em 6.000). Nos dois mundos, P superou E (+0,29 e +0,27) e o acaso (+0,48 e +0,37). Contra L, superou nas atualidades (+0,10), mas não na taxonomia (+0,016, abaixo dos 0,05 exigidos).
+
+Leitura (interpretação, não conclusão):
+
+- **A arquitetura prevê relações que o motor não expressa.** Nos pares que nunca apareceram juntos, a rede acerta 0,96 na taxonomia (transitividade) e 0,87 nas atualidades, contra 0,48 e 0,50 do acaso. No mesmo mundo de taxonomia, o motor isolado decorou 702 regras sem deduzir nenhum par.
+- **Boa parte disso vem da dinâmica recorrente, não só dos pesos rápidos:** a rede só com pesos lentos, com a mesma dinâmica, chega perto na taxonomia. Os pesos rápidos acrescentam ganho nas atualidades e **mais cedo** nos dois mundos (com 250 demonstrações: +0,05 e +0,09). Essa vantagem precoce não era a medida registrada; fica como observação para um teste próprio.
+- **O controle embaralhado ficou acima do acaso** (0,67 e 0,60). A permutação troca os rótulos das fechaduras, mas mantém a estrutura do grafo: duas chaves que abrem a mesma fechadura continuam associadas entre si. Parte do sinal é semelhança entre chaves, não a relação certa com a fechadura.
+
+## 24/10/2026 — Resultado do experimento 2 (PP2)
+
+Código `4569b1a`, PC de casa, semente 0, 6.000 experiências por braço, os dois mundos em paralelo (tempos indicativos), avaliação sem demonstração. Registros em `experiments/<mundo>/diagnostics/rede-plastica/` (`ensaio.json` e as decisões de cada braço). Ensaio total, com o experimento 1: cerca de 1 h.
+
+| | A — acoplado | P — + rede plástica | E — + rede embaralhada |
+|---|---|---|---|
+| **v3-taxonomia:** pares novos com chave | 0,807 | **0,881** | 0,815 |
+| cadeias de 3 | 0,672 | **0,867** | 0,717 |
+| treino | 0,933 | 0,933 | 0,944 |
+| escolhas de chave das regras: quantas · acerto | 291 · 0,62 | **534 · 0,85** | 215 · 0,59 |
+| regras na biblioteca · com o predicado | 662 · 0 | **409 · 158** | 792 · 281 |
+| **v3-atualidades:** pares novos com chave | 0,841 | **0,881** | 0,833 |
+| cadeias de 3 | 0,678 | **0,872** | 0,750 |
+| treino | 0,956 | 0,967 | 0,922 |
+| escolhas de chave das regras: quantas · acerto | 497 · 0,63 | 452 · **0,73** | 315 · 0,57 |
+| regras na biblioteca · com o predicado | 721 · 0 | **492 · 141** | 887 · 355 |
+
+**PP2 inconclusiva** pela regra registrada. Na taxonomia, todos os critérios foram cumpridos: P − A = +0,074, P − E = +0,066, e as cadeias de 3 não caíram. Nas atualidades, P − E = +0,048 e as cadeias não caíram, mas P − A = +0,040, abaixo dos 0,05 exigidos nos dois mundos.
+
+Leitura (interpretação, não conclusão):
+
+- **A divisão de trabalho funcionou como desenhada:** a rede plástica não escolhe ações; o motor adotou o predicado dela em regras, que verificou e executou. As escolhas de chave conduzidas por regras subiram de 0,62 para 0,85 na taxonomia, e a biblioteca encolheu (de 662 para 409 regras): menos pares decorados.
+- **O resultado mais forte não era a medida principal:** as cadeias de 3 subiram de ~0,67 para ~0,87 nos dois mundos. A medida secundária só exigia não cair; o aumento fica como observação, e uma hipótese para ele é que as cadeias combinam escolhas de chave que o motor antes decorava par a par.
+- **O controle embaralhado mostra que o conteúdo importa:** com associações erradas, o motor também usou o predicado (281 e 355 regras), mas sem ganho nos pares novos. A verificação do motor não impediu essas regras de existirem; elas só não ajudaram.
+- Ao contrário das pontes v0 e v1, a execução procedural não piorou: as regras de procedimento ficaram em 0,89.
+- 1 semente: sinal de direção. Próximo passo natural, se o usuário quiser: mais sementes, para separar o ganho real do ruído, sobretudo nas atualidades.

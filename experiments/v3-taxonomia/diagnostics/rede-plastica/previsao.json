@@ -1,0 +1,156 @@
+{
+  "experimento": "previsao",
+  "world_version": "v3-taxonomia",
+  "seed": 0,
+  "code": {
+    "commit": "4569b1ae40d0cdcc8bec370a25f5dd6448d35cfd",
+    "dirty": false,
+    "dirty_files": []
+  },
+  "machine": {
+    "host": "itzkesslerdev",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "cpu_count": 12,
+    "python": "3.12.10",
+    "torch": "2.9.1+rocm7.2.1",
+    "cuda": null,
+    "hip": "7.2.53211-158bd99533",
+    "threads": 6,
+    "gpu": "AMD Radeon RX 7600"
+  },
+  "curva": {
+    "250": {
+      "P": {
+        "pares_novos": {
+          "acerto": 0.8367,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 1.0,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      },
+      "L": {
+        "pares_novos": {
+          "acerto": 0.7918,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 0.9773,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      },
+      "E": {
+        "pares_novos": {
+          "acerto": 0.4612,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 0.4545,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      }
+    },
+    "1000": {
+      "P": {
+        "pares_novos": {
+          "acerto": 0.9388,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 0.9773,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      },
+      "L": {
+        "pares_novos": {
+          "acerto": 0.9388,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 1.0,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      },
+      "E": {
+        "pares_novos": {
+          "acerto": 0.551,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 0.4773,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      }
+    },
+    "6000": {
+      "P": {
+        "pares_novos": {
+          "acerto": 0.9633,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 1.0,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      },
+      "L": {
+        "pares_novos": {
+          "acerto": 0.9469,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 0.9773,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      },
+      "E": {
+        "pares_novos": {
+          "acerto": 0.6735,
+          "acaso": 0.4815,
+          "decisoes": 245
+        },
+        "pares_de_treino": {
+          "acerto": 0.4773,
+          "acaso": 0.4659,
+          "decisoes": 44
+        }
+      }
+    }
+  },
+  "duracao_s": 5.5,
+  "redes": {
+    "P": {
+      "positivos": 3937,
+      "negativos": 3558,
+      "escritas_rapidas": 7874
+    },
+    "L": {
+      "positivos": 3937,
+      "negativos": 3558,
+      "escritas_rapidas": 0
+    },
+    "E": {
+      "positivos": 3937,
+      "negativos": 3558,
+      "escritas_rapidas": 7874
+    }
+  }
+}
