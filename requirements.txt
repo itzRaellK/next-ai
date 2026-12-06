@@ -3,7 +3,7 @@
 # PyTorch e ROCm vem dos pacotes oficiais da AMD para Windows, com hash fixado.
 # O ambiente CUDA do PC do trabalho esta no historico do Git (checkpoint 62b30c3).
 
-filelock==4.2.4
+filelock==4.3.0
 fsspec==2026.9.0
 Jinja2==3.1.6
 MarkupSafe==3.0.4
